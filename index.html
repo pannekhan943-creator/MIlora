@@ -26,6 +26,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://milora.pages.dev/og-image.png">
 <script>try{if(localStorage.getItem('milora_member')==='1')document.documentElement.classList.add('member')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
 <style>
 .app.splash{display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:var(--surface);font-weight:800;font-size:38px;letter-spacing:-.04em}
 .splash .sp-brand span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 4px}
@@ -240,6 +242,62 @@ header.tabs{order:2;flex:none;display:flex;gap:2px;margin:4px 14px 10px;padding:
 .policy h3{font-size:16px;margin:18px 0 4px}.policy p,.policy li{font-size:14px;line-height:1.65;color:var(--muted)}.policy ul{padding-left:20px}
 @media (max-height:620px){.wel-body h1{font-size:31px}.wel-body p{margin:8px 0 14px}.card .about{height:42px}.card .about p{-webkit-line-clamp:1}}
 @media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}.sh{animation:none}}
+
+/* ========== Milora premium theme (हटाने के लिए यह पूरा ब्लॉक मिटा दें) ========== */
+:root{--bg:#f3eff7;--surface:#fff;--soft:#f5f1f9;--ink:#1a1024;--muted:#756b82;--line:#ece6f2;--like:#ff2e74;--chat:#7b3ff2;
+  --grad:linear-gradient(120deg,#ff7a59,#ff2e74 46%,#7b3ff2);--lift:0 14px 34px -12px rgba(58,20,90,.32)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07040c;--surface:#100b18;--soft:#1e1729;--ink:#f8f4fc;--muted:#a99db8;--line:#2b2238;--lift:0 14px 34px -12px rgba(0,0,0,.8)}}
+:root[data-theme="dark"]{--bg:#07040c;--surface:#100b18;--soft:#1e1729;--ink:#f8f4fc;--muted:#a99db8;--line:#2b2238;--lift:0 14px 34px -12px rgba(0,0,0,.8)}
+body,button,input,select,textarea{font-family:"Plus Jakarta Sans",-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (min-width:600px){body{align-items:center;background:radial-gradient(60% 60% at 15% 10%,rgba(255,122,89,.28),transparent),radial-gradient(60% 60% at 90% 90%,rgba(123,63,242,.3),transparent),var(--bg)}
+  .app{height:calc(100% - 32px);border-radius:36px;box-shadow:var(--lift)}}
+
+/* हेडर */
+.topbar{height:60px}
+.topbar .logo{font-size:29px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 4px}
+.topbar button{top:9px;right:12px;background:var(--soft)}
+.topbar svg{width:23px;height:23px}
+
+/* फ़ीड कार्ड */
+.card .photo{margin:2px 10px 0;border-radius:30px;box-shadow:var(--lift)}
+.photo::after{height:55%;background:linear-gradient(to top,rgba(24,6,40,.9),rgba(24,6,40,.35) 55%,transparent)}
+.who{left:20px;right:20px;bottom:20px}
+.who h2{font-size:31px;font-weight:800;letter-spacing:-.035em}
+.chips span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);padding:6px 12px}
+.card .about{padding:12px 22px 0}
+.stamp{border-radius:999px;padding:7px 20px}
+
+/* एक्शन बटन */
+.actions{gap:12px;padding:0 18px}
+.actions button{height:54px;border-radius:999px}
+.actions .b-pass{width:54px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--lift)}
+.actions .b-chat{box-shadow:0 12px 26px -10px rgba(255,46,116,.75)}
+.actions .b-chat.sent{box-shadow:none}
+
+/* नीचे का फ़्लोटिंग नेविगेशन */
+header.tabs{margin:6px 16px 12px;padding:6px;border-radius:28px;box-shadow:var(--lift)}
+.tabs button{height:48px;border-radius:22px;color:var(--muted)}
+.tabs button[aria-pressed="true"]{background:var(--grad);color:#fff}
+.tabs svg{width:25px;height:25px}
+
+/* लिस्ट और पैनल */
+.panel{padding:16px 16px 28px}
+.panel h3{font-size:28px;margin-bottom:14px}
+.panel h4{text-transform:none;letter-spacing:0;font-size:14px}
+.row{padding:11px 12px;margin-bottom:8px;border-radius:22px;background:var(--soft)}
+.mini{width:50px;height:50px;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--like)}
+.tag,.wa,.acc{border-radius:999px}
+.empty button{border-radius:999px;box-shadow:var(--lift)}
+
+/* वेलकम और फ़ॉर्म */
+.wel-body h1{font-size:44px;line-height:1.04}
+.cta{height:56px;border-radius:999px;box-shadow:0 14px 28px -14px rgba(255,46,116,.8)}
+.cta.ghost{box-shadow:none}
+.fld input,.fld select,.fld textarea{border-radius:16px}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--chat);box-shadow:0 0 0 4px rgba(123,63,242,.18)}
+#signup::before{border-bottom:0}
+
+@media (prefers-reduced-motion:reduce){.card,button{transition:none}.pop{animation-duration:.01s}}
 </style>
 </head>
 <body>
