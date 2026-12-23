@@ -57,22 +57,26 @@ button:active{transform:scale(.95)}
 button:focus-visible{outline:2px solid var(--chat);outline-offset:2px}
 .vh{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 
-/* ---------- home: top brand bar, feed, bottom tab bar ---------- */
-#homeApp::before{content:"Milora";order:0;flex:none;padding:10px 16px 9px;font-size:27px;line-height:1.2;font-weight:800;letter-spacing:-.045em;border-bottom:1px solid var(--line);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;align-self:stretch}
+/* ---------- home: header, feed, floating tab bar ---------- */
+.topbar{order:0;flex:none;position:relative;height:54px;display:flex;align-items:center;justify-content:center}
+.topbar .logo{font-size:27px;font-weight:800;letter-spacing:-.05em}
+.topbar button{position:absolute;right:8px;top:6px;width:42px;height:42px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;border-radius:50%}
+.topbar svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.topbar button[aria-pressed="true"] svg{fill:var(--like);stroke:var(--like)}
+.topbar .badge{top:3px;left:auto;right:2px}
 .stage{order:1;flex:1;position:relative;min-height:0;background:var(--surface)}
-header.tabs{order:2;display:flex;align-items:stretch;border-top:1px solid var(--line);background:var(--surface);padding:4px 6px 6px}
-.tabs button{flex:1;min-width:0;height:54px;border:0;background:none;color:var(--muted);font:inherit;font-size:11px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;border-radius:14px}
-.tabs button::before{content:"";width:46px;height:28px;border-radius:999px;flex:none;background:currentColor;-webkit-mask:var(--i) center/23px 23px no-repeat;mask:var(--i) center/23px 23px no-repeat}
-.tabs button[aria-pressed="true"]{color:var(--ink)}
-.tabs button[aria-pressed="true"]::before{background:var(--like)}
-#tReq{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21c0-4 3-6.5 7-6.5s7 2.500 7 6.500M19 8v6M16 11h6'/%3E%3C/svg%3E")}
-#tLike{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 20.500S3.500 15.500 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700c0 6.300-8.500 11.300-8.500 11.300z'/%3E%3C/svg%3E")}
+header.tabs{order:2;flex:none;display:flex;gap:2px;margin:4px 14px 10px;padding:5px;border-radius:999px;border:1px solid var(--line);background:var(--surface);box-shadow:0 6px 22px rgba(0,0,0,.12)}
+.tabs button{flex:1;min-width:0;height:50px;padding:0;border:0;border-radius:999px;background:none;color:var(--ink);font-size:0;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative}
+.tabs button[aria-pressed="true"]{background:var(--soft)}
+.tabs svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#tHome[aria-pressed="true"] svg{fill:currentColor}
+#tLike::before,#tFr::before{content:"";width:27px;height:27px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#tLike{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10v11H3V10zM7 10l4-8c2 0 3 1.500 3 3.500V9h5a2 2 0 0 1 2 2.300l-1.400 8A2 2 0 0 1 17.600 21H7'/%3E%3C/svg%3E")}
 #tFr{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 11.500a8.500 8.500 0 0 1-12.600 7.400L3 20.500l1.600-5.200A8.500 8.500 0 1 1 21 11.500z'/%3E%3C/svg%3E")}
-.tabs button.pfb{flex:1;padding:0}
-.tabs button.pfb::before{display:none}
-.tabs button.pfb svg{width:25px;height:25px;margin:2px 0}
-.tabs button.pfb::after{content:"Profile"}
-.badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--like);color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center;border:2px solid var(--surface)}
+.pfb .me{width:30px;height:30px;border-radius:50%;background-size:cover;background-position:center top}
+.pfb .me[hidden]{display:none}
+.pfb.has-me svg{display:none}
+.badge{position:absolute;top:3px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--like);color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center;border:2px solid var(--surface)}
 .badge[hidden]{display:none}
 .badge.soft{background:var(--ink);color:var(--surface)}
 
@@ -347,11 +351,12 @@ header.tabs{order:2;display:flex;align-items:stretch;border-top:1px solid var(--
 
 <div class="app" id="homeApp" hidden>
   <header class="tabs">
-    <button id="tReq" aria-pressed="false">Requests<span class="badge" id="bdReq" hidden></span></button>
+    <button id="tHome" aria-pressed="true" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 10.200 12 3.500l8.500 6.700V20a1 1 0 0 1-1 1H15v-6H9v6H4.500a1 1 0 0 1-1-1z"/></svg></button>
     <button id="tLike" aria-pressed="false">Likes<span class="badge soft" id="cLike" hidden></span></button>
     <button id="tFr" aria-pressed="false" hidden>Friends<span class="badge soft" id="cFr" hidden></span></button>
-    <button class="pfb" id="pfBtn" aria-label="My profile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg></button>
+    <button class="pfb" id="pfBtn" aria-label="My profile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg><span class="me" id="navMe" hidden></span></button>
   </header>
+  <div class="topbar"><span class="logo">Milora</span><button id="tReq" aria-pressed="false" aria-label="Requests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700c0 6.300-8.500 11.300-8.500 11.300z"/></svg><span class="badge" id="bdReq" hidden></span></button></div>
   <div class="stage" id="stage">
     <section class="panel" id="panel" hidden></section>
     <div class="empty" id="empty" role="status" aria-live="polite">
@@ -629,6 +634,7 @@ function listenAll(){
   },function(e){console.error(e);d3()});
   return Promise.all(waits);
 }
+function paintMe(){var el=$('navMe'),ph=typeof MYP!=='undefined'&&MYP&&safeImg(MYP.photo)?MYP.photo:'';el.hidden=!ph;el.style.backgroundImage=ph?'url("'+ph+'")':'';el.parentNode.classList.toggle('has-me',!!ph);}
 function setBadge(el,n){el.hidden=!n;el.textContent=n;}
 function updateTabs(){
   var fl=friendList();
@@ -637,6 +643,7 @@ function updateTabs(){
   if(fl.length===0&&view==='friends')view='cards';
   [['tReq','req'],['tLike','likes'],['tFr','friends']].forEach(function(t){$(t[0]).setAttribute('aria-pressed',view===t[1]?'true':'false')});
   $('panel').hidden=view==='cards';
+  $('tHome').setAttribute('aria-pressed',view==='cards'?'true':'false');paintMe();
 }
 var BLANK={name:'',age:'',city:'',from:'',bg:["#ccd3df","#99a3b8"],skin:'#c58a62',top:'#7c5cff'};
 function row(u,tag){
@@ -689,6 +696,7 @@ $('panel').addEventListener('click',function(e){
   if(ph){window.open('https://wa.me/'+ph,'_blank','noopener');return;}
   var n=$('waNote');n.hidden=false;n.textContent='This friend has not shared a number yet.';
 });
+$('tHome').onclick=function(){view='cards';updateTabs();syncReq();};
 $('tReq').onclick=function(){setView('req')};$('tLike').onclick=function(){setView('likes')};$('tFr').onclick=function(){setView('friends')};
 
 
@@ -699,7 +707,7 @@ updateTabs();
 var HERO_PHOTO='';
 var CURRENT_USER=null,homeStarted=false,photoData='';
 if(HERO_PHOTO){var hi=$('heroImg');hi.src=HERO_PHOTO;hi.hidden=false;$('heroArt').hidden=true;}
-function showScreen(id){document.documentElement.classList.remove('member');['welcome','signup','loginApp','homeApp','profileApp','editApp','policyApp','previewApp'].forEach(function(x){$(x).hidden=(x!==id)});if(id==='signup')$('suBody').scrollTop=0;}
+function showScreen(id){document.documentElement.classList.remove('member');['welcome','signup','loginApp','homeApp','profileApp','editApp','policyApp','previewApp'].forEach(function(x){$(x).hidden=(x!==id)});if(id==='signup')$('suBody').scrollTop=0;if(id==='homeApp')paintMe();}
 function goHome(){showScreen('homeApp');if(!homeStarted){homeStarted=true;restoreOrLoad();}}
 /* ===== Cloud settings (client-side keys only; never put the Cloudinary API secret in a web page) ===== */
 var FIREBASE_CONFIG={
