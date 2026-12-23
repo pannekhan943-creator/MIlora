@@ -229,6 +229,7 @@ header.tabs::before{content:"Milora";width:100%;text-align:center;font:italic 80
 .card .about{position:absolute;left:18px;right:18px;bottom:92px;z-index:2;padding:0;background:none;color:#fff}
 .card .about small{display:none}
 .card .about p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row .more{border:0;background:none;color:var(--muted);font-size:22px;width:32px;height:40px;flex:none;cursor:pointer}
 </style>
 </head>
 <body>
@@ -497,6 +498,17 @@ function hsh(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;re
 function norm(uid,d){return {uid:uid,hidden:!!d.hidden,name:String(d.name||'').slice(0,40),age:+d.age||'',city:String(d.city||'').slice(0,40),from:String(d.country||'').slice(0,40),about:String(d.about||'').slice(0,49),photo:safeImg(d.photo)?d.photo:'',bg:PAL[hsh(uid)%PAL.length],skin:'#c58a62',top:'#7c5cff'}}
 function reg(p){PEOPLE[p.uid]=p;return p}
 function curUid(){var p=PROFILES[idx];return p&&p.uid}
+function dropPeer(u){delete friendMap[u];delete requests[u];reqOrder=reqOrder.filter(function(x){return x!==u});incoming=incoming.filter(function(x){return x.uid!==u});}
+async function unfriend(u,btn){
+ btn.disabled=true;
+ try{
+  var R=fb.collection(db,'dating_requests');
+  var qs=await Promise.all(['from','to'].map(function(f){return fb.getDocs(fb.query(R,fb.where(f,'==',myUid)))}));
+  var del=[];qs.forEach(function(q){q.forEach(function(d){var x=d.data();if(x.from===u||x.to===u)del.push(fb.deleteDoc(d.ref))})});
+  await Promise.all(del);
+  dropPeer(u);closeSheet();refreshAll();if(view==='friends')renderPanel();
+ }catch(e){console.error(e);btn.disabled=false;$('unfErr').textContent='Could not unfriend. Please try again.';}
+}
 function friendList(){return Object.keys(friendMap)}
 function isIncoming(u){return incoming.some(function(x){return x.uid===u})}
 function stOf(u){return (u in friendMap)?'accepted':requests[u]==='pending'?'pending':isIncoming(u)?'incoming':''}
@@ -570,7 +582,9 @@ function listenAll(){
    },function(e){console.error(e);d4()});
   fb.onSnapshot(fb.query(R,fb.where('from','==',myUid)),function(snap){
     snap.docChanges().forEach(function(ch){
-      var d=ch.doc.data(),u=d.to;if(!u)return;needPeer(u);
+      var d=ch.doc.data(),u=d.to;if(!u)return;
+      if(ch.type==='removed'){dropPeer(u);return;}
+      needPeer(u);
       if(d.status==='accepted'){
         if(!(u in friendMap))unread++;
         friendMap[u]=safePhone(d.toPhone);requests[u]='accepted';
@@ -585,7 +599,9 @@ function listenAll(){
   },function(e){console.error(e);d1()});
   fb.onSnapshot(fb.query(R,fb.where('to','==',myUid)),function(snap){
     snap.docChanges().forEach(function(ch){
-      var d=ch.doc.data(),u=d.from;if(!u)return;needPeer(u);
+      var d=ch.doc.data(),u=d.from;if(!u)return;
+      if(ch.type==='removed'){dropPeer(u);return;}
+      needPeer(u);
       if(d.status==='accepted'){
         incoming=incoming.filter(function(x){return x.uid!==u});
         if(!(u in friendMap)&&!requests[u])unread++;
@@ -634,7 +650,7 @@ function renderPanel(){
   }else if(view==='likes'){
     h='<h3>Likes</h3>'+(likes.length?likes.slice().reverse().map(function(u){return row(u,'<span class="tag heart">&#10084;</span>').replace('<div class="row">','<div class="row" data-pv="'+esc(u)+'" style="cursor:pointer">');}).join(''):'<p class="none">Profiles you like will show up here.</p>');
   }else if(view==='friends'){
-    h='<h3>Friends</h3><p class="none" id="waNote" hidden></p>'+friendList().map(function(u){return row(u,'<button class="wa" data-u="'+esc(u)+'">'+WA_SVG+'WhatsApp</button>');}).join('');
+    h='<h3>Friends</h3><p class="none" id="waNote" hidden></p>'+friendList().map(function(u){return row(u,'<button class="wa" data-u="'+esc(u)+'">'+WA_SVG+'WhatsApp</button><button class="more" data-u="'+esc(u)+'" aria-label="More options">&#8942;</button>');}).join('');
   }
   $('panel').innerHTML=h;
 }
@@ -661,6 +677,7 @@ document.getElementById('bPrev').onclick=openPreview;
 $('bChat').onclick=function(){sendReq(curUid());syncReq();};
 $('panel').addEventListener('click',function(e){
   var a=e.target.closest('.acc');if(a){acceptReq(a.dataset.u);return;}
+  var m=e.target.closest('.more');if(m){var p=PEOPLE[m.dataset.u]||BLANK;openSheet('<h3>Unfriend '+(esc(p.name)||'this person')+'?</h3><p>You will be removed from each other\u2019s friends list. A number already saved on a phone stays there.</p><p id="unfErr" role="alert"></p><button class="cta" data-act="doUnf" data-u="'+esc(m.dataset.u)+'">Unfriend</button><button class="cta ghost" data-act="close">Cancel</button>');return;}
   var b=e.target.closest('.wa');if(!b)return;
   var ph=friendMap[b.dataset.u];
   if(ph){window.open('https://wa.me/'+ph,'_blank','noopener');return;}
@@ -994,6 +1011,7 @@ document.addEventListener('click',function(e){
  else if(a==='pause')togglePause();
  else if(a==='num')openSheet('<h3>Change WhatsApp number</h3><p>You will sign in with the new number from now on. Friends will see the new number.</p><div class="fld"><div class="phone-row"><input id="nwCode" class="cc" type="tel" inputmode="tel" value="+91" maxlength="5" aria-label="Country code"><input id="nwNum" type="tel" inputmode="tel" placeholder="New number" aria-label="New mobile number"></div><input id="nwPin" type="password" inputmode="numeric" maxlength="6" placeholder="Your 6-digit PIN" style="margin-top:8px"><small class="err" id="nwErr"></small></div><button class="cta" id="nwGo" data-act="doNum">Change number</button><button class="cta ghost" data-act="close">Cancel</button>');
  else if(a==='doNum')doNumber();
+ else if(a==='doUnf')unfriend(el.dataset.u,el);
  else if(a==='invite')openSheet('<h3>Invite friends</h3><p>'+esc(inviteMsg())+'</p><button class="cta" style="background:#25d366;box-shadow:none" data-act="invWa">Share on WhatsApp</button>'+(navigator.share?'<button class="cta ghost" data-act="invShare">More apps</button>':'')+'<button class="cta ghost" data-act="invCopy">Copy link</button><button class="cta ghost" data-act="close">Close</button>');
  else if(a==='invWa')window.open('https://wa.me/?text='+encodeURIComponent(inviteMsg()),'_blank','noopener');
  else if(a==='invShare'){navigator.share({title:'Milora',text:'Join me on Milora. Meet people you like and become friends.',url:SITE}).catch(function(){});}
