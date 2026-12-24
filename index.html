@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://res.cloudinary.com">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c0d10" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf7ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101b15" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Milora">
@@ -296,6 +296,43 @@ header.tabs{margin:6px 16px 12px;padding:6px;border-radius:28px;box-shadow:var(-
 .fld input,.fld select,.fld textarea{border-radius:16px}
 .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--chat);box-shadow:0 0 0 4px rgba(123,63,242,.18)}
 #signup::before{border-bottom:0}
+
+
+/* ========== Milora "चिट्ठी" लुक (पुराना लुक वापस पाने के लिए यह ब्लॉक मिटा दें) ========== */
+:root{--bg:#efe8d8;--surface:#fbf7ec;--soft:#f1ead9;--ink:#1d2b24;--muted:#5f6b62;--line:#d9ceb4;--like:#b85a00;--chat:#1f5c43;--pass:#3f4a43;
+  --grad:linear-gradient(#1f5c43,#1f5c43);--saffron:#f4a340;--lift:0 3px 0 rgba(60,45,15,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08100c;--surface:#101b15;--soft:#19271f;--ink:#f3eedf;--muted:#a3b0a5;--line:#2c3d32;--like:#f4a340;--chat:#7cc4a0;--pass:#d5dccf;--lift:0 3px 0 rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{--bg:#08100c;--surface:#101b15;--soft:#19271f;--ink:#f3eedf;--muted:#a3b0a5;--line:#2c3d32;--like:#f4a340;--chat:#7cc4a0;--pass:#d5dccf;--lift:0 3px 0 rgba(0,0,0,.5)}
+@media (min-width:600px){body{background:var(--bg)}.app{border-radius:18px}}
+.topbar{border-bottom:2px dashed var(--line)}
+.topbar .logo,.splash .sp-brand span{background:none;color:var(--ink);-webkit-text-fill-color:currentColor}
+/* पोस्टकार्ड */
+.card .photo,.pf-ph{border-radius:10px;border:7px solid #fff;box-shadow:var(--lift),0 0 0 1px var(--line)}
+.card .photo{margin:10px 12px 0}
+.photo::after{display:none}
+.who{left:0;right:0;bottom:0;padding:10px 14px 12px;background:#fffdf6;color:#1d2b24;border-top:2px dashed #d9ceb4}
+.who h2{font-size:25px;text-shadow:none}
+.who .chips span{background:#f1ead9;border-color:#d9ceb4;color:#1d2b24;border-radius:6px;backdrop-filter:none;-webkit-backdrop-filter:none}
+.stamp{border-radius:6px}
+/* बटन */
+.actions button,.cta,.empty button{border-radius:12px;box-shadow:var(--lift)}
+.actions .b-pass{width:64px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.actions .b-pass svg{width:19px;height:19px}
+#bPass::after{content:"Next"}
+#bPrev::after{content:"View"}
+.actions .b-chat{background:var(--saffron);color:#2a1a02;box-shadow:var(--lift)}
+.actions .b-chat.sent{background:var(--green);color:#fff}
+/* सपाट मेन्यू, नाम के साथ */
+header.tabs{margin:0;padding:6px 8px;border-width:1px 0 0;border-radius:0;box-shadow:none}
+.tabs button{flex-direction:column;gap:3px;height:52px;border-radius:10px}
+.tabs button[aria-pressed="true"]{background:var(--soft);color:var(--chat)}
+.tabs svg,#tLike::before,#tFr::before{width:23px;height:23px}
+.pfb .me{width:25px;height:25px}
+.tabs button::after{font-size:11px;font-weight:700}
+#tHome::after{content:"Home"}#tLike::after{content:"Likes"}#tFr::after{content:"Friends"}#pfBtn::after{content:"Profile"}
+.tabs button[hidden]{display:none}
+.row{border-radius:12px;border:1px solid var(--line)}
+.fld input:focus,.fld select:focus,.fld textarea:focus{box-shadow:0 0 0 4px rgba(31,92,67,.2)}
 
 @media (prefers-reduced-motion:reduce){.card,button{transition:none}.pop{animation-duration:.01s}}
 </style>
