@@ -356,6 +356,8 @@ header.tabs{margin:0;padding:6px 8px;border-width:1px 0 0;border-radius:0;box-sh
 .cm-own{display:block;margin:14px auto;width:48px;height:48px;border:0;border-radius:50%;background:var(--soft);color:inherit;cursor:pointer}
 .cm-list{max-height:40vh;overflow:auto;text-align:start;margin:10px 0}.cm{display:flex;justify-content:space-between;gap:10px;padding:8px 0;word-break:break-word}.cm b{display:block;font-size:13px}.cm button,.cm-x{border:0;background:none;color:inherit;opacity:.7;cursor:pointer}
 .cm-row{display:flex;gap:8px}.cm-row input{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit}.cm-row button{border:0;border-radius:12px;padding:0 16px;background:var(--grad);color:#fff;font:inherit;font-weight:700}</style>
+<style>.cm-in{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;font:inherit;font-size:11px;border:0;background:none;color:inherit;cursor:pointer;padding:6px}.has-req .cm-in::after{content:"";position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#e8234a}
+.cm-acts{display:flex;justify-content:center;gap:8px}.cm-acts button{border:1px solid var(--line);border-radius:999px;background:none;color:inherit;padding:8px 16px;font:inherit}.cm.me{flex-direction:row-reverse}.cm button.cm-n{font-weight:700;opacity:1}.cm-row[hidden]{display:none}</style>
 </head>
 <body>
 <div class="app splash" id="splash" role="status" aria-label="Loading"><div class="sp-brand"><span>Milora</span></div><div class="sp-ring"></div></div>
@@ -1058,39 +1060,63 @@ var MYP=null,pfTab='fr',edNew='',polBack='signup',SITE='https://milora.pages.dev
 function openSheet(h){$('sheet').innerHTML='<div class="sh">'+h+'</div>';$('sheet').hidden=false;}
 function closeSheet(){$('sheet').hidden=true;$('sheet').innerHTML='';}
 
-// ---- Comments: dating_profiles/{uid}/comments ----
+// ---- Private chat: dating_chats/{a_b}(/messages), dating_blocks/{from_to} ----
 var CM_ICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>';
-function openComments(uid){
- if(!fb||!uid)return;
- openSheet('<h3>Comments</h3><div id="cmList" class="cm-list">Loading</div><small class="err" id="cmErr"></small><div class="cm-row"><input id="cmIn" maxlength="200" placeholder="Write a comment"><button id="cmSend">Post</button></div><button class="cm-x" id="cmX">Close</button>');
- var list=$('cmList'),err=$('cmErr'),col=fb.collection(db,'dating_profiles',uid,'comments');
- function fail(e){console.error(e);err.textContent='Could not load or save the comment. Please try again.'}
- function load(){
-  fb.getDocs(fb.query(col,fb.orderBy('createdAt','desc'),fb.limit(50))).then(function(q){
-   list.innerHTML='';
-   q.forEach(function(s){var d=s.data(),row=document.createElement('div');row.className='cm';
-    row.innerHTML='<div><b class="cm-n">'+esc(d.name)+'</b><span class="cm-t">'+esc(d.text)+'</span></div>';
-    if(d.from===myUid||uid===myUid){var x=document.createElement('button');x.textContent='Delete';x.onclick=function(){x.disabled=true;fb.deleteDoc(s.ref).then(load).catch(fail)};row.appendChild(x)}
-    list.appendChild(row)});
-   if(!list.firstChild)list.textContent='No comments yet.';
-  }).catch(function(e){list.textContent='';fail(e)});
+var chatOff=[],chats=[],inboxFor=null;
+function chatStop(){chatOff.forEach(function(f){f()});chatOff=[]}
+function chatId(u){return [myUid,u].sort().join('_')}
+function btn(text,fn){var b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;return b}
+function chatFail(e){console.error(e);var x=$('cmErr');if(x)x.textContent='Could not send or load. Please try again.'}
+function openChat(uid){
+ if(!fb||!uid||uid===myUid)return;chatStop();
+ openSheet('<h3 class="cm-n" id="cmName"></h3><div class="cm-acts" id="cmActs"></div><div id="cmList" class="cm-list"></div><small class="err" id="cmErr"></small><div class="cm-row" id="cmRow"><input id="cmIn" maxlength="200" placeholder="Write a message"><button id="cmSend">Send</button></div><button class="cm-x" id="cmX">Close</button>');
+ var ref=fb.doc(db,'dating_chats',chatId(uid)),col=fb.collection(db,'dating_chats',chatId(uid),'messages'),mine=fb.doc(db,'dating_blocks',myUid+'_'+uid);
+ var chat=null,msgs=[],iBlock=false,theyBlock=false,listening=false;
+ $('cmName').textContent=(PEOPLE[uid]||{}).name||'';
+ function bubble(from,text,del){var r=document.createElement('div');r.className='cm'+(from===myUid?' me':'');var s=document.createElement('span');s.className='cm-t';s.textContent=text;r.appendChild(s);if(from===myUid)r.appendChild(btn('Delete',function(){del().catch(chatFail)}));$('cmList').appendChild(r)}
+ function draw(){
+  if(!$('cmList'))return;var L=$('cmList'),A=$('cmActs'),open=chat&&chat.status==='accepted',blocked=iBlock||theyBlock;L.innerHTML='';A.innerHTML='';
+  if(chat&&chat.first)bubble(chat.from,chat.first,function(){return fb.updateDoc(ref,{first:''})});
+  msgs.forEach(function(m){bubble(m.d.from,m.d.text,function(){return fb.deleteDoc(m.ref)})});
+  function note(t){var d=document.createElement('div');d.textContent=t;L.appendChild(d)}
+  if(blocked)note('You can’t message this person.');else if(chat&&!open&&chat.from===myUid)note('Request sent. Wait for approval.');
+  else if(chat&&!open){A.appendChild(btn('Accept',function(){fb.updateDoc(ref,{status:'accepted'}).catch(chatFail)}));A.appendChild(btn('Decline',function(){fb.deleteDoc(ref).then(closeSheet).catch(chatFail)}))}
+  A.appendChild(btn(iBlock?'Unblock':'Block',function(){(iBlock?fb.deleteDoc(mine):fb.setDoc(mine,{from:myUid,to:uid})).catch(chatFail)}));
+  $('cmRow').hidden=blocked||!!(chat&&!open);L.scrollTop=L.scrollHeight;
  }
- $('cmX').onclick=closeSheet;
- $('cmSend').onclick=async function(){
-  var b=this,t=$('cmIn').value.trim();if(!t)return;b.disabled=true;err.textContent='';
-  try{var me=await fb.getDoc(fb.doc(db,'dating_profiles',myUid));
-   await fb.setDoc(fb.doc(col),{from:myUid,name:String(me.data().name).slice(0,40),text:t.slice(0,200),createdAt:Date.now()});
-   $('cmIn').value='';load();
-  }catch(e){fail(e)}
-  b.disabled=false;
+ chatOff.push(fb.onSnapshot(ref,function(s){chat=s.exists()?s.data():null;
+  if(chat&&chat.status==='accepted'&&!listening){listening=true;chatOff.push(fb.onSnapshot(fb.query(col,fb.orderBy('createdAt','desc'),fb.limit(50)),function(q){msgs=q.docs.map(function(d){return {ref:d.ref,d:d.data()}}).reverse();draw()},chatFail))}
+  draw()},chatFail));
+ chatOff.push(fb.onSnapshot(mine,function(s){iBlock=s.exists();draw()},chatFail));
+ chatOff.push(fb.onSnapshot(fb.doc(db,'dating_blocks',uid+'_'+myUid),function(s){theyBlock=s.exists();draw()},chatFail));
+ $('cmX').onclick=function(){chatStop();closeSheet()};
+ $('cmSend').onclick=function(){
+  var i=$('cmIn'),t=i.value.trim().slice(0,200);if(!t)return;i.value='';$('cmErr').textContent='';
+  (chat?fb.setDoc(fb.doc(col),{from:myUid,text:t,createdAt:Date.now()}):fb.setDoc(ref,{users:[myUid,uid].sort(),from:myUid,status:'pending',first:t,createdAt:Date.now()})).catch(function(e){i.value=t;chatFail(e)});
  };
- load();
 }
-function cmButton(cls,uid){var b=document.createElement('button');b.type='button';b.className=cls;b.setAttribute('aria-label','Comments');b.innerHTML=CM_ICON;
- b.onpointerdown=function(e){e.stopPropagation()};b.onclick=function(e){e.stopPropagation();openComments(uid())};return b}
+function openInbox(){
+ if(!fb)return;chatStop();
+ openSheet('<h3>Messages</h3><div id="cmList" class="cm-list"></div><small class="err" id="cmErr"></small><button class="cm-x" id="cmX">Close</button>');
+ $('cmX').onclick=closeSheet;var L=$('cmList');
+ if(!chats.length){L.textContent='No messages yet.';return}
+ chats.forEach(function(c){var u=c.users[0]===myUid?c.users[1]:c.users[0],r=document.createElement('div');r.className='cm';
+  var n=btn('',function(){openChat(u)});n.className='cm-n';r.appendChild(n);
+  if(c.status!=='accepted'){var s=document.createElement('small');s.textContent=c.from===myUid?'Pending':'Message request';r.appendChild(s)}
+  L.appendChild(r);
+  if(PEOPLE[u])n.textContent=PEOPLE[u].name;else fb.getDoc(fb.doc(db,'dating_profiles',u)).then(function(p){if(p.exists())n.textContent=reg(norm(u,p.data())).name}).catch(chatFail)});
+}
+function chatWatch(){
+ if(!fb||!myUid||inboxFor===myUid)return;inboxFor=myUid;
+ fb.onSnapshot(fb.query(fb.collection(db,'dating_chats'),fb.where('users','array-contains',myUid)),function(q){
+  chats=q.docs.map(function(d){return d.data()});
+  document.body.classList.toggle('has-req',chats.some(function(c){return c.status==='pending'&&c.from!==myUid}))},function(e){console.error(e);inboxFor=null});
+}
+function cmButton(cls,fn){var b=btn('',function(e){e.stopPropagation();fn()});b.className=cls;b.setAttribute('aria-label','Messages');b.innerHTML=CM_ICON;b.onpointerdown=function(e){e.stopPropagation()};return b}
 function cmAttach(){
- document.querySelectorAll('.card').forEach(function(c){if(!c.querySelector('.cm-btn'))c.appendChild(cmButton('cm-btn',function(){return curUid()}))});
- var p=$('pfBody');if(p&&p.firstChild&&!p.querySelector('.cm-own'))p.appendChild(cmButton('cm-own',function(){return myUid}));
+ chatWatch();
+ document.querySelectorAll('.card').forEach(function(c){if(!c.querySelector('.cm-btn'))c.appendChild(cmButton('cm-btn',function(){openChat(curUid())}))});
+ var pb=$('pfBtn');if(pb&&!document.querySelector('.cm-in')){var mb=cmButton('cm-in',openInbox);mb.innerHTML=CM_ICON+'<span>Messages</span>';pb.parentNode.insertBefore(mb,pb)}
 }
 new MutationObserver(cmAttach).observe(document.body,{childList:true,subtree:true});
 function curScreen(){return ['welcome','signup','loginApp','homeApp','profileApp','editApp','policyApp','previewApp'].filter(function(x){return !$(x).hidden})[0]||'homeApp'}
@@ -1180,7 +1206,7 @@ async function doDelete(){
   var R=fb.collection(db,'dating_requests'),W=fb.collection(db,'dating_swipes'),qs=await Promise.all([fb.getDocs(fb.query(R,fb.where('from','==',myUid))),fb.getDocs(fb.query(R,fb.where('to','==',myUid))),fb.getDocs(fb.query(W,fb.where('from','==',myUid)))]),j=[];
   qs.forEach(function(q){q.forEach(function(s){j.push(fb.deleteDoc(s.ref).catch(function(){}))})});
   await Promise.all(j);
-  try{var cq=await fb.getDocs(fb.collection(db,'dating_profiles',myUid,'comments'));await Promise.all(cq.docs.map(function(s){return fb.deleteDoc(s.ref)}))}catch(e){console.error(e)}
+  try{var mq=await fb.getDocs(fb.query(fb.collection(db,'dating_chats'),fb.where('users','array-contains',myUid)));for(var c of mq.docs){try{var ms=await fb.getDocs(fb.query(fb.collection(db,'dating_chats',c.id,'messages'),fb.where('from','==',myUid)));await Promise.all(ms.docs.map(function(s){return fb.deleteDoc(s.ref)}))}catch(e){console.error(e)}await fb.deleteDoc(c.ref)}var bq=await fb.getDocs(fb.query(fb.collection(db,'dating_blocks'),fb.where('from','==',myUid)));await Promise.all(bq.docs.map(function(s){return fb.deleteDoc(s.ref)}))}catch(e){console.error(e)}
   await fb.deleteDoc(fb.doc(db,'dating_private',myUid));
   await fb.deleteDoc(fb.doc(db,'dating_profiles',myUid));
   await AU.deleteUser(authObj.currentUser);
@@ -1347,6 +1373,7 @@ L.push('mr','ta','te');N.push('मराठी','தமிழ்','తెలు�
 R.push.apply(R,[["Send request", "अनुरोध भेजें", "વિનંતી મોકલો", "درخواست بھیجیں", "অনুরোধ পাঠান", "विनंती पाठवा", "கோரிக்கை அனுப்பு", "అభ్యర్థన పంపండి"], ["India", "भारत", "ભારત", "بھارت", "ভারত", "भारत", "இந்தியா", "భారతదేశం"], ["Jaipur", "जयपुर", "જયપુર", "جے پور", "জয়পুর", "जयपूर", "ஜெய்ப்பூர்", "జైపూర్"]]);
 R.push.apply(R,[["Saving", "सेव हो रहा है", "સેવ થઈ રહ્યું છે", "محفوظ ہو رہا ہے", "সেভ হচ্ছে", "जतन होत आहे", "சேமிக்கிறது", "సేవ్ అవుతోంది"], ["Changing", "बदला जा रहा है", "બદલાઈ રહ્યું છે", "بدلا جا رہا ہے", "বদলানো হচ্ছে", "बदलत आहे", "மாற்றுகிறது", "మారుస్తోంది"], ["Deleting", "मिटाया जा रहा है", "કાઢી રહ્યા છીએ", "حذف ہو رہا ہے", "মোছা হচ্ছে", "हटवत आहे", "நீக்குகிறது", "తొలగిస్తోంది"]]);
 R.push.apply(R,[["Comments", "कमेंट", "કોમેન્ટ", "تبصرے", "মন্তব্য", "कमेंट", "கருத்துகள்", "కామెంట్‌లు"], ["Write a comment", "कमेंट लिखें", "કોમેન્ટ લખો", "تبصرہ لکھیں", "মন্তব্য লিখুন", "कमेंट लिहा", "கருத்து எழுதுங்கள்", "కామెంట్ రాయండి"], ["Post", "भेजें", "મોકલો", "بھیجیں", "পাঠান", "पाठवा", "பதிவிடு", "పోస్ట్ చేయి"], ["Delete", "हटाएँ", "કાઢો", "حذف کریں", "মুছুন", "हटवा", "நீக்கு", "తొలగించు"], ["No comments yet.", "अभी कोई कमेंट नहीं।", "હજી કોઈ કોમેન્ટ નથી.", "ابھی کوئی تبصرہ نہیں۔", "এখনও কোনো মন্তব্য নেই।", "अजून कमेंट नाहीत.", "இன்னும் கருத்துகள் இல்லை.", "ఇంకా కామెంట్‌లు లేవు."], ["Could not load or save the comment. Please try again.", "कमेंट लोड या सेव नहीं हुआ। फिर कोशिश करें।", "કોમેન્ટ લોડ કે સેવ ન થઈ. ફરી પ્રયાસ કરો.", "تبصرہ لوڈ یا محفوظ نہیں ہوا۔ دوبارہ کوشش کریں۔", "মন্তব্য লোড বা সেভ হয়নি। আবার চেষ্টা করুন।", "कमेंट लोड किंवा जतन झाली नाही. पुन्हा प्रयत्न करा.", "கருத்தை ஏற்றவோ சேமிக்கவோ முடியவில்லை. மீண்டும் முயலவும்.", "కామెంట్ లోడ్ లేదా సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి."]]);
+R.push.apply(R,[["Messages", "मैसेज", "મેસેજ", "پیغامات", "মেসেজ", "मेसेज", "செய்திகள்", "సందేశాలు"], ["Message request", "मैसेज रिक्वेस्ट", "મેસેજ રિક્વેસ્ટ", "پیغام کی درخواست", "মেসেজ অনুরোধ", "मेसेज विनंती", "செய்திக் கோரிக்கை", "సందేశ అభ్యర్థన"], ["Write a message", "मैसेज लिखें", "મેસેજ લખો", "پیغام لکھیں", "মেসেজ লিখুন", "मेसेज लिहा", "செய்தி எழுதுங்கள்", "సందేశం రాయండి"], ["Send", "भेजें", "મોકલો", "بھیجیں", "পাঠান", "पाठवा", "அனுப்பு", "పంపండి"], ["Decline", "अस्वीकार करें", "નકારો", "مسترد کریں", "প্রত্যাখ্যান", "नाकारा", "நிராகரி", "తిరస్కరించు"], ["Block", "ब्लॉक करें", "બ્લૉક કરો", "بلاک کریں", "ব্লক করুন", "ब्लॉक करा", "தடு", "బ్లాక్ చేయి"], ["Unblock", "अनब्लॉक करें", "અનબ્લૉક કરો", "ان بلاک کریں", "আনব্লক করুন", "अनब्लॉक करा", "தடை நீக்கு", "అన్‌బ్లాక్ చేయి"], ["No messages yet.", "अभी कोई मैसेज नहीं।", "હજી કોઈ મેસેજ નથી.", "ابھی کوئی پیغام نہیں۔", "এখনও কোনো মেসেজ নেই।", "अजून मेसेज नाहीत.", "இன்னும் செய்திகள் இல்லை.", "ఇంకా సందేశాలు లేవు."], ["Request sent. Wait for approval.", "रिक्वेस्ट भेज दी। मंज़ूरी का इंतज़ार करें।", "રિક્વેસ્ટ મોકલી. મંજૂરીની રાહ જુઓ.", "درخواست بھیج دی۔ منظوری کا انتظار کریں۔", "অনুরোধ পাঠানো হয়েছে। অনুমোদনের অপেক্ষা করুন।", "विनंती पाठवली. मंजुरीची वाट पहा.", "கோரிக்கை அனுப்பப்பட்டது. ஒப்புதலுக்குக் காத்திருங்கள்.", "అభ్యర్థన పంపబడింది. ఆమోదం కోసం వేచి ఉండండి."], ["You can’t message this person.", "आप इन्हें मैसेज नहीं भेज सकते।", "તમે આમને મેસેજ મોકલી શકતા નથી.", "آپ انہیں پیغام نہیں بھیج سکتے۔", "আপনি এঁকে মেসেজ পাঠাতে পারবেন না।", "तुम्ही यांना मेसेज पाठवू शकत नाही.", "இவருக்குச் செய்தி அனுப்ப முடியாது.", "వీరికి సందేశం పంపలేరు."], ["Could not send or load. Please try again.", "भेज या लोड नहीं हो सका। फिर कोशिश करें।", "મોકલી કે લોડ ન થઈ શક્યું. ફરી પ્રયાસ કરો.", "بھیجا یا لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔", "পাঠানো বা লোড করা যায়নি। আবার চেষ্টা করুন।", "पाठवता किंवा लोड करता आले नाही. पुन्हा प्रयत्न करा.", "அனுப்பவோ ஏற்றவோ முடியவில்லை. மீண்டும் முயலவும்.", "పంపడం లేదా లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి."]]);
 R.forEach(function(r){tr[r[0]]=r;r.forEach(function(v){en[v]=r[0]})});
 cur=L.indexOf('hi');try{var sv=L.indexOf(localStorage.getItem('milora_lang2'));if(sv>-1)cur=sv}catch(e){}
 var SKIP='script,style,select.lp,.who,.cm-n,.cm-t,.about p,.pf-card p,.info b,.logo,textarea',css=document.head.appendChild(document.createElement('style'));
