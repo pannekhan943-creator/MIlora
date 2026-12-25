@@ -358,6 +358,25 @@ header.tabs{margin:0;padding:6px 8px;border-width:1px 0 0;border-radius:0;box-sh
 .cm-row{display:flex;gap:8px}.cm-row input{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit}.cm-row button{border:0;border-radius:12px;padding:0 16px;background:var(--grad);color:#fff;font:inherit;font-weight:700}</style>
 <style>.cm-in{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;font:inherit;font-size:11px;border:0;background:none;color:inherit;cursor:pointer;padding:6px}.has-req .cm-in::after{content:"";position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#e8234a}
 .cm-acts{display:flex;justify-content:center;gap:8px}.cm-acts button{border:1px solid var(--line);border-radius:999px;background:none;color:inherit;padding:8px 16px;font:inherit}.cm.me{flex-direction:row-reverse}.cm button.cm-n{font-weight:700;opacity:1}.cm-row[hidden]{display:none}</style>
+<style>
+.cm-head{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sh .cm-head h3{flex:1;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+.cm-av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#fff;font-style:normal;font-weight:700;font-size:18px}
+.cm-head .cm-x{flex:none;width:36px;height:36px;border-radius:50%;background:var(--soft);opacity:1;font-size:14px}
+.cm-head .cm-acts button{padding:7px 14px;font-size:13px;font-weight:600}
+.cm-list{min-height:120px;margin:0;padding:12px 0}
+.cm{justify-content:flex-start;align-items:flex-end;padding:4px 0}
+.cm-t{max-width:75%;padding:9px 14px;border-radius:18px 18px 18px 4px;background:var(--soft);font-size:14px;line-height:1.4}
+.cm.me .cm-t{background:var(--grad);color:#fff;border-radius:18px 18px 4px 18px}
+.cm button{font-size:11px}
+.cm-note{text-align:center;font-size:13px;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px;margin:24px 0}
+.cm-row button{min-height:46px}
+.cm-item{position:relative;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.cm-item:last-child{border-bottom:0}
+.cm-item .cm-n{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:start;cursor:pointer}
+.cm-item .cm-n::after{content:"";position:absolute;inset:0}
+.cm-item small{font-size:12px;font-weight:600;background:var(--soft);border-radius:999px;padding:5px 10px}
+</style>
 </head>
 <body>
 <div class="app splash" id="splash" role="status" aria-label="Loading"><div class="sp-brand"><span>Milora</span></div><div class="sp-ring"></div></div>
@@ -1069,16 +1088,16 @@ function btn(text,fn){var b=document.createElement('button');b.type='button';b.t
 function chatFail(e){console.error(e);var x=$('cmErr');if(x)x.textContent='Could not send or load. Please try again.'}
 function openChat(uid){
  if(!fb||!uid||uid===myUid)return;chatStop();
- openSheet('<h3 class="cm-n" id="cmName"></h3><div class="cm-acts" id="cmActs"></div><div id="cmList" class="cm-list"></div><small class="err" id="cmErr"></small><div class="cm-row" id="cmRow"><input id="cmIn" maxlength="200" placeholder="Write a message"><button id="cmSend">Send</button></div><button class="cm-x" id="cmX">Close</button>');
+ openSheet('<div class="cm-head"><i class="cm-av" id="cmAv"></i><h3 id="cmName"></h3><div class="cm-acts" id="cmActs"></div><button class="cm-x" id="cmX" aria-label="Close">✕</button></div><div id="cmList" class="cm-list"></div><small class="err" id="cmErr"></small><div class="cm-row" id="cmRow"><input id="cmIn" maxlength="200" placeholder="Write a message"><button id="cmSend">Send</button></div>');
  var ref=fb.doc(db,'dating_chats',chatId(uid)),col=fb.collection(db,'dating_chats',chatId(uid),'messages'),mine=fb.doc(db,'dating_blocks',myUid+'_'+uid);
  var chat=null,msgs=[],iBlock=false,theyBlock=false,listening=false;
- $('cmName').textContent=(PEOPLE[uid]||{}).name||'';
+ $('cmName').textContent=(PEOPLE[uid]||{}).name||'';$('cmAv').textContent=((PEOPLE[uid]||{}).name||'').charAt(0);
  function bubble(from,text,del){var r=document.createElement('div');r.className='cm'+(from===myUid?' me':'');var s=document.createElement('span');s.className='cm-t';s.textContent=text;r.appendChild(s);if(from===myUid)r.appendChild(btn('Delete',function(){del().catch(chatFail)}));$('cmList').appendChild(r)}
  function draw(){
   if(!$('cmList'))return;var L=$('cmList'),A=$('cmActs'),open=chat&&chat.status==='accepted',blocked=iBlock||theyBlock;L.innerHTML='';A.innerHTML='';
   if(chat&&chat.first)bubble(chat.from,chat.first,function(){return fb.updateDoc(ref,{first:''})});
   msgs.forEach(function(m){bubble(m.d.from,m.d.text,function(){return fb.deleteDoc(m.ref)})});
-  function note(t){var d=document.createElement('div');d.textContent=t;L.appendChild(d)}
+  function note(t){var d=document.createElement('div');d.className='cm-note';d.textContent=t;L.appendChild(d)}
   if(blocked)note('You can’t message this person.');else if(chat&&!open&&chat.from===myUid)note('Request sent. Wait for approval.');
   else if(chat&&!open){A.appendChild(btn('Accept',function(){fb.updateDoc(ref,{status:'accepted'}).catch(chatFail)}));A.appendChild(btn('Decline',function(){fb.deleteDoc(ref).then(closeSheet).catch(chatFail)}))}
   A.appendChild(btn(iBlock?'Unblock':'Block',function(){(iBlock?fb.deleteDoc(mine):fb.setDoc(mine,{from:myUid,to:uid})).catch(chatFail)}));
@@ -1097,14 +1116,16 @@ function openChat(uid){
 }
 function openInbox(){
  if(!fb)return;chatStop();
- openSheet('<h3>Messages</h3><div id="cmList" class="cm-list"></div><small class="err" id="cmErr"></small><button class="cm-x" id="cmX">Close</button>');
+ openSheet('<div class="cm-head"><h3>Messages</h3><button class="cm-x" id="cmX" aria-label="Close">✕</button></div><div id="cmList" class="cm-list"></div><small class="err" id="cmErr"></small>');
  $('cmX').onclick=closeSheet;var L=$('cmList');
  if(!chats.length){L.textContent='No messages yet.';return}
- chats.forEach(function(c){var u=c.users[0]===myUid?c.users[1]:c.users[0],r=document.createElement('div');r.className='cm';
+ chats.forEach(function(c){var u=c.users[0]===myUid?c.users[1]:c.users[0],r=document.createElement('div');r.className='cm-item';
+  var av=document.createElement('i');av.className='cm-av';r.appendChild(av);
   var n=btn('',function(){openChat(u)});n.className='cm-n';r.appendChild(n);
+  function setName(t){n.textContent=t;av.textContent=(t||'').charAt(0)}
   if(c.status!=='accepted'){var s=document.createElement('small');s.textContent=c.from===myUid?'Pending':'Message request';r.appendChild(s)}
   L.appendChild(r);
-  if(PEOPLE[u])n.textContent=PEOPLE[u].name;else fb.getDoc(fb.doc(db,'dating_profiles',u)).then(function(p){if(p.exists())n.textContent=reg(norm(u,p.data())).name}).catch(chatFail)});
+  if(PEOPLE[u])setName(PEOPLE[u].name);else fb.getDoc(fb.doc(db,'dating_profiles',u)).then(function(p){if(p.exists())setName(reg(norm(u,p.data())).name)}).catch(chatFail)});
 }
 function chatWatch(){
  if(!fb||!myUid||inboxFor===myUid)return;inboxFor=myUid;
