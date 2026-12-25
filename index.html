@@ -318,7 +318,7 @@ header.tabs{margin:6px 16px 12px;padding:6px;border-radius:28px;box-shadow:var(-
 .actions button,.cta,.empty button{border-radius:12px;box-shadow:var(--lift)}
 .actions .b-pass{width:64px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700}
 .actions .b-pass svg{width:19px;height:19px}
-#bPass::after{content:"Next"}
+#bPass::after{content:"Comment"}
 #bPrev::after{content:"View"}
 .actions .b-chat{background:var(--saffron);color:#2a1a02;box-shadow:var(--lift)}
 .actions .b-chat.sent{background:var(--green);color:#fff}
@@ -347,7 +347,7 @@ header.tabs{margin:0;padding:6px 8px;border-width:1px 0 0;border-radius:0;box-sh
 .stage .card .actions{left:0;right:0;bottom:0}
 .stage .card{transition:transform .3s cubic-bezier(.22,.8,.24,1)}
 .stage .card.drag{transition:none}
-[data-k="bPass"]::after{content:"Next"}
+[data-k="bPass"]::after{content:"Comment"}
 [data-k="bPrev"]::after{content:"View"}
 @media (prefers-reduced-motion:reduce){.stage .card{transition:none}}
 @media (prefers-reduced-motion:reduce){.card,button{transition:none}.pop{animation-duration:.01s}}
@@ -483,7 +483,7 @@ header.tabs{margin:0;padding:6px 8px;border-width:1px 0 0;border-radius:0;box-sh
       <button id="reload" hidden>Try again</button>
     </div>
     <div class="actions">
-      <button class="b-pass" id="bPass" aria-label="Pass"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="b-pass" id="bPass" aria-label="Comment"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg></button>
       <button class="b-chat" id="bChat" aria-label="Send request"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l18-8-7 17-3-7z"/></svg><span id="reqTxt">Request</span></button>
       <button class="b-pass" id="bPrev" aria-label="Preview profile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
@@ -839,7 +839,7 @@ function bind(c){
    if(e.type==='pointerup'&&Math.abs(dx)<8){var t=Date.now();if(t-lt<320){lt=0;dblLike(c);}else lt=t;}}
   c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
 }
-document.getElementById('bPass').onclick=function(){go(-1)};
+document.getElementById('bPass').onclick=function(){openChat(curUid())};
 document.getElementById('bPrev').onclick=openPreview;
 $('bChat').onclick=function(){sendReq(curUid());syncReq();};
 $('panel').addEventListener('click',function(e){
@@ -1115,7 +1115,7 @@ function chatWatch(){
 function cmButton(cls,fn){var b=btn('',function(e){e.stopPropagation();fn()});b.className=cls;b.setAttribute('aria-label','Messages');b.innerHTML=CM_ICON;b.onpointerdown=function(e){e.stopPropagation()};return b}
 function cmAttach(){
  chatWatch();
- document.querySelectorAll('.card').forEach(function(c){if(!c.querySelector('.cm-btn'))c.appendChild(cmButton('cm-btn',function(){openChat(curUid())}))});
+ 
  var pb=$('pfBtn');if(pb&&!document.querySelector('.cm-in')){var mb=cmButton('cm-in',openInbox);mb.innerHTML=CM_ICON+'<span>Messages</span>';pb.parentNode.insertBefore(mb,pb)}
 }
 new MutationObserver(cmAttach).observe(document.body,{childList:true,subtree:true});
@@ -1372,7 +1372,7 @@ var X={"0": ["प्रोफाइल फोटो काढा", "சுயவ
 L.push('mr','ta','te');N.push('मराठी','தமிழ்','తెలుగు');
 R.push.apply(R,[["Send request", "अनुरोध भेजें", "વિનંતી મોકલો", "درخواست بھیجیں", "অনুরোধ পাঠান", "विनंती पाठवा", "கோரிக்கை அனுப்பு", "అభ్యర్థన పంపండి"], ["India", "भारत", "ભારત", "بھارت", "ভারত", "भारत", "இந்தியா", "భారతదేశం"], ["Jaipur", "जयपुर", "જયપુર", "جے پور", "জয়পুর", "जयपूर", "ஜெய்ப்பூர்", "జైపూర్"]]);
 R.push.apply(R,[["Saving", "सेव हो रहा है", "સેવ થઈ રહ્યું છે", "محفوظ ہو رہا ہے", "সেভ হচ্ছে", "जतन होत आहे", "சேமிக்கிறது", "సేవ్ అవుతోంది"], ["Changing", "बदला जा रहा है", "બદલાઈ રહ્યું છે", "بدلا جا رہا ہے", "বদলানো হচ্ছে", "बदलत आहे", "மாற்றுகிறது", "మారుస్తోంది"], ["Deleting", "मिटाया जा रहा है", "કાઢી રહ્યા છીએ", "حذف ہو رہا ہے", "মোছা হচ্ছে", "हटवत आहे", "நீக்குகிறது", "తొలగిస్తోంది"]]);
-R.push.apply(R,[["Comments", "कमेंट", "કોમેન્ટ", "تبصرے", "মন্তব্য", "कमेंट", "கருத்துகள்", "కామెంట్‌లు"], ["Write a comment", "कमेंट लिखें", "કોમેન્ટ લખો", "تبصرہ لکھیں", "মন্তব্য লিখুন", "कमेंट लिहा", "கருத்து எழுதுங்கள்", "కామెంట్ రాయండి"], ["Post", "भेजें", "મોકલો", "بھیجیں", "পাঠান", "पाठवा", "பதிவிடு", "పోస్ట్ చేయి"], ["Delete", "हटाएँ", "કાઢો", "حذف کریں", "মুছুন", "हटवा", "நீக்கு", "తొలగించు"], ["No comments yet.", "अभी कोई कमेंट नहीं।", "હજી કોઈ કોમેન્ટ નથી.", "ابھی کوئی تبصرہ نہیں۔", "এখনও কোনো মন্তব্য নেই।", "अजून कमेंट नाहीत.", "இன்னும் கருத்துகள் இல்லை.", "ఇంకా కామెంట్‌లు లేవు."], ["Could not load or save the comment. Please try again.", "कमेंट लोड या सेव नहीं हुआ। फिर कोशिश करें।", "કોમેન્ટ લોડ કે સેવ ન થઈ. ફરી પ્રયાસ કરો.", "تبصرہ لوڈ یا محفوظ نہیں ہوا۔ دوبارہ کوشش کریں۔", "মন্তব্য লোড বা সেভ হয়নি। আবার চেষ্টা করুন।", "कमेंट लोड किंवा जतन झाली नाही. पुन्हा प्रयत्न करा.", "கருத்தை ஏற்றவோ சேமிக்கவோ முடியவில்லை. மீண்டும் முயலவும்.", "కామెంట్ లోడ్ లేదా సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి."]]);
+R.push.apply(R,[["Comment","कमेंट","કોમેન્ટ","تبصرہ","মন্তব্য","कमेंट","கருத்து","కామెంట్"],["Comments", "कमेंट", "કોમેન્ટ", "تبصرے", "মন্তব্য", "कमेंट", "கருத்துகள்", "కామెంట్‌లు"], ["Write a comment", "कमेंट लिखें", "કોમેન્ટ લખો", "تبصرہ لکھیں", "মন্তব্য লিখুন", "कमेंट लिहा", "கருத்து எழுதுங்கள்", "కామెంట్ రాయండి"], ["Post", "भेजें", "મોકલો", "بھیجیں", "পাঠান", "पाठवा", "பதிவிடு", "పోస్ట్ చేయి"], ["Delete", "हटाएँ", "કાઢો", "حذف کریں", "মুছুন", "हटवा", "நீக்கு", "తొలగించు"], ["No comments yet.", "अभी कोई कमेंट नहीं।", "હજી કોઈ કોમેન્ટ નથી.", "ابھی کوئی تبصرہ نہیں۔", "এখনও কোনো মন্তব্য নেই।", "अजून कमेंट नाहीत.", "இன்னும் கருத்துகள் இல்லை.", "ఇంకా కామెంట్‌లు లేవు."], ["Could not load or save the comment. Please try again.", "कमेंट लोड या सेव नहीं हुआ। फिर कोशिश करें।", "કોમેન્ટ લોડ કે સેવ ન થઈ. ફરી પ્રયાસ કરો.", "تبصرہ لوڈ یا محفوظ نہیں ہوا۔ دوبارہ کوشش کریں۔", "মন্তব্য লোড বা সেভ হয়নি। আবার চেষ্টা করুন।", "कमेंट लोड किंवा जतन झाली नाही. पुन्हा प्रयत्न करा.", "கருத்தை ஏற்றவோ சேமிக்கவோ முடியவில்லை. மீண்டும் முயலவும்.", "కామెంట్ లోడ్ లేదా సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి."]]);
 R.push.apply(R,[["Messages", "मैसेज", "મેસેજ", "پیغامات", "মেসেজ", "मेसेज", "செய்திகள்", "సందేశాలు"], ["Message request", "मैसेज रिक्वेस्ट", "મેસેજ રિક્વેસ્ટ", "پیغام کی درخواست", "মেসেজ অনুরোধ", "मेसेज विनंती", "செய்திக் கோரிக்கை", "సందేశ అభ్యర్థన"], ["Write a message", "मैसेज लिखें", "મેસેજ લખો", "پیغام لکھیں", "মেসেজ লিখুন", "मेसेज लिहा", "செய்தி எழுதுங்கள்", "సందేశం రాయండి"], ["Send", "भेजें", "મોકલો", "بھیجیں", "পাঠান", "पाठवा", "அனுப்பு", "పంపండి"], ["Decline", "अस्वीकार करें", "નકારો", "مسترد کریں", "প্রত্যাখ্যান", "नाकारा", "நிராகரி", "తిరస్కరించు"], ["Block", "ब्लॉक करें", "બ્લૉક કરો", "بلاک کریں", "ব্লক করুন", "ब्लॉक करा", "தடு", "బ్లాక్ చేయి"], ["Unblock", "अनब्लॉक करें", "અનબ્લૉક કરો", "ان بلاک کریں", "আনব্লক করুন", "अनब्लॉक करा", "தடை நீக்கு", "అన్‌బ్లాక్ చేయి"], ["No messages yet.", "अभी कोई मैसेज नहीं।", "હજી કોઈ મેસેજ નથી.", "ابھی کوئی پیغام نہیں۔", "এখনও কোনো মেসেজ নেই।", "अजून मेसेज नाहीत.", "இன்னும் செய்திகள் இல்லை.", "ఇంకా సందేశాలు లేవు."], ["Request sent. Wait for approval.", "रिक्वेस्ट भेज दी। मंज़ूरी का इंतज़ार करें।", "રિક્વેસ્ટ મોકલી. મંજૂરીની રાહ જુઓ.", "درخواست بھیج دی۔ منظوری کا انتظار کریں۔", "অনুরোধ পাঠানো হয়েছে। অনুমোদনের অপেক্ষা করুন।", "विनंती पाठवली. मंजुरीची वाट पहा.", "கோரிக்கை அனுப்பப்பட்டது. ஒப்புதலுக்குக் காத்திருங்கள்.", "అభ్యర్థన పంపబడింది. ఆమోదం కోసం వేచి ఉండండి."], ["You can’t message this person.", "आप इन्हें मैसेज नहीं भेज सकते।", "તમે આમને મેસેજ મોકલી શકતા નથી.", "آپ انہیں پیغام نہیں بھیج سکتے۔", "আপনি এঁকে মেসেজ পাঠাতে পারবেন না।", "तुम्ही यांना मेसेज पाठवू शकत नाही.", "இவருக்குச் செய்தி அனுப்ப முடியாது.", "వీరికి సందేశం పంపలేరు."], ["Could not send or load. Please try again.", "भेज या लोड नहीं हो सका। फिर कोशिश करें।", "મોકલી કે લોડ ન થઈ શક્યું. ફરી પ્રયાસ કરો.", "بھیجا یا لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔", "পাঠানো বা লোড করা যায়নি। আবার চেষ্টা করুন।", "पाठवता किंवा लोड करता आले नाही. पुन्हा प्रयत्न करा.", "அனுப்பவோ ஏற்றவோ முடியவில்லை. மீண்டும் முயலவும்.", "పంపడం లేదా లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి."]]);
 R.forEach(function(r){tr[r[0]]=r;r.forEach(function(v){en[v]=r[0]})});
 cur=L.indexOf('hi');try{var sv=L.indexOf(localStorage.getItem('milora_lang2'));if(sv>-1)cur=sv}catch(e){}
@@ -1390,7 +1390,7 @@ function walk(n){if(n.nodeType===3){text(n);return}if(n.nodeType!==1)return;
  [n].concat([].slice.call(n.querySelectorAll('[placeholder]'))).forEach(function(x){var h=x.getAttribute('placeholder');if(h)x.setAttribute('placeholder',word(h))})}
 function set(i){cur=i;try{localStorage.setItem('milora_lang2',L[i])}catch(e){}
  document.documentElement.lang=L[i];walk(document.body);
- css.textContent=[['#tHome','Home'],['#tLike','Likes'],['#tFr','Friends'],['#pfBtn','Profile'],['#bPass','Next'],['#bPrev','View'],['[data-k="bPass"]','Next'],['[data-k="bPrev"]','View']].map(function(a){return a[0]+'::after{content:"'+tr[a[1]][i]+'"!important}'}).join('');
+ css.textContent=[['#tHome','Home'],['#tLike','Likes'],['#tFr','Friends'],['#pfBtn','Profile'],['#bPass','Comment'],['#bPrev','View'],['[data-k="bPass"]','Comment'],['[data-k="bPrev"]','View']].map(function(a){return a[0]+'::after{content:"'+tr[a[1]][i]+'"!important}'}).join('');
  document.querySelectorAll('select.lp').forEach(function(s){s.value=i})}
 var ORDER=[L.indexOf('hi'),L.indexOf('en')];L.forEach(function(x,i){if(ORDER.indexOf(i)<0)ORDER.push(i)});
 document.head.appendChild(document.createElement('style')).textContent='body:has(#tHome[aria-pressed="false"]) .topbar .lang{display:none}';
@@ -1404,5 +1404,30 @@ new MutationObserver(function(m){m.forEach(function(x){if(x.type==='characterDat
 set(cur);
 var _ss=window.showScreen;if(_ss)window.showScreen=function(id){_ss(id);walk(document.body)};
 })();</script>
+<script>
+/* ऐप खुलने पर एक बार swipe का इशारा (1 सेकंड) */
+(function(){
+  var stop=false,tries=0,anim=null;
+  function cancel(){stop=true;if(anim)anim.cancel()}
+  document.addEventListener('pointerdown',cancel,{once:true,capture:true});
+  var t=setInterval(function(){
+    if(stop||++tries>100){clearInterval(t);return}
+    var card=Array.prototype.find.call(document.querySelectorAll('.card'),function(c){
+      var r=c.getBoundingClientRect();
+      if(!r.width||!c.querySelector('.photo'))return false;
+      var hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/3);
+      return hit&&c.contains(hit);
+    });
+    if(!card||!card.animate)return;
+    clearInterval(t);
+    anim=card.animate([
+      {transform:'translateX(0) rotate(0deg)'},
+      {transform:'translateX(-42px) rotate(-3deg)',offset:.28},
+      {transform:'translateX(42px) rotate(3deg)',offset:.72},
+      {transform:'translateX(0) rotate(0deg)'}
+    ],{duration:1000,delay:300,easing:'ease-in-out'});
+  },300);
+})();
+</script>
 </body>
 </html>
