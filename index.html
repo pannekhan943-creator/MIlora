@@ -342,6 +342,14 @@ header.tabs{margin:0;padding:6px 8px;border-width:1px 0 0;border-radius:0;box-sh
 .stage .actions{left:13px;right:13px;bottom:11px;height:70px;padding:0 12px;gap:10px}
 .stage .actions button{height:52px;box-shadow:none}
 .stage .actions .b-pass{background:#f1ead9;color:#3f4a43;border-color:#d9ceb4}
+/* स्वाइप: बटन कार्ड के साथ चलते हैं */
+.stage{overflow:hidden}
+.stage .card .actions{left:0;right:0;bottom:0}
+.stage .card{transition:transform .3s cubic-bezier(.22,.8,.24,1)}
+.stage .card.drag{transition:none}
+[data-k="bPass"]::after{content:"Next"}
+[data-k="bPrev"]::after{content:"View"}
+@media (prefers-reduced-motion:reduce){.stage .card{transition:none}}
 @media (prefers-reduced-motion:reduce){.card,button{transition:none}.pop{animation-duration:.01s}}
 </style>
 </head>
@@ -589,15 +597,54 @@ async function recycleOld(){
  list.forEach(reg);
  return list;
 }
-function mount(){
+var ACT=document.querySelector('.actions'),ghost=null,gdir=0,gt,busy=false;
+function makeGhost(dir){
+  clearTimeout(gt);
+  if(ghost&&gdir===dir)return;
+  dropGhost();
+  var p=PROFILES[idx-dir];if(!p)return;
+  var g=build(p),a=ACT.cloneNode(true),st=stOf(p.uid);
+  a.style.display='flex';a.setAttribute('aria-hidden','true');
+  a.querySelectorAll('[id]').forEach(function(n){n.setAttribute('data-k',n.id);n.removeAttribute('id')});
+  a.querySelector('.b-chat').classList.toggle('sent',st==='pending'||st==='accepted');
+  a.querySelector('[data-k="reqTxt"]').textContent=st==='accepted'?'Friends':st==='pending'?'Requested':st==='incoming'?'Accept':'Request';
+  g.appendChild(a);g.style.pointerEvents='none';g.classList.add('drag');
+  g.style.transform='translateX('+(-dir*stage.clientWidth)+'px)';
+  stage.insertBefore(g,empty);ghost=g;gdir=dir;
+}
+function dropGhost(){clearTimeout(gt);if(ghost){ghost.remove();ghost=null;}gdir=0;}
+function place(x){
+  cur.style.transform='translateX('+x+'px)';
+  if(ghost)ghost.style.transform='translateX('+(x-gdir*stage.clientWidth)+'px)';
+}
+/* dir -1 = अगली प्रोफ़ाइल, +1 = पिछली */
+function go(dir){
+  if(!cur||busy||(dir>0&&idx===0))return;
+  busy=true;makeGhost(dir);
+  var c=cur,u=curUid();
+  c.classList.remove('drag');if(ghost)ghost.classList.remove('drag');
+  void c.offsetWidth;
+  place(dir*stage.clientWidth);
+  setTimeout(function(){
+    if(c!==cur)return;
+    var g=ghost;ghost=null;gdir=0;
+    idx-=dir;
+    if(dir<0)swipe(u,'pass');
+    mount(g);
+  },300);
+}
+function mount(ready){
  saveCache();
  syncReq();
- stage.querySelectorAll('.card').forEach(function(n){n.remove()});
- cur=null;
+ stage.appendChild(ACT);busy=false;clearTimeout(gt);
+ stage.querySelectorAll('.card').forEach(function(n){if(n!==ready)n.remove()});
+ ghost=null;gdir=0;cur=null;
  if(idx>=PROFILES.length){loadBatch(LOAD_MS);return;}
  empty.style.display='none';document.querySelector('.actions').style.display='flex';
  var nx=PROFILES[idx+1];if(nx&&nx.photo){try{var im=new Image();im.src=nx.photo}catch(e){}}
- cur=build(PROFILES[idx]);stage.insertBefore(cur,empty);bind(cur);addSeen(PROFILES[idx]);
+ if(ready){ready.querySelector('.actions').remove();ready.style.pointerEvents='';ready.style.transform='';ready.classList.remove('drag');cur=ready;}
+ else{cur=build(PROFILES[idx]);stage.insertBefore(cur,empty);}
+ cur.appendChild(ACT);syncReq();applyBlur();bind(cur);addSeen(PROFILES[idx]);
 }
 // ---- State: people, requests, likes, friends (all keyed by profile uid, all stored in Firebase) ----
 var CLOUD=false,fb=null,db=null,authObj=null,AU=null,cloudP=null,myUid=null,ME=null,stateReady=null,sessionOn=false;
@@ -771,24 +818,22 @@ function renderPanel(){
   $('panel').innerHTML=h;
 }
 function setView(v){view=(view===v)?'cards':v;if(view==='req')unread=0;updateTabs();if(view!=='cards')renderPanel();}
-function fly(dir){
-  if(!cur)return;var c=cur;c.classList.remove('drag');
-  c.style.transform='translateX('+(dir*520)+'px) rotate('+(dir*22)+'deg)';c.style.opacity='0';
-  var u=curUid();swipe(u,dir>0?'like':'pass');if(dir>0)addLike(u);
-  idx++;setTimeout(mount,320);
-}
-function goBack(c){c.classList.remove('drag');c.style.transform='translateX(520px) rotate(22deg)';c.style.opacity='0';idx--;setTimeout(mount,320);}
 function bind(c){
-  var lt=0,sx=0,dx=0,down=false,sl=c.querySelector('.s-like'),sp=c.querySelector('.s-pass');
-  c.addEventListener('pointerdown',function(e){down=true;sx=e.clientX;dx=0;c.classList.add('drag');c.setPointerCapture(e.pointerId);});
-  c.addEventListener('pointermove',function(e){if(!down)return;dx=e.clientX-sx;var m=(dx>0&&idx===0)?0:dx;c.style.transform='translateX('+m+'px) rotate('+(m/18)+'deg)';sp.style.opacity=Math.min(Math.max(-dx/100,0),1);});
-  function end(){if(!down)return;down=false;c.classList.remove('drag');
-   if(dx<-110){fly(-1);}
-   else if(dx>110&&idx>0){goBack(c);}
-   else{c.style.transform='';sl.style.opacity=0;sp.style.opacity=0;if(Math.abs(dx)<8){var t=Date.now();if(t-lt<320){lt=0;dblLike(c);}else lt=t;}}}
+  var lt=0,sx=0,dx=0,t0=0,down=false,sl=c.querySelector('.s-like'),sp=c.querySelector('.s-pass');
+  c.addEventListener('pointerdown',function(e){if(busy||c!==cur||e.target.closest('button'))return;down=true;sx=e.clientX;dx=0;t0=Date.now();dropGhost();c.classList.add('drag');c.setPointerCapture(e.pointerId);});
+  c.addEventListener('pointermove',function(e){if(!down||c!==cur)return;dx=e.clientX-sx;
+    var m=(dx>0&&idx===0)?0:dx;
+    if(m){makeGhost(m>0?1:-1);if(ghost)ghost.classList.add('drag');}
+    place(m);sp.style.opacity=Math.min(Math.max(-dx/100,0),1);});
+  function end(e){if(!down)return;down=false;if(c!==cur)return;c.classList.remove('drag');
+   var flick=Math.abs(dx)>35&&Math.abs(dx)/Math.max(Date.now()-t0,1)>.5;
+   if(e.type==='pointerup'&&(Math.abs(dx)>90||flick)&&(dx<0||idx>0)){go(dx<0?-1:1);return;}
+   if(ghost)ghost.classList.remove('drag');
+   place(0);sl.style.opacity=0;sp.style.opacity=0;gt=setTimeout(dropGhost,300);
+   if(e.type==='pointerup'&&Math.abs(dx)<8){var t=Date.now();if(t-lt<320){lt=0;dblLike(c);}else lt=t;}}
   c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
 }
-document.getElementById('bPass').onclick=function(){fly(-1)};
+document.getElementById('bPass').onclick=function(){go(-1)};
 document.getElementById('bPrev').onclick=openPreview;
 $('bChat').onclick=function(){sendReq(curUid());syncReq();};
 $('panel').addEventListener('click',function(e){
