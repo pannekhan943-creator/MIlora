@@ -352,6 +352,10 @@ header.tabs{margin:0;padding:6px 8px;border-width:1px 0 0;border-radius:0;box-sh
 @media (prefers-reduced-motion:reduce){.stage .card{transition:none}}
 @media (prefers-reduced-motion:reduce){.card,button{transition:none}.pop{animation-duration:.01s}}
 </style>
+<style>.cm-btn{position:absolute;top:22px;right:24px;z-index:4;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#222;box-shadow:0 4px 12px rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer}
+.cm-own{display:block;margin:14px auto;width:48px;height:48px;border:0;border-radius:50%;background:var(--soft);color:inherit;cursor:pointer}
+.cm-list{max-height:40vh;overflow:auto;text-align:start;margin:10px 0}.cm{display:flex;justify-content:space-between;gap:10px;padding:8px 0;word-break:break-word}.cm b{display:block;font-size:13px}.cm button,.cm-x{border:0;background:none;color:inherit;opacity:.7;cursor:pointer}
+.cm-row{display:flex;gap:8px}.cm-row input{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit}.cm-row button{border:0;border-radius:12px;padding:0 16px;background:var(--grad);color:#fff;font:inherit;font-weight:700}</style>
 </head>
 <body>
 <div class="app splash" id="splash" role="status" aria-label="Loading"><div class="sp-brand"><span>Milora</span></div><div class="sp-ring"></div></div>
@@ -1053,6 +1057,42 @@ var COUNTRIES=[["India","91"],["Pakistan","92"],["Bangladesh","880"],["Nepal","9
 var MYP=null,pfTab='fr',edNew='',polBack='signup',SITE='https://milora.pages.dev/',CONTACT_EMAIL='',lockSheet=0;
 function openSheet(h){$('sheet').innerHTML='<div class="sh">'+h+'</div>';$('sheet').hidden=false;}
 function closeSheet(){$('sheet').hidden=true;$('sheet').innerHTML='';}
+
+// ---- Comments: dating_profiles/{uid}/comments ----
+var CM_ICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>';
+function openComments(uid){
+ if(!fb||!uid)return;
+ openSheet('<h3>Comments</h3><div id="cmList" class="cm-list">Loading</div><small class="err" id="cmErr"></small><div class="cm-row"><input id="cmIn" maxlength="200" placeholder="Write a comment"><button id="cmSend">Post</button></div><button class="cm-x" id="cmX">Close</button>');
+ var list=$('cmList'),err=$('cmErr'),col=fb.collection(db,'dating_profiles',uid,'comments');
+ function fail(e){console.error(e);err.textContent='Could not load or save the comment. Please try again.'}
+ function load(){
+  fb.getDocs(fb.query(col,fb.orderBy('createdAt','desc'),fb.limit(50))).then(function(q){
+   list.innerHTML='';
+   q.forEach(function(s){var d=s.data(),row=document.createElement('div');row.className='cm';
+    row.innerHTML='<div><b class="cm-n">'+esc(d.name)+'</b><span class="cm-t">'+esc(d.text)+'</span></div>';
+    if(d.from===myUid||uid===myUid){var x=document.createElement('button');x.textContent='Delete';x.onclick=function(){x.disabled=true;fb.deleteDoc(s.ref).then(load).catch(fail)};row.appendChild(x)}
+    list.appendChild(row)});
+   if(!list.firstChild)list.textContent='No comments yet.';
+  }).catch(function(e){list.textContent='';fail(e)});
+ }
+ $('cmX').onclick=closeSheet;
+ $('cmSend').onclick=async function(){
+  var b=this,t=$('cmIn').value.trim();if(!t)return;b.disabled=true;err.textContent='';
+  try{var me=await fb.getDoc(fb.doc(db,'dating_profiles',myUid));
+   await fb.setDoc(fb.doc(col),{from:myUid,name:String(me.data().name).slice(0,40),text:t.slice(0,200),createdAt:Date.now()});
+   $('cmIn').value='';load();
+  }catch(e){fail(e)}
+  b.disabled=false;
+ };
+ load();
+}
+function cmButton(cls,uid){var b=document.createElement('button');b.type='button';b.className=cls;b.setAttribute('aria-label','Comments');b.innerHTML=CM_ICON;
+ b.onpointerdown=function(e){e.stopPropagation()};b.onclick=function(e){e.stopPropagation();openComments(uid())};return b}
+function cmAttach(){
+ document.querySelectorAll('.card').forEach(function(c){if(!c.querySelector('.cm-btn'))c.appendChild(cmButton('cm-btn',function(){return curUid()}))});
+ var p=$('pfBody');if(p&&p.firstChild&&!p.querySelector('.cm-own'))p.appendChild(cmButton('cm-own',function(){return myUid}));
+}
+new MutationObserver(cmAttach).observe(document.body,{childList:true,subtree:true});
 function curScreen(){return ['welcome','signup','loginApp','homeApp','profileApp','editApp','policyApp','previewApp'].filter(function(x){return !$(x).hidden})[0]||'homeApp'}
 function openProfile(){showScreen('profileApp');renderProfile();}
 function reqCount(){return incoming.filter(function(x){return !(x.uid in friendMap)}).length+reqOrder.filter(function(u){return requests[u]&&!(u in friendMap)}).length}
@@ -1140,6 +1180,7 @@ async function doDelete(){
   var R=fb.collection(db,'dating_requests'),W=fb.collection(db,'dating_swipes'),qs=await Promise.all([fb.getDocs(fb.query(R,fb.where('from','==',myUid))),fb.getDocs(fb.query(R,fb.where('to','==',myUid))),fb.getDocs(fb.query(W,fb.where('from','==',myUid)))]),j=[];
   qs.forEach(function(q){q.forEach(function(s){j.push(fb.deleteDoc(s.ref).catch(function(){}))})});
   await Promise.all(j);
+  try{var cq=await fb.getDocs(fb.collection(db,'dating_profiles',myUid,'comments'));await Promise.all(cq.docs.map(function(s){return fb.deleteDoc(s.ref)}))}catch(e){console.error(e)}
   await fb.deleteDoc(fb.doc(db,'dating_private',myUid));
   await fb.deleteDoc(fb.doc(db,'dating_profiles',myUid));
   await AU.deleteUser(authObj.currentUser);
@@ -1305,9 +1346,10 @@ var X={"0": ["प्रोफाइल फोटो काढा", "சுயவ
 L.push('mr','ta','te');N.push('मराठी','தமிழ்','తెలుగు');
 R.push.apply(R,[["Send request", "अनुरोध भेजें", "વિનંતી મોકલો", "درخواست بھیجیں", "অনুরোধ পাঠান", "विनंती पाठवा", "கோரிக்கை அனுப்பு", "అభ్యర్థన పంపండి"], ["India", "भारत", "ભારત", "بھارت", "ভারত", "भारत", "இந்தியா", "భారతదేశం"], ["Jaipur", "जयपुर", "જયપુર", "جے پور", "জয়পুর", "जयपूर", "ஜெய்ப்பூர்", "జైపూర్"]]);
 R.push.apply(R,[["Saving", "सेव हो रहा है", "સેવ થઈ રહ્યું છે", "محفوظ ہو رہا ہے", "সেভ হচ্ছে", "जतन होत आहे", "சேமிக்கிறது", "సేవ్ అవుతోంది"], ["Changing", "बदला जा रहा है", "બદલાઈ રહ્યું છે", "بدلا جا رہا ہے", "বদলানো হচ্ছে", "बदलत आहे", "மாற்றுகிறது", "మారుస్తోంది"], ["Deleting", "मिटाया जा रहा है", "કાઢી રહ્યા છીએ", "حذف ہو رہا ہے", "মোছা হচ্ছে", "हटवत आहे", "நீக்குகிறது", "తొలగిస్తోంది"]]);
+R.push.apply(R,[["Comments", "कमेंट", "કોમેન્ટ", "تبصرے", "মন্তব্য", "कमेंट", "கருத்துகள்", "కామెంట్‌లు"], ["Write a comment", "कमेंट लिखें", "કોમેન્ટ લખો", "تبصرہ لکھیں", "মন্তব্য লিখুন", "कमेंट लिहा", "கருத்து எழுதுங்கள்", "కామెంట్ రాయండి"], ["Post", "भेजें", "મોકલો", "بھیجیں", "পাঠান", "पाठवा", "பதிவிடு", "పోస్ట్ చేయి"], ["Delete", "हटाएँ", "કાઢો", "حذف کریں", "মুছুন", "हटवा", "நீக்கு", "తొలగించు"], ["No comments yet.", "अभी कोई कमेंट नहीं।", "હજી કોઈ કોમેન્ટ નથી.", "ابھی کوئی تبصرہ نہیں۔", "এখনও কোনো মন্তব্য নেই।", "अजून कमेंट नाहीत.", "இன்னும் கருத்துகள் இல்லை.", "ఇంకా కామెంట్‌లు లేవు."], ["Could not load or save the comment. Please try again.", "कमेंट लोड या सेव नहीं हुआ। फिर कोशिश करें।", "કોમેન્ટ લોડ કે સેવ ન થઈ. ફરી પ્રયાસ કરો.", "تبصرہ لوڈ یا محفوظ نہیں ہوا۔ دوبارہ کوشش کریں۔", "মন্তব্য লোড বা সেভ হয়নি। আবার চেষ্টা করুন।", "कमेंट लोड किंवा जतन झाली नाही. पुन्हा प्रयत्न करा.", "கருத்தை ஏற்றவோ சேமிக்கவோ முடியவில்லை. மீண்டும் முயலவும்.", "కామెంట్ లోడ్ లేదా సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి."]]);
 R.forEach(function(r){tr[r[0]]=r;r.forEach(function(v){en[v]=r[0]})});
-try{cur=Math.max(L.indexOf(localStorage.getItem('milora_lang')),0)}catch(e){}
-var SKIP='script,style,select.lp,.who,.about p,.pf-card p,.info b,.logo,textarea',css=document.head.appendChild(document.createElement('style'));
+cur=L.indexOf('hi');try{var sv=L.indexOf(localStorage.getItem('milora_lang2'));if(sv>-1)cur=sv}catch(e){}
+var SKIP='script,style,select.lp,.who,.cm-n,.cm-t,.about p,.pf-card p,.info b,.logo,textarea',css=document.head.appendChild(document.createElement('style'));
 var KEYS=Object.keys(en).filter(function(k){return k.length>12}).sort(function(a,b){return b.length-a.length});
 var QS=['Questions:','सवाल:','પ્રશ્નો:','سوالات:','প্রশ্ন:','प्रश्न:','கேள்விகள்:','ప్రశ్నలు:'];
 function word(v){var k=v.trim(),e=en[k];for(var q=0;q<QS.length;q++){if(v.indexOf(QS[q])===0&&q!==cur)return QS[cur]+v.slice(QS[q].length)}if(e)return v.replace(k,function(){return tr[e][cur]});
@@ -1319,16 +1361,18 @@ function text(n){var p=n.parentElement;if(!p||p.closest(SKIP))return;if(p.tagNam
 function walk(n){if(n.nodeType===3){text(n);return}if(n.nodeType!==1)return;
  var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),t;while((t=w.nextNode()))text(t);
  [n].concat([].slice.call(n.querySelectorAll('[placeholder]'))).forEach(function(x){var h=x.getAttribute('placeholder');if(h)x.setAttribute('placeholder',word(h))})}
-function set(i){cur=i;try{localStorage.setItem('milora_lang',L[i])}catch(e){}
+function set(i){cur=i;try{localStorage.setItem('milora_lang2',L[i])}catch(e){}
  document.documentElement.lang=L[i];walk(document.body);
  css.textContent=[['#tHome','Home'],['#tLike','Likes'],['#tFr','Friends'],['#pfBtn','Profile'],['#bPass','Next'],['#bPrev','View'],['[data-k="bPass"]','Next'],['[data-k="bPrev"]','View']].map(function(a){return a[0]+'::after{content:"'+tr[a[1]][i]+'"!important}'}).join('');
- document.querySelectorAll('select.lp').forEach(function(s){s.selectedIndex=i})}
-var HOSTS=[['.topbar',0],['#welcome',0],['#signup',1],['#loginApp',1],['#profileApp',1],['#editApp',1],['#policyApp',1],['#previewApp',1]];
+ document.querySelectorAll('select.lp').forEach(function(s){s.value=i})}
+var ORDER=[L.indexOf('hi'),L.indexOf('en')];L.forEach(function(x,i){if(ORDER.indexOf(i)<0)ORDER.push(i)});
+document.head.appendChild(document.createElement('style')).textContent='body:has(#tHome[aria-pressed="false"]) .topbar .lang{display:none}';
+var HOSTS=[['.topbar',0],['#signup',1]];
 HOSTS.forEach(function(x){var h=document.querySelector(x[0]);if(!h)return;
  if(getComputedStyle(h).position==='static')h.style.position='relative';
  var d=document.createElement('label');d.className='lang'+(x[1]?' rt':'');
- d.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select class="lp" aria-label="Language">'+N.map(function(n){return '<option>'+n+'</option>'}).join('')+'</select>';
- h.appendChild(d);d.querySelector('select').onchange=function(){set(this.selectedIndex)}});
+ d.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select class="lp" aria-label="Language">'+ORDER.map(function(i){return '<option value="'+i+'">'+N[i]+'</option>'}).join('')+'</select>';
+ h.appendChild(d);d.querySelector('select').onchange=function(){set(+this.value)}});
 new MutationObserver(function(m){m.forEach(function(x){if(x.type==='characterData')text(x.target);else x.addedNodes.forEach(walk)})}).observe(document.body,{childList:true,subtree:true,characterData:true});
 set(cur);
 var _ss=window.showScreen;if(_ss)window.showScreen=function(id){_ss(id);walk(document.body)};
