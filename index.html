@@ -571,38 +571,84 @@ function showNone(err){
  document.getElementById('emTitle').textContent=err?'Could not connect':'No profiles found';document.getElementById('emText').textContent=err?'Please check your internet and try again.':'There are no new profiles right now. Please try again later.';
  document.querySelector('.actions').style.display='none';
 }
+/* होम पर कम से कम 50 कार्ड बने रहते हैं; नए मिलें तो जुड़ते हैं, वरना पुराने ही दिखते हैं */
+var KEEP=50,MAXKEEP=100;
 function loadBatch(minWait){
- if(loading)return;loading=true;showLoader();
- var t0=Date.now();
- fetchProfiles().then(function(list){return {list:list}},function(e){console.error(e);return {err:true}}).then(function(r){
+ if(loading)return;loading=true;
+ var blank=!PROFILES.length,t0=Date.now();
+ if(blank)showLoader(); // कार्ड पहले से हों तो स्क्रीन पर कुछ नहीं बदलता
+ topUp().then(function(){return {}},function(e){console.error(e);return {err:true}}).then(function(r){
   setTimeout(function(){
    loading=false;
-   if(r.err){showNone(true);}
-   else if(r.list.length){page++;PROFILES=PROFILES.concat(r.list);mount();}
+   if(!blank){saveCache();return;}
+   if(PROFILES.length){page++;idx=0;mount();}
+   else if(r.err){showNone(true);}
    else{
     recycleOld().then(function(l){
-     if(l.length){lastDoc=null;feedDone=false;PROFILES=l;idx=0;mount();}
+     if(l.length){PROFILES=l;idx=0;mount();}
      else showNone(false);
     }).catch(function(){showNone(false)});
    }
-  },Math.max(0,minWait-(Date.now()-t0)));
+  },blank?Math.max(0,minWait-(Date.now()-t0)):0);
  });
+}
+function handled(u){return !!(swiped[u]||requests[u]||(u in friendMap)||isIncoming(u))}
+function addCard(p){
+ if(!p||!p.name||p.uid===myUid||PROFILES.some(function(x){return x.uid===p.uid}))return false;
+ PROFILES.push(reg(p));return true;
+}
+async function topUp(){
+ var ok=await initCloud();
+ if(!ok||!myUid)throw new Error('offline');
+ await stateReady;
+ var saved=await loadFeed(),old=[];
+ if(saved.all){ // सर्वर ने पूरी सूची दी है, इसलिए जो उसमें नहीं वह अकाउंट डिलीट हो चुका है
+  var live=saved.all,now=curUid(),n=PROFILES.length;saved.all=null;
+  var before=PROFILES.slice(0,idx).filter(function(p){return live[p.uid]}).length;
+  PROFILES=PROFILES.filter(function(p){return live[p.uid]});idx=before;
+  if(n&&curUid()!==now){if(PROFILES.length)mount();else{stage.appendChild(ACT);stage.querySelectorAll('.card').forEach(function(c){c.remove()});cur=null;}}
+ }
+ saved.list.forEach(function(c){
+  var p=norm(c.u,c.d);
+  if(handled(c.u))old.push(p);else addCard(p);
+ });
+ for(var i=0;i<old.length&&PROFILES.length<KEEP;i++)addCard(old[i]);
+ for(var g=0;g<5;g++){ // Firebase से और (पुराने) प्रोफ़ाइल
+  var more=await fetchProfiles();
+  if(!more.filter(addCard).length||PROFILES.length>=KEEP)break;
+ }
+}
+/* 50 से ज़्यादा होने पर ही, देखे और निपटाए जा चुके पुराने कार्ड हटते हैं */
+function trimCards(){
+ for(var i=0;i<idx&&PROFILES.length>KEEP;){
+  if(handled(PROFILES[i].uid)){PROFILES.splice(i,1);idx--;}else i++;
+ }
+ while(PROFILES.length>MAXKEEP&&idx>0){PROFILES.shift();idx--;}
 }
 function cacheKey(){return 'fd_profiles_'+myUid}
+function posKey(){return 'fd_pos_'+myUid}
 function saveCache(){
- try{if(!myUid)return;localStorage.setItem(cacheKey(),JSON.stringify(PROFILES.slice(idx)));}catch(e){}
+ if(!myUid||!PROFILES.length)return;
+ try{
+  localStorage.setItem(posKey(),(PROFILES[idx]||PROFILES[0]).uid);
+  localStorage.setItem(cacheKey(),JSON.stringify(PROFILES));
+ }catch(e){ // जगह कम हो तो आसपास के 50 ही
+  try{var from=Math.max(0,Math.min(idx,PROFILES.length-KEEP));localStorage.setItem(cacheKey(),JSON.stringify(PROFILES.slice(from,from+KEEP)))}catch(x){console.error(x)}
+ }
 }
 async function restoreOrLoad(){
- var list=[];
+ var list=[],pos='';
  try{
   await initCloud();await stateReady;
-  if(myUid)list=JSON.parse(localStorage.getItem(cacheKey())||'[]');
+  if(myUid){list=JSON.parse(localStorage.getItem(cacheKey())||'[]');pos=localStorage.getItem(posKey())||'';}
  }catch(e){list=[];}
- list=(Array.isArray(list)?list:[]).filter(function(p){
-  return p&&p.uid&&p.name&&p.uid!==myUid&&!swiped[p.uid]&&!requests[p.uid]&&!(p.uid in friendMap)&&!isIncoming(p.uid);
- });
- if(list.length){list.forEach(reg);PROFILES=list;idx=0;mount();}
- else loadBatch(0);
+ list=(Array.isArray(list)?list:[]).filter(function(p){return p&&p.uid&&p.name&&p.uid!==myUid});
+ if(list.length){
+  list.forEach(reg);PROFILES=list;
+  idx=Math.max(0,list.findIndex(function(p){return p.uid===pos}));
+  trimCards();mount();
+ }
+ loadBatch(0); // बैकग्राउंड में नए प्रोफ़ाइल
 }
 function seenKey(){return 'milora_seen_'+myUid}
 function addSeen(p){
@@ -630,7 +676,7 @@ function makeGhost(dir){
   clearTimeout(gt);
   if(ghost&&gdir===dir)return;
   dropGhost();
-  var p=PROFILES[idx-dir];if(!p)return;
+  var p=PROFILES[idx-dir]||(dir<0?PROFILES[0]:null);if(!p)return;
   var g=build(p),a=ACT.cloneNode(true),st=stOf(p.uid);
   a.style.display='flex';a.setAttribute('aria-hidden','true');
   a.querySelectorAll('[id]').forEach(function(n){n.setAttribute('data-k',n.id);n.removeAttribute('id')});
@@ -667,12 +713,13 @@ function mount(ready){
  stage.appendChild(ACT);busy=false;clearTimeout(gt);
  stage.querySelectorAll('.card').forEach(function(n){if(n!==ready)n.remove()});
  ghost=null;gdir=0;cur=null;
- if(idx>=PROFILES.length){loadBatch(LOAD_MS);return;}
+ if(idx>=PROFILES.length){if(!PROFILES.length){loadBatch(LOAD_MS);return;}idx=0;saveCache();}
  empty.style.display='none';document.querySelector('.actions').style.display='flex';
  var nx=PROFILES[idx+1];if(nx&&nx.photo){try{var im=new Image();im.src=nx.photo}catch(e){}}
  if(ready){ready.querySelector('.actions').remove();ready.style.pointerEvents='';ready.style.transform='';ready.classList.remove('drag');cur=ready;}
  else{cur=build(PROFILES[idx]);stage.insertBefore(cur,empty);}
  cur.appendChild(ACT);syncReq();applyBlur();bind(cur);addSeen(PROFILES[idx]);
+ if(idx>=PROFILES.length-3)loadBatch(0);
 }
 // ---- State: people, requests, likes, friends (all keyed by profile uid, all stored in Firebase) ----
 var CLOUD=false,fb=null,db=null,authObj=null,AU=null,cloudP=null,myUid=null,ME=null,stateReady=null,sessionOn=false;
@@ -722,6 +769,7 @@ function loadFeed(){return feedMem||(feedMem=(async function(){
     var fresh=snap.docs.map(function(d){var x=d.data();ts=!!(x.createdAt&&x.createdAt.toMillis);return {u:d.id,at:ms(x.createdAt),d:x}});
     var seen={};old={list:fresh.concat(full?[]:old.list).filter(function(p){return seen[p.u]?false:(seen[p.u]=1)}).slice(0,50),full:full?Date.now():old.full,ts:ts};
     if(box)await box.put(key,new Response(JSON.stringify(old)));
+    if(full&&fresh.length&&fresh.length<50){old.all={};fresh.forEach(function(p){old.all[p.u]=1});}
   }catch(e){console.error(e)}
   return old;
 })())}
@@ -1328,7 +1376,7 @@ $('edSave').onclick=async function(){
 };
 // Sign-in uses the number (email = number@gmail.com, password = last 6 digits), so the old details are rebuilt from the signed-in email.
 async function reauth(pin){await AU.reauthenticateWithCredential(authObj.currentUser,AU.EmailAuthProvider.credential(authObj.currentUser.email,String(pin||'')));}
-function wipeLocal(){try{localStorage.removeItem('milora_member');localStorage.removeItem('fd_profiles_'+myUid);localStorage.removeItem('milora_seen_'+myUid);}catch(e){}}
+function wipeLocal(){try{localStorage.removeItem('milora_member');localStorage.removeItem('fd_profiles_'+myUid);localStorage.removeItem('fd_pos_'+myUid);localStorage.removeItem('milora_seen_'+myUid);}catch(e){}}
 async function doNumber(){
  var code=$('nwCode').value.replace(/\D/g,''),num=$('nwNum').value.replace(/\D/g,'').replace(/^0+/,''),d=code+num,er=$('nwErr'),b=$('nwGo');
  if(!code||!phoneOk(code,num)){er.textContent='Enter a valid country code and mobile number.';return;}
