@@ -338,6 +338,15 @@ header.tabs{margin:0;padding:6px 8px;border-width:1px 0 0;border-radius:0;box-sh
 /* बटन प्रोफ़ाइल कार्ड के अंदर */
 .stage .card{inset:10px 12px;background:#fffdf6;border:1px solid var(--line);border-radius:16px;box-shadow:var(--lift)}
 .stage .card .photo{margin:7px 7px 0;border:0;border-radius:10px;box-shadow:none}
+/* प्रोफ़ाइल स्क्रीन: फ़ोटो पूरे कार्ड में, नाम उसके ऊपर */
+#pfBody .pf-ph{display:block;background:#1f5c43!important;aspect-ratio:1/1;overflow:hidden;padding:0;border:0;border-radius:24px;box-shadow:0 0 0 1px var(--line),0 3px 0 var(--line)}
+#pfBody .pf-ph .pimg{position:absolute;inset:0;width:100%;height:100%;border-radius:0;padding:0;background:none;object-fit:cover}
+#pfBody .pf-ph svg.avatar{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:86%;height:auto;border-radius:0;padding:0;background:none}
+#pfBody .pf-ph::after{display:block;height:45%;background:linear-gradient(to top,rgba(0,0,0,.75),transparent)}
+#pfBody .pf-ph .who{position:absolute;left:0;right:0;bottom:0;padding:18px 20px;background:none;border:0;color:#fff;text-align:start}
+#pfBody .pf-ph .who h2{font-size:27px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+#pfBody .pf-ph .chips{justify-content:flex-start;margin-top:2px}
+#pfBody .pf-ph .chips span{background:none;border:0;padding:0;color:#fff;font-size:15px}
 .stage .card .about{background:#fffdf6;color:#1d2b24;height:48px;padding:4px 21px 0}
 .stage .card::after{height:70px}
 .stage .actions{left:13px;right:13px;bottom:11px;height:70px;padding:0 12px;gap:10px}
@@ -1493,14 +1502,25 @@ function markSeen(){var r=rs(),ch=false;incoming.forEach(function(x){if(!r['in_'
 <script>
 /* फ़ोटो क्रॉप: खिसकाकर और ज़ूम करके चेहरा बीच में लाएँ */
 function cropPhoto(im,done){
- var T={en:['Move your face to the center','Cancel','OK'],hi:['चेहरा बीच में लाएँ','रद्द करें','ठीक है'],gu:['ચહેરો વચ્ચે લાવો','રદ કરો','બરાબર'],ur:['چہرہ درمیان میں لائیں','منسوخ کریں','ٹھیک ہے'],bn:['মুখ মাঝখানে আনুন','বাতিল','ঠিক আছে']},l='hi';
+ var T={en:['Move your face to the center','Cancel','OK','This is how your photo will look on your profile card','Your name','Your city'],
+  hi:['चेहरा बीच में लाएँ','रद्द करें','ठीक है','प्रोफ़ाइल कार्ड में फ़ोटो ऐसी ही दिखेगी','आपका नाम','आपका शहर'],
+  gu:['ચહેરો વચ્ચે લાવો','રદ કરો','બરાબર','પ્રોફાઇલ કાર્ડમાં ફોટો આવો જ દેખાશે','તમારું નામ','તમારું શહેર'],
+  ur:['چہرہ درمیان میں لائیں','منسوخ کریں','ٹھیک ہے','پروفائل کارڈ میں تصویر ایسی ہی دکھے گی','آپ کا نام','آپ کا شہر'],
+  bn:['মুখ মাঝখানে আনুন','বাতিল','ঠিক আছে','প্রোফাইল কার্ডে ছবি এমনই দেখাবে','আপনার নাম','আপনার শহর'],
+  mr:['चेहरा मध्यभागी आणा','रद्द करा','ठीक आहे','प्रोफाइल कार्डवर फोटो असाच दिसेल','तुमचे नाव','तुमचे शहर'],
+  ta:['முகத்தை நடுவில் வைக்கவும்','ரத்து','சரி','சுயவிவர அட்டையில் படம் இப்படித்தான் தெரியும்','உங்கள் பெயர்','உங்கள் நகரம்'],
+  te:['ముఖాన్ని మధ్యలో ఉంచండి','రద్దు','సరే','ప్రొఫైల్ కార్డ్‌లో ఫోటో ఇలాగే కనిపిస్తుంది','మీ పేరు','మీ నగరం']},l='hi';
  try{l=localStorage.getItem('milora_lang2')||'hi'}catch(e){}
- var t=T[l]||T.hi,W=700,H=800,o=document.createElement('div');
+ var t=T[l]||T.hi,W=800,H=800,o=document.createElement('div');
  o.style.cssText='position:fixed;inset:0;z-index:9999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px';
- o.innerHTML='<div></div><div style="position:relative;width:min(100%,340px,52vh);aspect-ratio:7/8;flex:none;overflow:hidden"><canvas width="700" height="800" style="width:100%;height:100%;touch-action:none;display:block"></canvas><div style="position:absolute;left:0;right:0;top:6.25%;aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 999px rgba(0,0,0,.5);pointer-events:none"></div></div><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom" style="width:min(80%,300px)"><div style="display:flex;gap:12px"><button type="button"></button><button type="button"></button></div>';
+ o.innerHTML='<div style="text-align:center"><b></b><small style="display:block;color:#bbb;margin-top:6px"></small></div><div style="position:relative;width:min(100%,340px,52vh);aspect-ratio:1;flex:none;overflow:hidden;border-radius:24px;border:2px solid #fff"><canvas width="800" height="800" style="width:100%;height:100%;touch-action:none;display:block"></canvas><div class="who" style="all:unset;position:absolute;left:0;right:0;bottom:0;padding:64px 20px 16px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;text-align:start;pointer-events:none;overflow-wrap:anywhere"><div style="font-size:27px;font-weight:800"></div><div style="font-size:15px;font-weight:600"></div></div></div><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom" style="width:min(80%,300px);accent-color:#f4a340"><div style="display:flex;gap:12px"><button type="button"></button><button type="button"></button></div>';
  document.body.appendChild(o);
  var c=o.querySelector('canvas'),x=c.getContext('2d'),r=o.querySelector('input'),bt=o.querySelectorAll('button');
- o.firstChild.textContent=t[0];bt[0].textContent=t[1];bt[1].textContent=t[2];
+ o.querySelector('b').textContent=t[0];o.querySelector('small').textContent=t[3];
+ /* कार्ड जैसा नाम और शहर: साइन अप या प्रोफ़ाइल बदलने वाले फ़ॉर्म से */
+ var ed=!$('editApp').hidden,v=function(id){return $(id).value.trim()},nm=v(ed?'edName':'suName'),ag=v(ed?'edAge':'suAge'),ct=v(ed?'edCity':'suCity'),co=ed?((MYP&&MYP.country)||''):v('suCountry'),w=o.querySelector('.who');
+ w.children[0].textContent=(nm||t[4])+(ag?', '+ag:'');w.children[1].textContent=(ct||t[5])+(co?', '+co:'');
+ bt[0].textContent=t[1];bt[1].textContent=t[2];
  bt.forEach(function(b){b.style.cssText='border:0;border-radius:12px;padding:14px 28px;font:inherit;font-weight:700;background:#f1ead9;color:#1d2b24'});
  bt[1].style.background='#f4a340';
  var iw=im.naturalWidth,ih=im.naturalHeight,base=Math.max(W/iw,H/ih),z=1,px=(W-iw*base)/2,py=(H-ih*base)/2,P={},d0=0;
