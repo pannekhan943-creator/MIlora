@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Frendygram</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://res.cloudinary.com">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fbf7ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101b15" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Frendygram">
+<meta name="description" content="Frendygram: meet people you like, connect with them and become friends.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Frendygram">
+<meta property="og:title" content="Frendygram - Find your best friend">
+<meta property="og:description" content="Meet people you like, connect with them and become friends.">
+<meta property="og:image" content="https://milora.pages.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://milora.pages.dev/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://milora.pages.dev/og-image.png">
+<script>try{if(localStorage.getItem('milora_member')==='1')document.documentElement.classList.add('member')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<style>
+.app.splash{display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:var(--surface);font-weight:800;font-size:38px;letter-spacing:-.04em}
+.splash .sp-brand span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 4px}
+.splash .sp-ring{width:30px;height:30px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--like);animation:spin .9s linear infinite}
+.member .app.splash{display:flex}
+.member #welcome{display:none!important}
+:root{
+  --bg:#fafafa;--surface:#fff;--soft:#f1f2f5;--ink:#0f1115;--muted:#6f7480;--line:#e9eaee;
+  --like:#f0285a;--chat:#5b51f0;--pass:#4b505b;--green:#12a866;
+  --grad:linear-gradient(45deg,#ff9a3c,#f0285a 48%,#8a3cf0);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  background:var(--surface);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#000;--surface:#0c0d10;--soft:#1b1d23;--ink:#f5f6f8;--muted:#9a9fab;--line:#24262d;--pass:#c7cbd4}
+}
+:root[data-theme="dark"]{--bg:#000;--surface:#0c0d10;--soft:#1b1d23;--ink:#f5f6f8;--muted:#9a9fab;--line:#24262d;--pass:#c7cbd4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;touch-action:pan-x pan-y;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none}
+.app{width:100%;max-width:430px;height:100%;display:flex;flex-direction:column;background:var(--surface);position:relative;overflow:hidden}
+.app[hidden]{display:none}
+button{touch-action:manipulation;transition:transform .12s ease,opacity .12s,background-color .2s}
+button:active{transform:scale(.95)}
+button:focus-visible{outline:2px solid var(--chat);outline-offset:2px}
+.vh{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+
+/* ---------- home: header, feed, floating tab bar ---------- */
+.topbar{order:0;flex:none;position:relative;height:54px;display:flex;align-items:center;justify-content:center}
+.topbar .logo{font-size:27px;font-weight:800;letter-spacing:-.05em}
+.topbar button{position:absolute;right:8px;top:6px;width:42px;height:42px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;border-radius:50%}
+.topbar svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.topbar button[aria-pressed="true"] svg{fill:var(--like);stroke:var(--like)}
+.topbar .badge{top:3px;left:auto;right:2px}
+.stage{order:1;flex:1;position:relative;min-height:0;background:var(--surface)}
+header.tabs{order:2;flex:none;display:flex;gap:2px;margin:4px 14px 10px;padding:5px;border-radius:999px;border:1px solid var(--line);background:var(--surface);box-shadow:0 6px 22px rgba(0,0,0,.12)}
+.tabs button{flex:1;min-width:0;height:50px;padding:0;border:0;border-radius:999px;background:none;color:var(--ink);font-size:0;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative}
+.tabs button[aria-pressed="true"]{background:var(--soft)}
+.tabs svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#tHome[aria-pressed="true"] svg{fill:currentColor}
+#tLike::before,#tFr::before{content:"";width:27px;height:27px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#tLike{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10v11H3V10zM7 10l4-8c2 0 3 1.500 3 3.500V9h5a2 2 0 0 1 2 2.300l-1.400 8A2 2 0 0 1 17.600 21H7'/%3E%3C/svg%3E")}
+#tFr{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 11.500a8.500 8.500 0 0 1-12.600 7.400L3 20.500l1.600-5.200A8.500 8.500 0 1 1 21 11.500z'/%3E%3C/svg%3E")}
+.pfb .me{width:30px;height:30px;border-radius:50%;background-size:cover;background-position:center top}
+.pfb .me[hidden]{display:none}
+.pfb.has-me svg{display:none}
+.badge{position:absolute;top:3px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--like);color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center;border:2px solid var(--surface)}
+.badge[hidden]{display:none}
+.badge.soft{background:var(--ink);color:var(--surface)}
+
+/* ---------- feed post ---------- */
+.card{position:absolute;inset:0;background:var(--surface);overflow:hidden;display:flex;flex-direction:column;touch-action:pan-y;user-select:none;will-change:transform;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.card.drag{transition:none}
+.card.behind{transform:scale(.95) translateY(14px);pointer-events:none}
+.photo{flex:1;position:relative;min-height:0;overflow:hidden}
+.card .photo{margin:8px 8px 0;border-radius:22px}
+.photo svg.avatar{position:absolute;left:50%;bottom:0;width:86%;transform:translateX(-50%)}
+.pimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pimg.blur{filter:blur(16px);transform:scale(1.2)}
+.photo::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(to top,rgba(0,0,0,.72),transparent);pointer-events:none}
+.who{position:absolute;left:16px;right:16px;bottom:14px;z-index:2;color:#fff}
+.who h2{font-size:27px;font-weight:700;letter-spacing:-.025em;text-shadow:0 1px 8px rgba(0,0,0,.35);overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.chips span{font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;background:rgba(0,0,0,.34);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:inline-flex;align-items:center;gap:5px}
+.stamp{position:absolute;top:22px;z-index:3;font-weight:800;font-size:22px;padding:5px 14px;border:3px solid #fff;border-radius:12px;color:#fff;opacity:0}
+.stamp.s-like{left:18px;background:var(--like);transform:rotate(-12deg)}
+.stamp.s-pass{right:18px;background:#4b505b;transform:rotate(12deg)}
+.about{padding:10px 18px 0;background:var(--surface)}
+.card .about{flex:none;height:62px;overflow:hidden}
+.about small{display:none}
+.about p{font-size:14.500px;line-height:1.45;overflow-wrap:anywhere}
+.card .about p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card::after{content:"";flex:none;height:74px}
+.actions{position:absolute;left:0;right:0;bottom:0;height:74px;padding:0 14px;display:flex;justify-content:center;align-items:center;gap:10px;z-index:5;pointer-events:none}
+.actions button{pointer-events:auto;border:0;cursor:pointer;display:grid;place-items:center;height:50px;border-radius:16px}
+.actions .b-pass{width:54px;flex:none;background:var(--soft);color:var(--pass)}
+.actions .b-chat{flex:1;background:var(--grad);color:#fff;font:inherit;font-weight:700;font-size:16px;display:flex!important;align-items:center;justify-content:center;gap:8px}
+.actions .b-chat.sent{background:var(--green)}
+.pop{position:absolute;left:50%;top:40%;width:120px;height:120px;margin:-60px 0 0 -60px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.4));animation:pop .7s ease-out forwards;pointer-events:none;z-index:3}
+@keyframes pop{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:0}}
+
+/* ---------- empty / loading ---------- */
+.empty{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:30px;color:var(--muted)}
+.empty h3{color:var(--ink);font-size:20px;letter-spacing:-.02em}
+.empty p{max-width:260px;line-height:1.5;font-size:14px}
+.empty button{margin-top:6px;border:0;background:var(--grad);color:#fff;padding:12px 26px;border-radius:14px;font:inherit;font-weight:700;cursor:pointer}
+.empty.alert h3{color:var(--like)}
+.spinner{width:44px;height:44px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--like);animation:spin .9s linear infinite;margin-bottom:6px}
+.spinner[hidden]{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- lists (chat style) ---------- */
+.panel{position:absolute;inset:0;z-index:8;background:var(--surface);padding:14px 16px 24px;overflow-y:auto}
+.panel[hidden]{display:none}
+.panel h3{font-size:24px;font-weight:800;letter-spacing:-.035em;margin-bottom:8px}
+.panel h4{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:16px 0 2px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0}
+.mini{width:48px;height:48px;border-radius:50%;position:relative;overflow:hidden;flex:none;box-shadow:0 0 0 2px var(--surface),0 0 0 4px #f0285a;margin:4px}
+.mini svg.avatar{position:absolute;left:50%;bottom:-4px;width:125%;transform:translateX(-50%)}
+.row .info{flex:1;min-width:0}
+.row .info b{display:block;font-size:14.500px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.row .info span{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:12px;font-weight:700;padding:7px 12px;border-radius:10px;background:var(--soft);color:var(--muted)}
+.tag.ok{background:var(--green);color:#fff}
+.tag.heart{background:transparent;color:var(--like);padding:0;font-size:20px}
+.row .more{border:0;background:none;color:var(--muted);font-size:22px;width:28px;height:40px;flex:none;cursor:pointer}
+.none{color:var(--muted);font-size:14px;line-height:1.5;padding:28px 12px;text-align:center}
+.wa,.acc{border:0;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:10px;color:#fff;font:inherit;font-weight:700;font-size:13px}
+.wa{background:#1faf54}.acc{background:var(--chat);padding:0 18px}
+
+/* ---------- welcome ---------- */
+.welcome{position:relative;background:#111}
+.hero{flex:1;min-height:0;position:relative;overflow:hidden}
+.welcome .hero{position:absolute;inset:0;flex:none}
+.hero svg,.hero img,.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.welcome .hero img,.welcome .hero video{object-position:center top}
+.hero img[hidden],.hero svg[hidden]{display:none}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:68%;background:linear-gradient(to top,rgba(0,0,0,.9) 18%,rgba(0,0,0,.55) 55%,transparent)}
+.welcome .brand{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:16px;z-index:2;display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;font-size:22px;letter-spacing:-.035em;padding:7px 16px 7px 7px;border-radius:18px;background:rgba(0,0,0,.28);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.welcome .brand svg{width:34px;height:34px}
+.wel-body{position:absolute;left:0;right:0;bottom:0;z-index:2;color:#fff;text-align:left;padding:0 22px calc(20px + env(safe-area-inset-bottom,0px))}
+.wel-body h1{font-size:40px;line-height:1.06;font-weight:800;letter-spacing:-.045em}
+.wel-body p{color:rgba(255,255,255,.82);font-size:15px;line-height:1.5;margin:10px 0 22px;max-width:320px}
+.welcome .lnk{display:block;width:100%;text-align:center}
+.lnk{margin-top:14px;background:none;border:0;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:6px}
+
+/* ---------- forms ---------- */
+.cta{width:100%;height:52px;border:0;border-radius:15px;background:var(--grad);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.cta:disabled{opacity:.6;cursor:default}
+.su-head{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);flex:none}
+.su-head h2{font-size:19px;font-weight:700;letter-spacing:-.025em}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.su-body{flex:1;overflow-y:auto;padding:18px 18px 24px}
+#signup::before{content:"Frendygram";flex:none;text-align:center;padding:12px;font-size:27px;line-height:1.2;font-weight:800;letter-spacing:-.045em;border-bottom:1px solid var(--line);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;align-self:stretch}
+.su-body .cta{margin-top:18px;margin-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.photo-up{display:flex;flex-direction:column;align-items:center;gap:9px;margin:2px 0 20px;cursor:pointer}
+.ph-circle{width:104px;height:104px;border-radius:50%;border:3px solid transparent;background:linear-gradient(var(--soft),var(--soft)) padding-box,var(--grad) border-box;display:grid;place-items:center;color:var(--muted);overflow:hidden;background-size:cover;background-position:center top}
+.ph-circle[style*="url"]{background-origin:border-box}
+.photo-up:focus-within .ph-circle{outline:3px solid var(--chat);outline-offset:2px}
+.ph-text{font-size:14px;font-weight:700;color:var(--chat)}
+.fld{margin-bottom:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld label,.fld .lbl{font-size:13px;font-weight:700}
+.fld input:not([type=radio]),.fld select,.fld textarea{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1.500px solid transparent;border-radius:13px;padding:13px 14px;outline:none}
+.fld textarea{resize:none}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--chat);background-color:var(--surface)}
+.fld.bad input,.fld.bad select,.fld.bad textarea{border-color:var(--like)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:12px;line-height:1.45;color:var(--muted)}
+.err{font-size:12px;color:var(--like)}
+.err:empty{display:none}
+.seg{display:flex;gap:8px}
+.seg label{flex:1;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;padding:11px 0;border-radius:999px;border:1.500px solid var(--line);font-size:14px;font-weight:600}
+.seg input:checked+span{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.seg input:focus-visible+span{outline:3px solid var(--chat);outline-offset:2px}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--muted);cursor:pointer;margin-top:4px}
+.agree input{margin-top:1px;width:19px;height:19px;flex:none;accent-color:var(--like)}
+.phone-row{display:flex;gap:8px}
+.fld .phone-row .cc{width:84px;flex:none;text-align:center}
+.fld .phone-row input:last-child{flex:1;min-width:0}
+.combo{position:relative}
+.opts{position:absolute;top:100%;right:0;min-width:100%;width:max-content;max-width:270px;max-height:220px;overflow-y:auto;margin-top:4px;padding:5px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.22);z-index:30}
+.opts[hidden]{display:none}
+.opts li{display:flex;justify-content:space-between;gap:16px;padding:11px 12px;border-radius:11px;font-size:15px;cursor:pointer}
+.opts li span{color:var(--muted)}
+.opts li:hover,.opts li.on{background:var(--soft)}
+
+/* ---------- profile ---------- */
+.pf-ph{position:relative;width:100%;aspect-ratio:1/1.08;border-radius:22px;overflow:hidden;flex:none}
+#pfBody .pf-ph{background:none!important;aspect-ratio:auto;overflow:visible;display:flex;flex-direction:column;align-items:center;gap:12px}
+#pfBody .pf-ph::after{display:none}
+#pfBody .pf-ph .pimg,#pfBody .pf-ph svg.avatar{position:static;transform:none;width:116px;height:116px;flex:none;border-radius:50%;padding:3px;background:var(--grad);object-fit:cover}
+#pfBody .who{position:static;color:var(--ink);text-align:center;max-width:100%}
+#pfBody .who h2{font-size:22px;text-shadow:none}
+#pfBody .chips{justify-content:center}
+#pfBody .chips span{background:var(--soft)}
+.pf-card{border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:14px}
+.pf-card small{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.pf-card p{font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.pf-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0;border-block:1px solid var(--line)}
+.pf-stats button{background:none;border:0;padding:12px 4px;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.pf-stats b{font-size:21px;font-weight:800}.pf-stats span{font-size:12px;color:var(--muted)}
+#pfBody>.cta{margin:0;height:42px;font-size:14px;border-radius:12px;background:var(--soft);color:var(--ink)}
+.pf-tabs{display:flex;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.pf-tabs button{flex:1;height:40px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.pf-tabs button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.set{width:100%;display:flex;align-items:center;gap:12px;padding:15px 0;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.set:last-child{border-bottom:0}.set .t{flex:1}.set b{display:block;font-size:15px;font-weight:600}.set span.s{font-size:12px;color:var(--muted)}
+.set::after{content:"›";color:var(--muted);font-size:22px;line-height:1}
+.set[data-act="pause"]::after,.set.red::after{display:none}
+.set.red,.set.red b{color:var(--like)}
+.sw{width:48px;height:28px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw.on{background:var(--green)}.sw.on::after{transform:translateX(20px)}
+.banner{background:#fff4d6;color:#6b4e00;border-radius:14px;padding:11px 14px;font-size:13px;line-height:1.45;margin-top:14px}
+
+/* ---------- bottom sheet, policy ---------- */
+#sheet{position:fixed;inset:0;z-index:100;display:flex;justify-content:center;align-items:flex-end;background:rgba(0,0,0,.55)}
+#sheet[hidden]{display:none}
+.sh{width:100%;max-width:430px;background:var(--surface);color:var(--ink);border-radius:26px 26px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto;animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sh::before{content:"";display:block;width:40px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 16px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sh h3{font-size:19px;letter-spacing:-.02em;margin-bottom:8px}.sh p{font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:12px}
+.sh .cta{margin-top:10px;height:50px}
+.ghost{background:var(--soft)!important;color:var(--ink)!important}
+.danger{background:#d62839!important}
+.policy h3{font-size:16px;margin:18px 0 4px}.policy p,.policy li{font-size:14px;line-height:1.65;color:var(--muted)}.policy ul{padding-left:20px}
+@media (max-height:620px){.wel-body h1{font-size:31px}.wel-body p{margin:8px 0 14px}.card .about{height:42px}.card .about p{-webkit-line-clamp:1}}
+@media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}.sh{animation:none}}
+
+/* ========== Frendygram premium theme (हटाने के लिए यह पूरा ब्लॉक मिटा दें) ========== */
+:root{--bg:#f3eff7;--surface:#fff;--soft:#f5f1f9;--ink:#1a1024;--muted:#756b82;--line:#ece6f2;--like:#ff2e74;--chat:#7b3ff2;
+  --grad:linear-gradient(120deg,#ff7a59,#ff2e74 46%,#7b3ff2);--lift:0 14px 34px -12px rgba(58,20,90,.32)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07040c;--surface:#100b18;--soft:#1e1729;--ink:#f8f4fc;--muted:#a99db8;--line:#2b2238;--lift:0 14px 34px -12px rgba(0,0,0,.8)}}
+:root[data-theme="dark"]{--bg:#07040c;--surface:#100b18;--soft:#1e1729;--ink:#f8f4fc;--muted:#a99db8;--line:#2b2238;--lift:0 14px 34px -12px rgba(0,0,0,.8)}
+body,button,input,select,textarea{font-family:"Plus Jakarta Sans",-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (min-width:600px){body{align-items:center;background:radial-gradient(60% 60% at 15% 10%,rgba(255,122,89,.28),transparent),radial-gradient(60% 60% at 90% 90%,rgba(123,63,242,.3),transparent),var(--bg)}
+  .app{height:calc(100% - 32px);border-radius:36px;box-shadow:var(--lift)}}
+
+/* हेडर */
+.topbar{height:60px}
+.topbar .logo{font-size:29px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 4px}
+.topbar button{top:9px;right:12px;background:var(--soft)}
+.topbar svg{width:23px;height:23px}
+
+/* फ़ीड कार्ड */
+.card .photo{margin:2px 10px 0;border-radius:30px;box-shadow:var(--lift)}
+.photo::after{height:55%;background:linear-gradient(to top,rgba(24,6,40,.9),rgba(24,6,40,.35) 55%,transparent)}
+.who{left:20px;right:20px;bottom:20px}
+.who h2{font-size:31px;font-weight:800;letter-spacing:-.035em}
+.chips span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);padding:6px 12px}
+.card .about{padding:12px 22px 0}
+.stamp{border-radius:999px;padding:7px 20px}
+
+/* एक्शन बटन */
+.actions{gap:12px;padding:0 18px}
+.actions button{height:54px;border-radius:999px}
+.actions .b-pass{width:54px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--lift)}
+.actions .b-chat{box-shadow:0 12px 26px -10px rgba(255,46,116,.75)}
+.actions .b-chat.sent{box-shadow:none}
+
+/* नीचे का फ़्लोटिंग नेविगेशन */
+header.tabs{margin:6px 16px 12px;padding:6px;border-radius:28px;box-shadow:var(--lift)}
+.tabs button{height:48px;border-radius:22px;color:var(--muted)}
+.tabs button[aria-pressed="true"]{background:var(--grad);color:#fff}
+.tabs svg{width:25px;height:25px}
+
+/* लिस्ट और पैनल */
+.panel{padding:16px 16px 28px}
+.panel h3{font-size:28px;margin-bottom:14px}
+.panel h4{text-transform:none;letter-spacing:0;font-size:14px}
+.row{padding:11px 12px;margin-bottom:8px;border-radius:22px;background:var(--soft)}
+.mini{width:50px;height:50px;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--like)}
+.tag,.wa,.acc{border-radius:999px}
+.empty button{border-radius:999px;box-shadow:var(--lift)}
+
+/* वेलकम और फ़ॉर्म */
+.wel-body h1{font-size:44px;line-height:1.04}
+.cta{height:56px;border-radius:999px;box-shadow:0 14px 28px -14px rgba(255,46,116,.8)}
+.cta.ghost{box-shadow:none}
+.fld input,.fld select,.fld textarea{border-radius:16px}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--chat);box-shadow:0 0 0 4px rgba(123,63,242,.18)}
+#signup::before{border-bottom:0}
+
+
+/* ========== Frendygram "चिट्ठी" लुक (पुराना लुक वापस पाने के लिए यह ब्लॉक मिटा दें) ========== */
+:root{--bg:#efe8d8;--surface:#fbf7ec;--soft:#f1ead9;--ink:#1d2b24;--muted:#5f6b62;--line:#d9ceb4;--like:#b85a00;--chat:#1f5c43;--pass:#3f4a43;
+  --grad:linear-gradient(#1f5c43,#1f5c43);--saffron:#f4a340;--lift:0 3px 0 rgba(60,45,15,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08100c;--surface:#101b15;--soft:#19271f;--ink:#f3eedf;--muted:#a3b0a5;--line:#2c3d32;--like:#f4a340;--chat:#7cc4a0;--pass:#d5dccf;--lift:0 3px 0 rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{--bg:#08100c;--surface:#101b15;--soft:#19271f;--ink:#f3eedf;--muted:#a3b0a5;--line:#2c3d32;--like:#f4a340;--chat:#7cc4a0;--pass:#d5dccf;--lift:0 3px 0 rgba(0,0,0,.5)}
+@media (min-width:600px){body{background:var(--bg)}.app{border-radius:18px}}
+.topbar{border-bottom:2px dashed var(--line)}
+.topbar .logo,.splash .sp-brand span{background:none;color:var(--ink);-webkit-text-fill-color:currentColor}
+/* पोस्टकार्ड */
+.card .photo,.pf-ph{border-radius:10px;border:7px solid #fff;box-shadow:var(--lift),0 0 0 1px var(--line)}
+.card .photo{margin:10px 12px 0}
+.photo::after{display:none}
+.who{left:0;right:0;bottom:0;padding:10px 14px 12px;background:#fffdf6;color:#1d2b24;border-top:2px dashed #d9ceb4}
+.who h2{font-size:25px;text-shadow:none}
+.who .chips span{background:#f1ead9;border-color:#d9ceb4;color:#1d2b24;border-radius:6px;backdrop-filter:none;-webkit-backdrop-filter:none}
+.stamp{border-radius:6px}
+/* बटन */
+.actions button,.cta,.empty button{border-radius:12px;box-shadow:var(--lift)}
+.actions .b-pass{width:64px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.actions .b-pass svg{width:19px;height:19px}
+#bPass::after{content:"Chat"}
+#bPrev::after{content:"View"}
+.actions .b-chat{background:var(--saffron);color:#2a1a02;box-shadow:var(--lift)}
+.actions .b-chat.sent{background:var(--green);color:#fff}
+/* सपाट मेन्यू, नाम के साथ */
+header.tabs{margin:0;padding:6px 8px;border-width:1px 0 0;border-radius:0;box-shadow:none}
+.tabs button{flex-direction:column;gap:3px;height:52px;border-radius:10px}
+.tabs button[aria-pressed="true"]{background:var(--soft);color:var(--chat)}
+.tabs svg,#tLike::before,#tFr::before{width:23px;height:23px}
+.pfb .me{width:25px;height:25px}
+.tabs button::after{font-size:11px;font-weight:700}
+#tHome::after{content:"Home"}#tLike::after{content:"Likes"}#tFr::after{content:"Friends"}#pfBtn::after{content:"Profile"}
+.tabs button[hidden]{display:none}
+.row{border-radius:12px;border:1px solid var(--line)}
+.fld input:focus,.fld select:focus,.fld textarea:focus{box-shadow:0 0 0 4px rgba(31,92,67,.2)}
+
+/* बटन प्रोफ़ाइल कार्ड के अंदर */
+.stage .card{inset:10px 12px;background:#fffdf6;border:1px solid var(--line);border-radius:16px;box-shadow:var(--lift)}
+.stage .card .photo{margin:7px 7px 0;border:0;border-radius:10px;box-shadow:none}
+.stage .card .about{background:#fffdf6;color:#1d2b24;height:48px;padding:4px 21px 0}
+.stage .card::after{height:70px}
+.stage .actions{left:13px;right:13px;bottom:11px;height:70px;padding:0 12px;gap:10px}
+.stage .actions button{height:52px;box-shadow:none}
+.stage .actions .b-pass{background:#f1ead9;color:#3f4a43;border-color:#d9ceb4}
+/* स्वाइप: बटन कार्ड के साथ चलते हैं */
+.stage{overflow:hidden}
+.stage .card .actions{left:0;right:0;bottom:0}
+.stage .card{transition:transform .3s cubic-bezier(.22,.8,.24,1)}
+.stage .card.drag{transition:none}
+[data-k="bPass"]::after{content:"Chat"}
+[data-k="bPrev"]::after{content:"View"}
+@media (prefers-reduced-motion:reduce){.stage .card{transition:none}}
+@media (prefers-reduced-motion:reduce){.card,button{transition:none}.pop{animation-duration:.01s}}
+</style>
+<style>.cm-btn{position:absolute;top:22px;right:24px;z-index:4;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#222;box-shadow:0 4px 12px rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer}
+.cm-own{display:block;margin:14px auto;width:48px;height:48px;border:0;border-radius:50%;background:var(--soft);color:inherit;cursor:pointer}
+.cm-list{max-height:40vh;overflow:auto;text-align:start;margin:10px 0}.cm{display:flex;justify-content:space-between;gap:10px;padding:8px 0;word-break:break-word}.cm b{display:block;font-size:13px}.cm button,.cm-x{border:0;background:none;color:inherit;opacity:.7;cursor:pointer}
+.cm-row{display:flex;gap:8px}.cm-row input{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit}.cm-row button{border:0;border-radius:12px;padding:0 16px;background:var(--grad);color:#fff;font:inherit;font-weight:700}</style>
+<style>.cm-in{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;font:inherit;font-size:11px;border:0;background:none;color:inherit;cursor:pointer;padding:6px}.has-req .cm-in::after{content:"";position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#e8234a}
+.cm-acts{display:flex;justify-content:center;gap:8px}.cm-acts button{border:1px solid var(--line);border-radius:999px;background:none;color:inherit;padding:8px 16px;font:inherit}.cm.me{flex-direction:row-reverse}.cm button.cm-n{font-weight:700;opacity:1}.cm-row[hidden]{display:none}</style>
+<style>
+.cm-head{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sh .cm-head h3{flex:1;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+.cm-av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#fff;font-style:normal;font-weight:700;font-size:18px}
+.cm-head .cm-x{flex:none;width:36px;height:36px;border-radius:50%;background:var(--soft);opacity:1;font-size:14px}
+.cm-head .cm-acts button{padding:7px 14px;font-size:13px;font-weight:600}
+.cm-list{min-height:120px;margin:0;padding:12px 0}
+.cm{justify-content:flex-start;align-items:flex-end;padding:4px 0}
+.cm-t{max-width:75%;padding:9px 14px;border-radius:18px 18px 18px 4px;background:var(--soft);font-size:14px;line-height:1.4}
+.cm.me .cm-t{background:var(--grad);color:#fff;border-radius:18px 18px 4px 18px}
+.cm button{font-size:11px}
+.cm-note{text-align:center;font-size:13px;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px;margin:24px 0}
+.cm-row button{min-height:46px}
+.cm-item{position:relative;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.cm-item:last-child{border-bottom:0}
+.cm-item .cm-n{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:start;cursor:pointer}
+.cm-item .cm-n::after{content:"";position:absolute;inset:0}
+.cm-item small{font-size:12px;font-weight:600;background:var(--soft);border-radius:999px;padding:5px 10px}
+</style>
+<style>.sw-ar{position:fixed;z-index:50;width:34px;height:48px;display:grid;place-items:center;background:rgba(0,0,0,.45);pointer-events:none}</style>
+<style>
+.su-loader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.55);color:#fff;font-weight:700;touch-action:none}
+.su-loader[hidden]{display:none}
+.su-loader .spinner{width:56px;height:56px;border-width:5px;border-color:rgba(255,255,255,.3);border-top-color:#fff}
+</style>
+</head>
+<body>
+<div class="su-loader" id="suLoader" role="status" aria-live="polite" hidden><div class="spinner" aria-hidden="true"></div><span>Creating account</span></div>
+<div class="app splash" id="splash" role="status" aria-label="Loading"><img src="icon-192.png" alt="" width="96" height="96"><div class="sp-brand"><span>Frendygram</span></div><div class="sp-ring"></div></div>
+<div class="app welcome" id="welcome">
+  <div class="hero">
+    <video id="heroVid" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="hero.jpg" src="hero.mp4"></video>
+    <img id="heroImg" hidden alt="A young man and woman smiling together" src="hero.jpg">
+    <svg id="heroArt" hidden viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A young man and woman smiling together">
+      <defs>
+        <linearGradient id="gBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6c7"/><stop offset="1" stop-color="#ff98aa"/></linearGradient>
+      </defs>
+      <rect width="400" height="600" fill="url(#gBg)"/>
+      <circle cx="70" cy="110" r="90" fill="#fff" opacity=".22"/>
+      <circle cx="350" cy="190" r="120" fill="#fff" opacity=".18"/>
+      <circle cx="320" cy="60" r="26" fill="#fff" opacity=".3"/>
+      <path d="M205 150c-10-14-32-8-32 10 0 16 24 28 32 36 8-8 32-20 32-36 0-18-22-24-32-10z" fill="#fff" opacity=".92"/>
+      <g>
+        <path d="M200 600V470C200 400 240 372 285 372C335 372 372 400 372 470V600Z" fill="#2b8c86"/>
+        <rect x="272" y="335" width="26" height="48" rx="12" fill="#a8704a"/>
+        <g transform="rotate(-5 285 340)">
+          <ellipse cx="285" cy="290" rx="50" ry="56" fill="#a8704a"/>
+          <path d="M233 282C226 226 262 204 291 206C327 208 345 240 337 280C325 254 306 246 285 248C262 248 244 258 233 282Z" fill="#1d1b1b"/>
+          <circle cx="268" cy="298" r="4.500" fill="#2a1d17"/><circle cx="304" cy="298" r="4.500" fill="#2a1d17"/>
+          <path d="M266 320Q286 340 306 320" stroke="#2a1d17" stroke-width="4.500" fill="none" stroke-linecap="round"/>
+        </g>
+      </g>
+      <g>
+        <path d="M92 282C84 210 120 178 150 178C190 178 212 214 206 286C214 360 208 402 198 424L102 424C92 402 86 350 92 282Z" fill="#2a1a14"/>
+        <path d="M40 600V482C40 422 90 388 150 388C205 388 247 422 247 482V600Z" fill="#7c5cff"/>
+        <rect x="137" y="345" width="26" height="52" rx="12" fill="#d9a27a"/>
+        <g transform="rotate(5 150 340)">
+          <ellipse cx="150" cy="284" rx="48" ry="54" fill="#d9a27a"/>
+          <path d="M101 272C103 226 130 214 152 216C178 216 198 232 199 270C187 245 170 239 150 241C128 241 112 249 101 272Z" fill="#2a1a14"/>
+          <circle cx="134" cy="290" r="4.500" fill="#2a1d17"/><circle cx="166" cy="290" r="4.500" fill="#2a1d17"/>
+          <circle cx="122" cy="306" r="7" fill="#ff7a8f" opacity=".4"/><circle cx="178" cy="306" r="7" fill="#ff7a8f" opacity=".4"/>
+          <path d="M133 310Q150 328 167 310" stroke="#2a1d17" stroke-width="4.500" fill="none" stroke-linecap="round"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="brand"><svg viewBox="0 0 512 512" width="40" height="40" aria-hidden="true">
+  <defs>
+    <linearGradient id="gm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff6a7a"/><stop offset="1" stop-color="#e02a55"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#gm)"/>
+  <circle cx="400" cy="112" r="150" fill="#fff" opacity=".10"/>
+  <!-- heart with chat tail -->
+  <path d="M256 400C150 330 96 270 96 202c0-52 40-88 86-88 31 0 58 17 74 44 16-27 43-44 74-44 46 0 86 36 86 88 0 68-54 128-160 198z" fill="#fff"/>
+  <path d="M256 400l-62 52 6-74z" fill="#fff"/>
+  <!-- two friends inside the heart -->
+  <circle cx="214" cy="212" r="26" fill="#e02a55"/>
+  <path d="M170 292c0-30 20-48 44-48s44 18 44 48z" fill="#e02a55"/>
+  <circle cx="302" cy="212" r="26" fill="#ff9aa8"/>
+  <path d="M258 292c0-30 20-48 44-48s44 18 44 48z" fill="#ff9aa8"/>
+
+</svg><span>Frendygram</span></div>
+  <div class="wel-body">
+    <h1>Find your best friend</h1>
+    <p>Meet people you like, connect with them and become friends.</p>
+    <button class="cta" id="startBtn">Start</button>
+    <button class="lnk" data-act="logOpen">Already have an account? Log in</button>
+  </div>
+</div>
+
+<div class="app" id="signup" hidden>
+  <div class="su-body" id="suBody">
+    <label class="photo-up" id="suPhoto" role="button" tabindex="0"><span class="ph-circle" id="phPrev"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="ph-text">Choose profile photo</span></label><p id="e_photo" role="alert" style="color:#c0392b;font-size:13px;text-align:center"></p>
+
+    <div class="fld"><label for="suName">Full name</label><input id="suName" autocomplete="name" placeholder="Your name"><small class="err" id="e_name"></small></div>
+
+    <div class="fld"><span class="lbl">Gender</span>
+      <div class="seg" id="suGender" role="radiogroup" aria-label="Gender">
+        <label><input type="radio" name="g" value="Male"><span>Male</span></label>
+        <label><input type="radio" name="g" value="Female"><span>Female</span></label>
+        <label><input type="radio" name="g" value="Other"><span>Other</span></label>
+      </div><small class="err" id="e_gender"></small></div>
+
+    <div class="fld"><label for="suAge">Age</label><select id="suAge"><option value="">Select age</option></select><small class="hint">You must be 18 or older.</small><small class="err" id="e_age"></small></div>
+
+    <div class="two">
+      <div class="fld"><label for="suCity">City</label><input id="suCity" autocomplete="address-level2" placeholder="Jaipur"><small class="err" id="e_city"></small></div>
+      <div class="fld"><label for="suCountry">Country</label><div class="combo"><input id="suCountry" autocomplete="off" placeholder="India" role="combobox" aria-expanded="false" aria-controls="cList"><ul class="opts" id="cList" role="listbox" hidden></ul></div><small class="err" id="e_country"></small></div>
+    </div>
+
+
+
+    <div class="fld"><label for="suAbout">About me</label><textarea id="suAbout" rows="2" maxlength="49" placeholder="Write a short line about yourself"></textarea><small class="hint" id="aboutCount">0 / 49</small><small class="err" id="e_about"></small></div>
+
+    <div class="fld"><label for="suPhone">WhatsApp number</label>
+      <div class="phone-row"><input id="suCode" class="cc" type="tel" inputmode="tel" value="+91" aria-label="Country code" maxlength="5"><input id="suPhone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="98XXXXXXXX" aria-label="Mobile number"></div>
+      <small class="hint">Country code is +91 for India. Change it if your number is from another country.</small><small class="hint">You will sign in with this number and your PIN.</small><small class="err" id="e_phone"></small></div>
+
+
+
+    <div class="fld"><label for="suPin">Create a strong 6-digit PIN</label><input id="suPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="6-digit PIN"><input id="suPin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="Repeat PIN" style="margin-top:8px"><small class="hint" style="color:var(--like)">Remember this PIN. Without it your account cannot be recovered and you cannot log in again.</small><small class="err" id="e_pin"></small><small class="err" id="e_pin2"></small></div>
+    <label class="agree"><input type="checkbox" id="suAgree"><span>I am 18 or older and I agree to the Terms and <a href="#" id="plLink" style="color:var(--chat)">Privacy Policy</a>.</span></label>
+    <small class="err" id="e_agree"></small>
+    <button class="cta" id="suCreate">Create account</button>
+  </div>
+</div>
+
+<div class="app" id="loginApp" hidden><div class="su-head"><button class="icon-btn" data-act="logBack" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Log in</h2></div><div class="su-body">
+<div class="fld"><label for="lgNum">WhatsApp number</label><div class="phone-row"><input id="lgCode" class="cc" type="tel" inputmode="tel" value="+91" maxlength="5" aria-label="Country code"><input id="lgNum" type="tel" inputmode="tel" placeholder="98XXXXXXXX"></div></div>
+<div class="fld"><label for="lgPin">6-digit PIN</label><input id="lgPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6"><small class="hint">The PIN you created with your account.</small><small class="err" id="lgErr"></small></div>
+<button class="cta" id="lgGo" data-act="doLogin">Log in</button></div></div>
+
+<div class="app" id="homeApp" hidden>
+  <header class="tabs">
+    <button id="tHome" aria-pressed="true" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 10.200 12 3.500l8.500 6.700V20a1 1 0 0 1-1 1H15v-6H9v6H4.500a1 1 0 0 1-1-1z"/></svg></button>
+    <button id="tLike" aria-pressed="false">Likes<span class="badge soft" id="cLike" hidden></span></button>
+    <button id="tFr" aria-pressed="false" hidden>Friends<span class="badge soft" id="cFr" hidden></span></button>
+    <button class="pfb" id="pfBtn" aria-label="My profile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg><span class="me" id="navMe" hidden></span></button>
+  </header>
+  <div class="topbar"><span class="logo">Frendygram</span><button id="tReq" aria-pressed="false" aria-label="Requests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700c0 6.300-8.500 11.300-8.500 11.300z"/></svg><span class="badge" id="bdReq" hidden></span></button></div>
+  <div class="stage" id="stage">
+    <section class="panel" id="panel" hidden></section>
+    <div class="empty" id="empty" role="status" aria-live="polite">
+      <div class="spinner" id="spinner" aria-hidden="true"></div>
+      <h3 id="emTitle"></h3>
+      <p id="emText"></p>
+      <button id="reload" hidden>Try again</button>
+    </div>
+    <div class="actions">
+      <button class="b-pass" id="bPass" aria-label="Chat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg></button>
+      <button class="b-chat" id="bChat" aria-label="Send request"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l18-8-7 17-3-7z"/></svg><span id="reqTxt">Request</span></button>
+      <button class="b-pass" id="bPrev" aria-label="Preview profile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+  </div>
+
+  </div>
+
+
+<div class="app" id="profileApp" hidden><div class="su-head"><button class="icon-btn" data-act="back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Profile</h2></div><div class="su-body" id="pfBody"></div></div>
+
+<div class="app" id="editApp" hidden><div class="su-head"><button class="icon-btn" data-act="editBack" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Edit profile</h2></div>
+<div class="su-body">
+<label class="photo-up" id="edPhoto" role="button" tabindex="0"><span class="ph-circle" id="edPrev"></span><span class="ph-text">Choose new photo</span></label>
+<div class="fld"><label for="edName">Full name</label><input id="edName" autocomplete="name"><small class="err" id="e_edn"></small></div>
+<div class="fld"><label for="edAge">Age</label><select id="edAge"></select></div>
+<div class="fld"><label for="edCity">City</label><input id="edCity"><small class="err" id="e_edc"></small></div>
+<div class="fld"><label for="edAbout">About me</label><textarea id="edAbout" rows="2" maxlength="49"></textarea><small class="hint" id="edCount">0 / 49</small><small class="err" id="e_eda"></small></div>
+<small class="err" id="e_edsave"></small>
+<button class="cta" id="edSave">Save changes</button></div></div>
+
+<div class="app" id="policyApp" hidden><div class="su-head"><button class="icon-btn" data-act="polBack" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Privacy Policy</h2></div>
+<div class="su-body policy"><p>अपडेट: 27 दिसंबर 2026</p>
+<h3>1. Frendygram किसके लिए है?</h3><p>सिर्फ़ 18 साल या उससे ज़्यादा उम्र के लोगों के लिए। छोटे बच्चे इसका इस्तेमाल न करें।</p>
+<h3>2. Frendygram आपसे क्या डेटा लेता है?</h3><p>नाम, जेंडर, उम्र, शहर, देश, परिचय, फ़ोटो, WhatsApp नंबर और PIN।</p>
+<h3>3. Frendygram आपका डेटा कैसे इस्तेमाल करता है?</h3><p>आपका अकाउंट चलाने, प्रोफ़ाइल दिखाने, रिक्वेस्ट पहुँचाने और ऐप को सुरक्षित रखने के लिए।</p>
+<h3>4. Frendygram आपका डेटा कहाँ सेव करता है?</h3><p>आपका डेटा हमारे सुरक्षित सर्वर पर रखा जाता है, और उसकी सुरक्षा का पूरा ध्यान रखा जाता है। हम इसे किसी विज्ञापन कंपनी या किसी और को बेचते या देते नहीं।</p>
+<h3>5. Frendygram पर आप अपना डेटा कैसे मैनेज करते हैं?</h3><p>आपका डेटा आपके कंट्रोल में रहता है। आप जब चाहें एडिट कर सकते हैं, लॉग आउट कर सकते हैं या परमानेंटली डिलीट कर सकते हैं।</p>
+<h3>6. Frendygram आपका WhatsApp नंबर किसे दिखाता है?</h3><p>आपका नंबर निजी रहता है। जब तक आप रिक्वेस्ट स्वीकार नहीं करते, वह किसी को नहीं दिखता।</p>
+<h3>7. Frendygram आपकी प्रोफ़ाइल किसे दिखाता है?</h3><p>आपका नाम, उम्र, शहर, देश, परिचय और फ़ोटो Frendygram के दूसरे यूज़र देख सकते हैं। चाहें तो प्रोफ़ाइल पॉज़ करके फ़ोटो धुँधली कर सकते हैं।</p>
+<h3>8. Frendygram पर नंबर और प्रोफ़ाइल पिक्चर को सुरक्षित कैसे रखें?</h3><p>हम आपकी प्रोफ़ाइल पिक्चर और WhatsApp नंबर आपके फ्रेंड्स तक ही सीमित रखते हैं। अगर आपने किसी ऐसे व्यक्ति को स्वीकार कर लिया जिसे आप नहीं जानते या जिससे जुड़ना नहीं चाहते, तो तुरंत उसे अनफ़्रेंड कर दें। वरना प्रोफ़ाइल पिक्चर हाइड होने पर भी वह उसे देख सकता है, और आपका WhatsApp नंबर भी।</p>
+<h3>9. Frendygram प्राइवेसी पॉलिसी अपडेट</h3><p>हमारी प्राइवेसी पॉलिसी समय-समय पर अपडेट होती रहती है। हर बदलाव के साथ हम अपडेट की तारीख़ भी अपडेट करते हैं।</p>
+<h3>10. Frendygram से संपर्क कैसे करें?</h3><p>प्राइवेसी से जुड़ा कोई भी सवाल या शिकायत हो, तो हमें ईमेल करें: support@example.com</p>
+<p id="plContact"></p></div></div>
+
+<div class="app" id="previewApp" hidden><div class="su-head"><button class="icon-btn" data-act="pvBack" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Preview</h2></div><div class="su-body" id="pvBody"></div></div>
+
+<div id="sheet" hidden></div>
+<script>
+var PROFILES=[];
+var BATCH=10,LOAD_MS=2500,page=0,loading=false,lastDoc=null,feedDone=false;
+var stage=document.getElementById('stage'),empty=document.getElementById('empty');
+var idx=0,cur=null,tt;
+function avatar(p){
+ if(p.photo)return '<img class="pimg'+(blurOf(p)?' blur':'')+'" data-u="'+esc(p.uid)+'" alt="" src="'+p.photo+'">';
+ return '<svg class="avatar" viewBox="0 0 300 330" aria-hidden="true"><path d="M20 330c0-80 50-120 130-120s130 40 130 120z" fill="'+p.top+'"/><rect x="128" y="160" width="44" height="60" rx="18" fill="'+p.skin+'"/><ellipse cx="150" cy="120" rx="52" ry="60" fill="'+p.skin+'"/><path d="M96 112c0-42 24-66 58-66 34 0 52 26 50 66-14-26-30-34-56-34-24 0-38 8-52 34z" fill="#1e1a1a"/></svg>';
+}
+function icon(path){return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';}
+function build(p){
+ var c=document.createElement('article');c.className='card';
+ c.innerHTML='<div class="photo" style="background:linear-gradient(160deg,'+p.bg[0]+','+p.bg[1]+')">'+avatar(p)+
+ '<span class="stamp s-like">LIKE</span><span class="stamp s-pass">PASS</span>'+
+ '<div class="who"><h2>'+esc(p.name)+(p.age?', '+esc(p.age):'')+'</h2><div class="chips"><span>'+icon('<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/>')+esc(p.city)+', '+esc(p.from)+'</span></div></div></div>'+
+ '<div class="about"><small>About me</small><p>'+esc(p.about)+'</p></div>';
+ return c;
+}
+function showLoader(){
+ empty.style.display='flex';empty.classList.remove('alert');empty.setAttribute('role','status');
+ document.getElementById('spinner').hidden=false;document.getElementById('reload').hidden=true;
+ document.getElementById('emTitle').textContent='Finding new profiles';document.getElementById('emText').textContent='Please wait a moment.';
+ document.querySelector('.actions').style.display='none';
+}
+function showNone(err){
+ empty.style.display='flex';empty.classList.add('alert');empty.setAttribute('role','alert');
+ document.getElementById('spinner').hidden=true;document.getElementById('reload').hidden=false;
+ document.getElementById('emTitle').textContent=err?'Could not connect':'No profiles found';document.getElementById('emText').textContent=err?'Please check your internet and try again.':'There are no new profiles right now. Please try again later.';
+ document.querySelector('.actions').style.display='none';
+}
+function loadBatch(minWait){
+ if(loading)return;loading=true;showLoader();
+ var t0=Date.now();
+ fetchProfiles().then(function(list){return {list:list}},function(e){console.error(e);return {err:true}}).then(function(r){
+  setTimeout(function(){
+   loading=false;
+   if(r.err){showNone(true);}
+   else if(r.list.length){page++;PROFILES=PROFILES.concat(r.list);mount();}
+   else{
+    recycleOld().then(function(l){
+     if(l.length){lastDoc=null;feedDone=false;PROFILES=l;idx=0;mount();}
+     else showNone(false);
+    }).catch(function(){showNone(false)});
+   }
+  },Math.max(0,minWait-(Date.now()-t0)));
+ });
+}
+function cacheKey(){return 'fd_profiles_'+myUid}
+function saveCache(){
+ try{if(!myUid)return;localStorage.setItem(cacheKey(),JSON.stringify(PROFILES.slice(idx)));}catch(e){}
+}
+async function restoreOrLoad(){
+ var list=[];
+ try{
+  await initCloud();await stateReady;
+  if(myUid)list=JSON.parse(localStorage.getItem(cacheKey())||'[]');
+ }catch(e){list=[];}
+ list=(Array.isArray(list)?list:[]).filter(function(p){
+  return p&&p.uid&&p.name&&p.uid!==myUid&&!swiped[p.uid]&&!requests[p.uid]&&!(p.uid in friendMap)&&!isIncoming(p.uid);
+ });
+ if(list.length){list.forEach(reg);PROFILES=list;idx=0;mount();}
+ else loadBatch(0);
+}
+function seenKey(){return 'milora_seen_'+myUid}
+function addSeen(p){
+ try{
+  if(!myUid||!p)return;
+  var h=JSON.parse(localStorage.getItem(seenKey())||'[]').filter(function(x){return x.uid!==p.uid});
+  h.push(p);if(h.length>40)h=h.slice(-40);
+  localStorage.setItem(seenKey(),JSON.stringify(h));
+ }catch(e){}
+}
+async function recycleOld(){
+ var list=[];
+ try{list=JSON.parse(localStorage.getItem(seenKey())||'[]');}catch(e){list=[];}
+ list=(Array.isArray(list)?list:[]).filter(function(p){return p&&p.uid&&p.name&&p.uid!==myUid&&!(p.uid in friendMap)});
+ if(!list.length&&fb&&db){
+  var ids=Object.keys(swiped).filter(function(u){return u!==myUid&&!(u in friendMap)}).slice(-10);
+  var snaps=await Promise.all(ids.map(function(u){return fb.getDoc(fb.doc(db,'dating_profiles',u)).catch(function(){return null})}));
+  snaps.forEach(function(sn){if(sn&&sn.exists()){var p=norm(sn.id,sn.data());if(p.name)list.push(reg(p));}});
+ }
+ list.forEach(reg);
+ return list;
+}
+var ACT=document.querySelector('.actions'),ghost=null,gdir=0,gt,busy=false;
+function makeGhost(dir){
+  clearTimeout(gt);
+  if(ghost&&gdir===dir)return;
+  dropGhost();
+  var p=PROFILES[idx-dir];if(!p)return;
+  var g=build(p),a=ACT.cloneNode(true),st=stOf(p.uid);
+  a.style.display='flex';a.setAttribute('aria-hidden','true');
+  a.querySelectorAll('[id]').forEach(function(n){n.setAttribute('data-k',n.id);n.removeAttribute('id')});
+  a.querySelector('.b-chat').classList.toggle('sent',st==='pending'||st==='accepted');
+  a.querySelector('[data-k="reqTxt"]').textContent=st==='accepted'?'Friends':st==='pending'?'Requested':st==='incoming'?'Accept':'Request';
+  g.appendChild(a);g.style.pointerEvents='none';g.classList.add('drag');
+  g.style.transform='translateX('+(-dir*stage.clientWidth)+'px)';
+  stage.insertBefore(g,empty);ghost=g;gdir=dir;
+}
+function dropGhost(){clearTimeout(gt);if(ghost){ghost.remove();ghost=null;}gdir=0;}
+function place(x){
+  cur.style.transform='translateX('+x+'px)';
+  if(ghost)ghost.style.transform='translateX('+(x-gdir*stage.clientWidth)+'px)';
+}
+/* dir -1 = अगली प्रोफ़ाइल, +1 = पिछली */
+function go(dir){
+  if(!cur||busy||(dir>0&&idx===0))return;
+  busy=true;makeGhost(dir);
+  var c=cur,u=curUid();
+  c.classList.remove('drag');if(ghost)ghost.classList.remove('drag');
+  void c.offsetWidth;
+  place(dir*stage.clientWidth);
+  setTimeout(function(){
+    if(c!==cur)return;
+    var g=ghost;ghost=null;gdir=0;
+    idx-=dir;
+    if(dir<0)swipe(u,'pass');
+    mount(g);
+  },300);
+}
+function mount(ready){
+ saveCache();
+ syncReq();
+ stage.appendChild(ACT);busy=false;clearTimeout(gt);
+ stage.querySelectorAll('.card').forEach(function(n){if(n!==ready)n.remove()});
+ ghost=null;gdir=0;cur=null;
+ if(idx>=PROFILES.length){loadBatch(LOAD_MS);return;}
+ empty.style.display='none';document.querySelector('.actions').style.display='flex';
+ var nx=PROFILES[idx+1];if(nx&&nx.photo){try{var im=new Image();im.src=nx.photo}catch(e){}}
+ if(ready){ready.querySelector('.actions').remove();ready.style.pointerEvents='';ready.style.transform='';ready.classList.remove('drag');cur=ready;}
+ else{cur=build(PROFILES[idx]);stage.insertBefore(cur,empty);}
+ cur.appendChild(ACT);syncReq();applyBlur();bind(cur);addSeen(PROFILES[idx]);
+}
+// ---- State: people, requests, likes, friends (all keyed by profile uid, all stored in Firebase) ----
+var CLOUD=false,fb=null,db=null,authObj=null,AU=null,cloudP=null,myUid=null,ME=null,stateReady=null,sessionOn=false;
+var PEOPLE={},peerAsked={},requests={},reqOrder=[],incoming=[],likes=[],swiped={},friendMap={},unread=0,view='cards';
+var PAL=[["#9fb4c9","#52667d"],["#ffd34d","#f2a900"],["#58c3ee","#1f93c9"],["#e8556a","#a3162f"],["#3fc7a5","#17806a"],["#a98bf0","#5f3fc0"]];
+var WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.700-5A9 9 0 1 1 8 19.300z"/><path d="M9 8.500c0 3.500 3 6.500 6.500 6.500l1.300-1.600-2.200-1.200-.9.900c-1-.4-2-1.400-2.400-2.400l.9-.9L11 7.900z" fill="currentColor" stroke="none"/></svg>';
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function safeImg(u){return /^(https:\/\/res\.cloudinary\.com\/[^\s"'<>]+|data:image\/jpeg;base64,[A-Za-z0-9+\/=]+)$/.test(u||'')}
+function safePhone(v){v=String(v||'');return /^[0-9]{8,15}$/.test(v)?v:''}
+function hsh(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return Math.abs(h)}
+function norm(uid,d){return {uid:uid,hidden:!!d.hidden,name:String(d.name||'').slice(0,40),age:+d.age||'',city:String(d.city||'').slice(0,40),from:String(d.country||'').slice(0,40),about:String(d.about||'').slice(0,49),photo:safeImg(d.photo)?d.photo:'',bg:PAL[hsh(uid)%PAL.length],skin:'#c58a62',top:'#7c5cff'}}
+function reg(p){PEOPLE[p.uid]=p;return p}
+function curUid(){var p=PROFILES[idx];return p&&p.uid}
+function dropPeer(u){delete friendMap[u];delete requests[u];reqOrder=reqOrder.filter(function(x){return x!==u});incoming=incoming.filter(function(x){return x.uid!==u});}
+async function unfriend(u,btn){
+ btn.disabled=true;
+ try{
+  var R=fb.collection(db,'dating_requests');
+  var qs=await Promise.all(['from','to'].map(function(f){return fb.getDocs(fb.query(R,fb.where(f,'==',myUid)))}));
+  var del=[];qs.forEach(function(q){q.forEach(function(d){var x=d.data();if(x.from===u||x.to===u)del.push(fb.deleteDoc(d.ref))})});
+  await Promise.all(del);
+  dropPeer(u);closeSheet();refreshAll();if(view==='friends')renderPanel();
+ }catch(e){console.error(e);btn.disabled=false;$('unfErr').textContent='Could not unfriend. Please try again.';}
+}
+function friendList(){return Object.keys(friendMap)}
+function isIncoming(u){return incoming.some(function(x){return x.uid===u})}
+function stOf(u){return (u in friendMap)?'accepted':requests[u]==='pending'?'pending':isIncoming(u)?'incoming':''}
+function syncReq(){
+  var b=$('bChat'),st=stOf(curUid());
+  b.classList.toggle('sent',st==='pending'||st==='accepted');
+  $('reqTxt').textContent=st==='accepted'?'Friends':st==='pending'?'Requested':st==='incoming'?'Accept':'Request';
+}
+function refreshAll(){updateTabs();if(view!=='cards')renderPanel();syncReq();if(!$('profileApp').hidden)renderProfile();applyBlur();}
+
+// ---- Feed: 10 unseen profiles per batch. Never shows yourself, anyone you already liked/passed, or anyone you have a request with. ----
+async function fetchProfiles(){
+  var ok=await initCloud();
+  if(!ok||!myUid)throw new Error('offline');
+  await stateReady;
+  var out=[];
+  for(var guard=0;guard<30&&out.length<BATCH&&!feedDone;guard++){
+    var args=[fb.collection(db,'dating_profiles'),fb.orderBy('createdAt','desc')];
+    if(lastDoc)args.push(fb.startAfter(lastDoc));
+    args.push(fb.limit(BATCH));
+    var snap=await fb.getDocs(fb.query.apply(null,args)),docs=snap.docs,broke=false;
+    for(var i=0;i<docs.length;i++){
+      if(out.length>=BATCH){broke=true;break;}
+      var d=docs[i],u=d.id;lastDoc=d;
+      if(u===myUid||swiped[u]||requests[u]||(u in friendMap)||isIncoming(u))continue;
+      if(PROFILES.some(function(x){return x.uid===u})||out.some(function(x){return x.uid===u}))continue;
+      var p=norm(u,d.data());if(p.name)out.push(reg(p));
+    }
+    if(!broke&&snap.size<BATCH)feedDone=true;
+  }
+  return out;
+}
+
+// ---- Likes and passes: one document per pair, so nothing can be duplicated ----
+function swipe(u,type){
+  if(!u||!CLOUD||swiped[u]===type||swiped[u]==='like')return;
+  var prev=swiped[u];swiped[u]=type;if(type==='like')addLike(u);
+  fb.setDoc(fb.doc(db,'dating_swipes',myUid+'_'+u),{from:myUid,to:u,type:type,createdAt:Date.now()}).catch(function(e){console.error(e);if(prev)swiped[u]=prev;else delete swiped[u];if(type==='like'){likes=likes.filter(function(x){return x!==u});updateTabs();}});
+}
+function addLike(u){if(u&&likes.indexOf(u)<0)likes.push(u);updateTabs();}
+
+// ---- Requests: only between the two people. Document id is sender_receiver, so one request per pair. ----
+function sendReq(u){
+  var st=stOf(u);
+  if(!u||u===myUid||st==='accepted'||st==='pending')return;
+  if(st==='incoming'){acceptReq(u);return;}
+  if(!CLOUD||!ME||!ME.phone)return;
+  requests[u]='pending';reqOrder.unshift(u);refreshAll();
+  fb.setDoc(fb.doc(db,'dating_requests',myUid+'_'+u),{from:myUid,to:u,status:'pending',fromPhone:ME.phone,createdAt:Date.now()}).catch(function(e){
+    console.error(e);delete requests[u];reqOrder=reqOrder.filter(function(x){return x!==u});refreshAll();
+  });
+}
+function acceptReq(u){
+  if(!CLOUD||!ME||!ME.phone)return;
+  fb.updateDoc(fb.doc(db,'dating_requests',u+'_'+myUid),{status:'accepted',toPhone:ME.phone}).catch(function(e){console.error(e)});
+}
+function needPeer(u){
+  if(PEOPLE[u]||peerAsked[u]||!CLOUD)return;
+  peerAsked[u]=1;
+  fb.getDoc(fb.doc(db,'dating_profiles',u)).then(function(sn){if(sn.exists()){reg(norm(u,sn.data()));refreshAll();}}).catch(function(e){console.error(e)});
+}
+// Live listeners. Resolves once the first data of all three has arrived, so the feed starts with correct state.
+function listenAll(){
+  var R=fb.collection(db,'dating_requests'),W=fb.collection(db,'dating_swipes'),waits=[];
+  function first(){var r;waits.push(new Promise(function(x){r=x}));var f=false;return function(){if(!f){f=true;r()}}}
+  var d1=first(),d2=first(),d3=first(),d4=first();
+   fb.onSnapshot(fb.query(fb.collection(db,'dating_profiles'),fb.where('hidden','==',true)),function(snap){
+     PAUSED={};snap.forEach(function(d){PAUSED[d.id]=1});
+     if(MYP)MYP.hidden=!!PAUSED[myUid];
+     refreshAll();d4();
+   },function(e){console.error(e);d4()});
+  fb.onSnapshot(fb.query(R,fb.where('from','==',myUid)),function(snap){
+    snap.docChanges().forEach(function(ch){
+      var d=ch.doc.data(),u=d.to;if(!u)return;
+      if(ch.type==='removed'){dropPeer(u);return;}
+      needPeer(u);
+      if(d.status==='accepted'){
+        if(!(u in friendMap))unread++;
+        friendMap[u]=safePhone(d.toPhone);requests[u]='accepted';
+      }else{
+        requests[u]='pending';
+      }
+      if(reqOrder.indexOf(u)<0)reqOrder.push(u);
+      // both sides asked each other at the same moment: accept the one that came in
+      if(d.status!=='accepted'&&isIncoming(u))acceptReq(u);
+    });
+    refreshAll();d1();
+  },function(e){console.error(e);d1()});
+  fb.onSnapshot(fb.query(R,fb.where('to','==',myUid)),function(snap){
+    snap.docChanges().forEach(function(ch){
+      var d=ch.doc.data(),u=d.from;if(!u)return;
+      if(ch.type==='removed'){dropPeer(u);return;}
+      needPeer(u);
+      if(d.status==='accepted'){
+        incoming=incoming.filter(function(x){return x.uid!==u});
+        if(!(u in friendMap)&&!requests[u])unread++;
+        friendMap[u]=safePhone(d.fromPhone);
+      }else if(!isIncoming(u)){
+        incoming.push({uid:u});unread++;
+        if(requests[u]==='pending')acceptReq(u);
+      }
+    });
+    refreshAll();d2();
+  },function(e){console.error(e);d2()});
+  fb.onSnapshot(fb.query(W,fb.where('from','==',myUid)),function(snap){
+    snap.docChanges().forEach(function(ch){
+      var d=ch.doc.data(),u=d.to;if(!u)return;
+      swiped[u]=d.type;
+      if(d.type==='like'){needPeer(u);if(likes.indexOf(u)<0)likes.push(u);}else likes=likes.filter(function(x){return x!==u});
+    });
+    refreshAll();d3();
+  },function(e){console.error(e);d3()});
+  return Promise.all(waits);
+}
+function paintMe(){var el=$('navMe'),ph=typeof MYP!=='undefined'&&MYP&&safeImg(MYP.photo)?MYP.photo:'';el.hidden=!ph;el.style.backgroundImage=ph?'url("'+ph+'")':'';el.parentNode.classList.toggle('has-me',!!ph);}
+function setBadge(el,n){el.hidden=!n;el.textContent=n;}
+function updateTabs(){
+  var fl=friendList();
+  if(view==='req'||view==='friends'||!$('profileApp').hidden)markSeen();setBadge($('bdReq'),unreadCount());setBadge($('cLike'),likes.length);setBadge($('cFr'),fl.length);
+  $('tFr').hidden=fl.length===0;
+  if(fl.length===0&&view==='friends')view='cards';
+  [['tReq','req'],['tLike','likes'],['tFr','friends']].forEach(function(t){$(t[0]).setAttribute('aria-pressed',view===t[1]?'true':'false')});
+  $('panel').hidden=view==='cards';
+  $('tHome').setAttribute('aria-pressed',view==='cards'?'true':'false');paintMe();
+}
+var BLANK={name:'',age:'',city:'',from:'',bg:["#ccd3df","#99a3b8"],skin:'#c58a62',top:'#7c5cff'};
+function row(u,tag){
+  var p=PEOPLE[u]||BLANK;
+  return '<div class="row"><div class="mini" style="background:linear-gradient(160deg,'+p.bg[0]+','+p.bg[1]+')">'+avatar(p)+'</div><div class="info"><b>'+(esc(p.name)||'...')+(p.age?', '+esc(p.age):'')+'</b><span>'+esc(p.city)+(p.from?', '+esc(p.from):'')+'</span></div>'+tag+'</div>';
+}
+function renderPanel(){
+  var h='';
+  if(view==='req'){
+    h='<h3>Requests</h3>';
+    var any=false;
+    var inc=incoming.filter(function(x){return !(x.uid in friendMap)});
+    if(inc.length){any=true;h+='<h4>Received</h4>'+inc.map(function(x){return row(x.uid,'<button class="acc" data-u="'+esc(x.uid)+'">Accept</button>');}).join('');}
+    var sent=reqOrder.filter(function(u){return requests[u]});
+    if(sent.length){any=true;h+='<h4>Sent</h4>'+sent.map(function(u){return row(u,(u in friendMap)?'<span class="tag ok">Accepted</span>':'<span class="tag">Pending</span>');}).join('');}
+    if(!any)h+='<p class="none">No requests yet. Tap Request on a profile to send one.</p>';
+  }else if(view==='likes'){
+    h='<h3>Likes</h3>'+(likes.length?likes.slice().reverse().map(function(u){return row(u,'<span class="tag heart">&#10084;</span>').replace('<div class="row">','<div class="row" data-pv="'+esc(u)+'" style="cursor:pointer">');}).join(''):'<p class="none">Profiles you like will show up here.</p>');
+  }else if(view==='friends'){
+    h='<h3>Friends</h3><p class="none" id="waNote" hidden></p>'+friendList().map(function(u){return row(u,'<button class="wa" data-u="'+esc(u)+'">'+WA_SVG+'WhatsApp</button><button class="more" data-u="'+esc(u)+'" aria-label="More options">&#8942;</button>');}).join('');
+  }
+  $('panel').innerHTML=h;
+}
+function setView(v){view=(view===v)?'cards':v;if(view==='req')unread=0;updateTabs();if(view!=='cards')renderPanel();}
+function bind(c){
+  var lt=0,sx=0,dx=0,t0=0,down=false,sl=c.querySelector('.s-like'),sp=c.querySelector('.s-pass');
+  c.addEventListener('pointerdown',function(e){if(busy||c!==cur||e.target.closest('button'))return;down=true;sx=e.clientX;dx=0;t0=Date.now();dropGhost();c.classList.add('drag');c.setPointerCapture(e.pointerId);});
+  c.addEventListener('pointermove',function(e){if(!down||c!==cur)return;dx=e.clientX-sx;
+    var m=(dx>0&&idx===0)?0:dx;
+    if(m){makeGhost(m>0?1:-1);if(ghost)ghost.classList.add('drag');}
+    place(m);sp.style.opacity=Math.min(Math.max(-dx/100,0),1);});
+  function end(e){if(!down)return;down=false;if(c!==cur)return;c.classList.remove('drag');
+   var flick=Math.abs(dx)>35&&Math.abs(dx)/Math.max(Date.now()-t0,1)>.5;
+   if(e.type==='pointerup'&&(Math.abs(dx)>90||flick)&&(dx<0||idx>0)){go(dx<0?-1:1);return;}
+   if(ghost)ghost.classList.remove('drag');
+   place(0);sl.style.opacity=0;sp.style.opacity=0;gt=setTimeout(dropGhost,300);
+   if(e.type==='pointerup'&&Math.abs(dx)<8){var t=Date.now();if(t-lt<320){lt=0;dblLike(c);}else lt=t;}}
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+}
+document.getElementById('bPass').onclick=function(){openChat(curUid())};
+document.getElementById('bPrev').onclick=openPreview;
+$('bChat').onclick=function(){sendReq(curUid());syncReq();};
+$('panel').addEventListener('click',function(e){
+  var a=e.target.closest('.acc');if(a){acceptReq(a.dataset.u);return;}
+  var m=e.target.closest('.more');if(m){var p=PEOPLE[m.dataset.u]||BLANK;openSheet('<h3>Unfriend '+(esc(p.name)||'this person')+'?</h3><p>You will be removed from each other\u2019s friends list. A number already saved on a phone stays there.</p><p id="unfErr" role="alert"></p><button class="cta" data-act="doUnf" data-u="'+esc(m.dataset.u)+'">Unfriend</button><button class="cta ghost" data-act="close">Cancel</button>');return;}
+  var b=e.target.closest('.wa');if(!b)return;
+  var ph=friendMap[b.dataset.u];
+  if(ph){window.open('https://wa.me/'+ph,'_blank','noopener');return;}
+  var n=$('waNote');n.hidden=false;n.textContent='This friend has not shared a number yet.';
+});
+$('tHome').onclick=function(){view='cards';updateTabs();syncReq();};
+$('tReq').onclick=function(){setView('req')};$('tLike').onclick=function(){setView('likes')};$('tFr').onclick=function(){setView('friends')};
+
+
+document.getElementById('reload').onclick=function(){lastDoc=null;feedDone=false;loadBatch(LOAD_MS)};
+updateTabs();
+// ---- Welcome and sign-up flow ----
+// Set HERO_PHOTO to the URL of a full-HD photo (a boy and a girl together) to use it instead of the built-in illustration.
+var HERO_PHOTO='';
+var CURRENT_USER=null,homeStarted=false,photoData='';
+if(HERO_PHOTO){var hi=$('heroImg');hi.src=HERO_PHOTO;hi.hidden=false;$('heroArt').hidden=true;}
+function showScreen(id){document.documentElement.classList.remove('member');['welcome','signup','loginApp','homeApp','profileApp','editApp','policyApp','previewApp'].forEach(function(x){$(x).hidden=(x!==id)});if(id==='signup')$('suBody').scrollTop=0;if(id==='homeApp')paintMe();}
+function goHome(){showScreen('homeApp');if(!homeStarted){homeStarted=true;restoreOrLoad();}}
+/* ===== Cloud settings (client-side keys only; never put the Cloudinary API secret in a web page) ===== */
+var FIREBASE_CONFIG={
+  apiKey:"AIzaSyC09efFbjr06qaqOmB4i9UOyNBi5GHpVWI",
+  authDomain:"friendora-rendom-friend.firebaseapp.com",
+  projectId:"friendora-rendom-friend",
+  storageBucket:"friendora-rendom-friend.firebasestorage.app",
+  messagingSenderId:"77113365453",
+  appId:"1:77113365453:web:2d7a5e5f784f978439aa84"
+};
+var CLOUDINARY={cloudName:'zmpzzraa',uploadPreset:'Friendora'};
+var FBURL='https://www.gstatic.com/firebasejs/10.14.1/';
+function initCloud(){
+  if(cloudP)return cloudP;
+  cloudP=(async function(){
+    try{
+      var A=await import(FBURL+'firebase-app.js'),F=await import(FBURL+'firebase-firestore.js');
+      AU=await import(FBURL+'firebase-auth.js');
+      var app=A.initializeApp(FIREBASE_CONFIG);
+      authObj=AU.getAuth(app);db=F.getFirestore(app);fb=F;
+      if(authObj.authStateReady)await authObj.authStateReady();
+      if(authObj.currentUser)myUid=authObj.currentUser.uid;
+      CLOUD=true;return true;
+    }catch(e){console.error(e);CLOUD=false;cloudP=null;return false}
+  })();
+  return cloudP;
+}
+function shrink(dataUrl,max,q){
+  return new Promise(function(res){
+    var im=new Image();
+    im.onload=function(){var k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',q));};
+    im.onerror=function(){res('')};
+    im.src=dataUrl;
+  });
+}
+async function uploadImage(dataUrl){
+  try{
+    var fd=new FormData();fd.append('file',dataUrl);fd.append('upload_preset',CLOUDINARY.uploadPreset);
+    var r=await fetch('https://api.cloudinary.com/v1_1/'+CLOUDINARY.cloudName+'/image/upload',{method:'POST',body:fd});
+    var j=await r.json();if(j.secure_url)return j.secure_url;
+  }catch(e){console.error(e)}
+  return dataUrl;   // fallback: the small compressed photo itself
+}
+/* ===== Sign-in is built from the mobile number =====
+   email    = country code + full mobile number + @gmail.com   (digits only, e.g. 919812345678@gmail.com)
+   password = last 6 digits of the mobile number
+   New number -> account is created. Number already registered -> the same details sign that user in. */
+function loginParts(code,num,pin){return {email:code+num+'@gmail.com',pass:pin}}
+async function signInWithNumber(code,num,pin){
+  var c=loginParts(code,num,pin);
+  try{return (await AU.createUserWithEmailAndPassword(authObj,c.email,c.pass)).user}
+  catch(e){
+    
+    throw e;
+  }
+}
+function authMsg(e){
+  var c=(e&&e.code)||'';
+  if(c==='auth/operation-not-allowed')return 'Email/Password sign-in is not turned on in Firebase.';
+  if(c==='auth/network-request-failed'||(e&&e.message==='offline'))return 'No connection. Please check your internet and try again.';
+  if(c==='auth/email-already-in-use')return 'This number is already registered. Please log in instead.';
+  if(c==='permission-denied')return 'The server did not allow saving this profile. Check the Firestore rules.';
+  console.error(e);
+  return 'Could not create the account. Please try again. ('+(c||(e&&e.message)||'unknown')+')';
+}
+// Starts the live session for a signed-in user whose profile exists.
+async function startSession(uid){
+  if(sessionOn)return;sessionOn=true;
+  try{
+    myUid=uid;
+    var sn=await fb.getDoc(fb.doc(db,'dating_profiles',uid)),pv=await fb.getDoc(fb.doc(db,'dating_private',uid));
+    var d=sn.data();MYP=d;
+    ME=CURRENT_USER={uid:uid,name:d.name,phone:pv.exists()?safePhone(pv.data().phone):''};
+    stateReady=listenAll();
+    try{localStorage.setItem('milora_member','1')}catch(e){}
+    goHome();
+  }catch(e){sessionOn=false;throw e}
+}
+async function createAccount(user){
+  var ok=await initCloud();
+  if(!ok)throw new Error('offline');
+  var fbUser=await signInWithNumber(user.code,user.num,user.pin);
+  myUid=fbUser.uid;
+  var ref=fb.doc(db,'dating_profiles',myUid),sn=await fb.getDoc(ref);
+  if(!sn.exists()){   // brand new number: create the public profile (a number that is already registered keeps its profile)
+    var url='';
+    if(user.photo){var small=await shrink(user.photo,800,.82);if(small)url=await uploadImage(small);}
+    await fb.setDoc(ref,{name:user.name,gender:user.gender,age:user.age,city:user.city,country:user.country,about:user.about,photo:url,createdAt:Date.now()});
+  }
+  await fb.setDoc(fb.doc(db,'dating_private',myUid),{phone:user.phone});   // the number lives only in this private document
+  await startSession(myUid);
+}
+function backToWelcome(){if(sessionOn)return;if(document.documentElement.classList.contains('member')||curScreen()==='homeApp')showScreen('welcome');}
+// Returning visitors on the same device skip the welcome and sign-up screens.
+initCloud().then(async function(ok){
+  if(!ok||!authObj.currentUser){backToWelcome();return;}
+  if(sessionOn)return;
+  try{
+    var sn=await fb.getDoc(fb.doc(db,'dating_profiles',authObj.currentUser.uid));
+    if(sn.exists())await startSession(authObj.currentUser.uid);
+    else backToWelcome();
+  }catch(e){console.error(e);backToWelcome();}
+});
+setTimeout(function(){if(!sessionOn&&document.documentElement.classList.contains('member'))showScreen('welcome');},12000);
+$('startBtn').onclick=function(){showScreen('signup')};
+(function(){var sel=$('suAge');for(var a=18;a<=40;a++){var o=document.createElement('option');o.value=a;o.textContent=a;sel.appendChild(o);}})();
+$('suCode').addEventListener('input',function(){var v=this.value.replace(/[^0-9]/g,'').slice(0,4);this.value='+'+v;liveP(false);});
+/* देश कोड के हिसाब से मोबाइल नंबर के अंक: [कम से कम, ज़्यादा से ज़्यादा] */
+var PLEN={};('1:10 7:10 20:10 27:9 30:10 31:9 32:9 33:9 34:9 39:9-10 41:9 44:10 45:8 46:9 47:8 48:9 49:10-11 51:9 52:10 54:10-11 55:11 56:9 57:10 60:9-10 61:9 62:9-12 63:10 64:8-10 65:8 66:9 81:10 82:9-10 84:9 86:11 90:10 91:10 92:10 93:9 94:9 95:7-10 98:10 212:9 213:9 216:8 233:9 234:10 251:9 254:9 255:9 256:9 351:9 353:9 380:9 852:8 880:10 886:9 960:7 961:7-8 962:9 964:10 965:8 966:9 968:8 971:9 972:9 973:8 974:8 975:8 977:10').split(' ').forEach(function(p){var a=p.split(':'),n=a[1].split('-');PLEN[a[0]]=[+n[0],+(n[1]||n[0])]});
+function plen(c){return PLEN[c]||[6,15-c.length]}
+function phoneOk(c,n){var r=plen(c);return n.length>=r[0]&&n.length<=r[1]}
+/* ज़्यादा अंक: तुरंत अलर्ट। कम अंक: बॉक्स छोड़ने पर या साइन अप पर */
+function liveP(done){var c=$('suCode').value.replace(/[^0-9]/g,''),n=$('suPhone').value.replace(/[^0-9]/g,'').replace(/^0+/,''),r=plen(c);
+ var bad=n.length>r[1]||(done&&n.length>0&&n.length<r[0]);
+ setErr('phone',bad?'Enter a valid mobile number.':'','suPhone');}
+$('suPhone').addEventListener('input',function(){liveP(false)});
+$('suPhone').addEventListener('blur',function(){liveP(true)});
+$('suAbout').addEventListener('input',function(){$('aboutCount').textContent=this.value.length+' / 49';});
+$('suPhoto').onclick=function(){pickPhoto(function(u){
+  photoData=u;var pv=$('phPrev');pv.innerHTML='';pv.style.backgroundImage='url('+u+')';setErr('photo','');
+})};
+// Square crop centred on the face (uses the browser's face detector when available, otherwise upper-centre of the photo).
+function faceCrop(dataUrl){
+ return new Promise(function(res){
+  var im=new Image();
+  im.onerror=function(){res('')};
+  im.onload=async function(){
+   var W=im.naturalWidth,H=im.naturalHeight,cx=W/2,cy=H*(H>W?0.38:0.5),side=Math.min(W,H),found=false;
+   try{
+    if('FaceDetector' in window){
+     var faces=await new FaceDetector({fastMode:true,maxDetectedFaces:5}).detect(im);
+     if(faces&&faces.length){
+      var f=faces.reduce(function(a,b){return (b.boundingBox.width*b.boundingBox.height>a.boundingBox.width*a.boundingBox.height)?b:a});
+      var bb=f.boundingBox;
+      side=Math.min(Math.min(W,H),Math.max(bb.width,bb.height)*2.4);
+      cx=bb.x+bb.width/2;cy=bb.y+bb.height/2+side*0.06;found=true;
+     }
+    }
+   }catch(e){}
+   if(!found){side=Math.min(W,H);}
+   var sx=Math.max(0,Math.min(W-side,cx-side/2)),sy=Math.max(0,Math.min(H-side,cy-side/2));
+   var cv=document.createElement('canvas');cv.width=cv.height=640;
+   cv.getContext('2d').drawImage(im,sx,sy,side,side,0,0,640,640);
+   res(cv.toDataURL('image/jpeg',.85));
+  };
+  im.src=dataUrl;
+ });
+}
+function setErr(key,msg,fieldId){
+ var e=$('e_'+key);e.textContent=msg||'';
+ var el=fieldId?$(fieldId):null;if(el){var box=el.closest('.fld');if(box)box.classList.toggle('bad',!!msg);}
+ return !msg;
+}
+function validate(){
+ var ok=true,first=null;
+ function chk(good,key,msg,fid){var r=setErr(key,good?'':msg,fid);if(!r){ok=false;if(!first)first=fid||('e_'+key);}}
+ var name=$('suName').value.trim(),g=document.querySelector('input[name=g]:checked'),age=+$('suAge').value,city=$('suCity').value.trim(),country=$('suCountry').value.trim();
+ var about=$('suAbout').value.trim(),pin=$('suPin').value,pin2=$('suPin2').value;
+ var code=$('suCode').value.replace(/[^0-9]/g,''),num=$('suPhone').value.replace(/[^0-9]/g,'').replace(/^0+/,''),digits=code+num;
+ chk(name.length>=2,'name','Enter your full name.','suName');
+ chk(!!g,'gender','Select your gender.');
+ chk(age>=18&&age<=40,'age','Select your age.','suAge');
+ chk(city.length>0,'city','Enter your city.','suCity');
+ chk(country.length>0,'country','Enter your country.','suCountry');
+ chk(about.length>=10,'about','Write at least 10 characters about yourself.','suAbout');
+ chk(code.length>=1&&phoneOk(code,num),'phone',code.length?'Enter a valid mobile number.':'Enter the country code.','suPhone');
+ chk(/^\d{6}$/.test(pin)&&!weakPin(pin),'pin','Use 6 digits that are not easy to guess (not 123456 or 111111).','suPin');
+chk(pin===pin2,'pin2','The two PINs do not match.','suPin2');
+chk($('suAgree').checked,'agree','Please confirm to continue.');
+chk(!!photoData,'photo','Please choose your photo from the gallery.','suPhoto');
+ if(!ok){var t=first&&$(first);if(t&&t.scrollIntoView)t.scrollIntoView({block:'center',behavior:'smooth'});return null;}
+ return {name:name,gender:g.value,age:age,city:city,country:country,about:about,phone:digits,code:code,num:num,pin:pin,photo:photoData};
+}
+$('suCreate').onclick=function(){
+ var u=validate();if(!u)return;
+ var b=this,l=$('suLoader');b.disabled=true;b.textContent='Creating account';document.activeElement.blur();l.hidden=false;
+ createAccount(u).catch(function(e){console.error(e);setErr('agree',authMsg(e));}).then(function(){l.hidden=true;b.disabled=false;b.textContent='Create account';});
+};
+
+// ---- Country dropdown (type to filter, tap to pick; picking also sets the country code) ----
+var COUNTRIES=[["India","91"],["Pakistan","92"],["Bangladesh","880"],["Nepal","977"],["Sri Lanka","94"],["United Arab Emirates","971"],["Saudi Arabia","966"],["Qatar","974"],["Kuwait","965"],["Oman","968"],["Bahrain","973"],["United States","1"],["United Kingdom","44"],["Canada","1"],["Australia","61"],["New Zealand","64"],["Singapore","65"],["Malaysia","60"],["Indonesia","62"],["Philippines","63"],["Thailand","66"],["Vietnam","84"],["Japan","81"],["South Korea","82"],["Hong Kong","852"],["Germany","49"],["France","33"],["Italy","39"],["Spain","34"],["Netherlands","31"],["Ireland","353"],["Switzerland","41"],["Sweden","46"],["Norway","47"],["Denmark","45"],["Portugal","351"],["Poland","48"],["Belgium","32"],["Austria","43"],["Finland","358"],["Greece","30"],["Ukraine","380"],["Russia","7"],["Turkey","90"],["Egypt","20"],["Nigeria","234"],["South Africa","27"],["Kenya","254"],["Ghana","233"],["Ethiopia","251"],["Morocco","212"],["Algeria","213"],["Tanzania","255"],["Uganda","256"],["Mauritius","230"],["Brazil","55"],["Mexico","52"],["Argentina","54"],["Colombia","57"],["Chile","56"],["Peru","51"],["Afghanistan","93"],["Iran","98"],["Iraq","964"],["Jordan","962"],["Lebanon","961"],["Israel","972"],["Maldives","960"],["Bhutan","975"],["Myanmar","95"],["Cambodia","855"]];
+(function(){
+ var inp=$('suCountry'),list=$('cList');
+ function render(q){
+  q=q.trim().toLowerCase();
+  var items=COUNTRIES.filter(function(c){return !q||c[0].toLowerCase().indexOf(q)>-1;});
+  list.innerHTML=items.map(function(c){return '<li role="option" data-n="'+c[0]+'" data-c="'+c[1]+'">'+c[0]+'<span>+'+c[1]+'</span></li>';}).join('');
+  list.hidden=!items.length;inp.setAttribute('aria-expanded',String(!list.hidden));
+ }
+ function close(){list.hidden=true;inp.setAttribute('aria-expanded','false');}
+ function pick(li){inp.value=li.dataset.n;$('suCode').value='+'+li.dataset.c;setTimeout(function(){liveP(false)},0);close();setErr('country','','suCountry');}
+ inp.addEventListener('focus',function(){render('');});
+ inp.addEventListener('click',function(){if(list.hidden)render('');});
+ inp.addEventListener('input',function(){render(inp.value);});
+ inp.addEventListener('blur',close);
+ inp.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){close();}
+  if(e.key==='Enter'){var f=list.querySelector('li');if(!list.hidden&&f){e.preventDefault();pick(f);}}
+ });
+ list.addEventListener('mousedown',function(e){e.preventDefault();});
+ list.addEventListener('click',function(e){var li=e.target.closest('li');if(li)pick(li);});
+})();
+
+/* ===== Profile, settings, invite, privacy ===== */
+var MYP=null,pfTab='fr',edNew='',polBack='signup',SITE='https://milora.pages.dev/',CONTACT_EMAIL='',lockSheet=0;
+function openSheet(h){$('sheet').innerHTML='<div class="sh">'+h+'</div>';$('sheet').hidden=false;}
+function closeSheet(){$('sheet').hidden=true;$('sheet').innerHTML='';}
+
+// ---- Private chat: dating_chats/{a_b}(/messages), dating_blocks/{from_to} ----
+var CM_ICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>';
+var chatOff=[],chats=[],inboxFor=null;
+function chatStop(){chatOff.forEach(function(f){f()});chatOff=[]}
+function chatId(u){return [myUid,u].sort().join('_')}
+function btn(text,fn){var b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;return b}
+function chatFail(e){console.error(e);var x=$('cmErr');if(x)x.textContent='Could not send or load. Please try again.'}
+function setAv(el,u){var p=PEOPLE[u]||{};el.textContent=(p.name||'').charAt(0);
+ if(!safeImg(p.photo)||((p.hidden||blurOf(p))&&!(u in friendMap)))return;
+ el.textContent='';el.style.background='url("'+p.photo+'") center/cover';}
+function openChat(uid,fromInbox){
+ if(!fb||!uid||uid===myUid)return;chatStop();
+ openSheet('<div class="cm-head"><button class="icon-btn cm-back" id="cmX" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><i class="cm-av" id="cmAv"></i><h3 id="cmName"></h3><div class="cm-acts" id="cmActs"></div></div><div id="cmList" class="cm-list"></div><small class="err" id="cmErr"></small><div class="cm-row" id="cmRow"><input id="cmIn" maxlength="200" placeholder="Write a message"><button id="cmSend">Send</button></div>');
+ var ref=fb.doc(db,'dating_chats',chatId(uid)),col=fb.collection(db,'dating_chats',chatId(uid),'messages'),mine=fb.doc(db,'dating_blocks',myUid+'_'+uid);
+ var chat=null,msgs=[],iBlock=false,theyBlock=false,listening=false;
+ $('cmName').textContent=(PEOPLE[uid]||{}).name||'';setAv($('cmAv'),uid);
+ $('cmAv').onclick=$('cmName').onclick=function(){chatProfile(uid,function(){openChat(uid,fromInbox)})};
+ $('cmAv').style.cursor=$('cmName').style.cursor='pointer';
+ function bubble(from,text,del){var r=document.createElement('div');r.className='cm'+(from===myUid?' me':'');var s=document.createElement('span');s.className='cm-t';s.textContent=text;r.appendChild(s);if(from===myUid)r.appendChild(btn('Delete',function(){del().catch(chatFail)}));$('cmList').appendChild(r)}
+ function draw(){
+  if(!$('cmList'))return;var L=$('cmList'),A=$('cmActs'),open=chat&&chat.status==='accepted',blocked=iBlock||theyBlock;L.innerHTML='';A.innerHTML='';
+  if(chat&&chat.first)bubble(chat.from,chat.first,function(){return fb.updateDoc(ref,{first:''})});
+  msgs.forEach(function(m){bubble(m.d.from,m.d.text,function(){return fb.deleteDoc(m.ref)})});
+  function note(t){var d=document.createElement('div');d.className='cm-note';d.textContent=t;L.appendChild(d)}
+  if(blocked)note('You can’t message this person.');else if(chat&&!open&&chat.from===myUid)note('Request sent. Wait for approval.');
+  else if(chat&&!open){A.appendChild(btn('Accept',function(){fb.updateDoc(ref,{status:'accepted'}).catch(chatFail)}));A.appendChild(btn('Decline',function(){fb.deleteDoc(ref).then(closeSheet).catch(chatFail)}))}
+  A.appendChild(btn(iBlock?'Unblock':'Block',function(){(iBlock?fb.deleteDoc(mine):fb.setDoc(mine,{from:myUid,to:uid})).catch(chatFail)}));
+  $('cmRow').hidden=blocked||!!(chat&&!open);L.scrollTop=L.scrollHeight;
+ }
+ chatOff.push(fb.onSnapshot(ref,function(s){chat=s.exists()?s.data():null;
+  if(chat&&chat.status==='accepted'&&!listening){listening=true;chatOff.push(fb.onSnapshot(fb.query(col,fb.orderBy('createdAt','desc'),fb.limit(50)),function(q){msgs=q.docs.map(function(d){return {ref:d.ref,d:d.data()}}).reverse();draw()},chatFail))}
+  draw()},chatFail));
+ chatOff.push(fb.onSnapshot(mine,function(s){iBlock=s.exists();draw()},chatFail));
+ chatOff.push(fb.onSnapshot(fb.doc(db,'dating_blocks',uid+'_'+myUid),function(s){theyBlock=s.exists();draw()},chatFail));
+ $('cmX').onclick=function(){chatStop();if(fromInbox)openInbox();else closeSheet()};
+ $('cmSend').onclick=function(){
+  var i=$('cmIn'),t=i.value.trim().slice(0,200);if(!t)return;i.value='';$('cmErr').textContent='';
+  (chat?fb.setDoc(fb.doc(col),{from:myUid,text:t,createdAt:Date.now()}):fb.setDoc(ref,{users:[myUid,uid].sort(),from:myUid,status:'pending',first:t,createdAt:Date.now()})).catch(function(e){i.value=t;chatFail(e)});
+ };
+}
+function chatProfile(u,back){
+ function go(){if(!PEOPLE[u])return;chatStop();closeSheet();openPv(u);pvReturn=back}
+ if(PEOPLE[u])go();else fb.getDoc(fb.doc(db,'dating_profiles',u)).then(function(p){if(p.exists()){reg(norm(u,p.data()));go()}}).catch(chatFail);
+}
+function openInbox(){
+ if(!fb)return;chatStop();
+ openSheet('<div class="cm-head"><button class="icon-btn cm-back" id="cmX" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h3>Messages</h3></div><div id="cmList" class="cm-list"></div><small class="err" id="cmErr"></small>');
+ $('cmX').onclick=closeSheet;var L=$('cmList');
+ if(!chats.length){L.textContent='No messages yet.';return}
+ chats.forEach(function(c){var u=c.users[0]===myUid?c.users[1]:c.users[0],r=document.createElement('div');r.className='cm-item';
+  var av=document.createElement('i');av.className='cm-av';r.appendChild(av);
+  av.style.cssText+=';position:relative;z-index:1;cursor:pointer';av.onclick=function(){chatProfile(u,openInbox)};
+  var n=btn('',function(){openChat(u,true)});n.className='cm-n';r.appendChild(n);
+  function setName(t){n.textContent=t;setAv(av,u)}
+  if(c.status!=='accepted'){var s=document.createElement('small');s.textContent=c.from===myUid?'Pending':'Message request';r.appendChild(s)}
+  L.appendChild(r);
+  if(PEOPLE[u])setName(PEOPLE[u].name);else fb.getDoc(fb.doc(db,'dating_profiles',u)).then(function(p){if(p.exists())setName(reg(norm(u,p.data())).name)}).catch(chatFail)});
+}
+function chatWatch(){
+ if(!fb||!myUid||inboxFor===myUid)return;inboxFor=myUid;
+ fb.onSnapshot(fb.query(fb.collection(db,'dating_chats'),fb.where('users','array-contains',myUid)),function(q){
+  chats=q.docs.map(function(d){return d.data()});
+  document.body.classList.toggle('has-req',chats.some(function(c){return c.status==='pending'&&c.from!==myUid}))},function(e){console.error(e);inboxFor=null});
+}
+function cmButton(cls,fn){var b=btn('',function(e){e.stopPropagation();fn()});b.className=cls;b.setAttribute('aria-label','Messages');b.innerHTML=CM_ICON;b.onpointerdown=function(e){e.stopPropagation()};return b}
+function cmAttach(){
+ chatWatch();
+ 
+ var pb=$('pfBtn');if(pb&&!document.querySelector('.cm-in')){var mb=cmButton('cm-in',openInbox);mb.innerHTML=CM_ICON+'<span>Messages</span>';pb.parentNode.insertBefore(mb,pb)}
+}
+new MutationObserver(cmAttach).observe(document.body,{childList:true,subtree:true});
+function curScreen(){return ['welcome','signup','loginApp','homeApp','profileApp','editApp','policyApp','previewApp'].filter(function(x){return !$(x).hidden})[0]||'homeApp'}
+function openProfile(){showScreen('profileApp');renderProfile();}
+function reqCount(){return incoming.filter(function(x){return !(x.uid in friendMap)}).length+reqOrder.filter(function(u){return requests[u]&&!(u in friendMap)}).length}
+function frList(){
+ if(pfTab==='fr'){var f=friendList();return f.length?f.map(function(u){return row(u,'<button class="wa" data-act="wa" data-u="'+esc(u)+'">'+WA_SVG+'WhatsApp</button>')}).join(''):'<p class="none">No friends yet. Send a request to someone you like.</p>';}
+ var h='',inc=incoming.filter(function(x){return !(x.uid in friendMap)}),sent=reqOrder.filter(function(u){return requests[u]});
+ if(inc.length)h+='<h4>Received</h4>'+inc.map(function(x){return row(x.uid,'<button class="acc" data-act="acc" data-u="'+esc(x.uid)+'">Accept</button>')}).join('');
+ if(sent.length)h+='<h4>Sent</h4>'+sent.map(function(u){return row(u,(u in friendMap)?'<span class="tag ok">Accepted</span>':'<span class="tag">Pending</span>')}).join('');
+ return h||'<p class="none">No requests yet.</p>';
+}
+function renderProfile(){
+ var m=MYP||{},ph=safeImg(m.photo)?'<img class="pimg" alt="" src="'+m.photo+'">':avatar({photo:'',top:'#7c5cff',skin:'#c58a62'}),pal=PAL[hsh(myUid||'x')%PAL.length],nf=friendList().length,ph2=ME&&ME.phone?'+•••••'+ME.phone.slice(-3):'';
+ $('pfBody').innerHTML='<div class="photo pf-ph" style="background:linear-gradient(160deg,'+pal[0]+','+pal[1]+')">'+ph+'<div class="who"><h2>'+esc(m.name)+(m.age?', '+esc(m.age):'')+'</h2><div class="chips"><span>'+esc(m.city)+', '+esc(m.country)+'</span></div></div></div>'+
+ (m.hidden?'<div class="banner">Your profile is paused. Others see your photo blurred. Your friends and requests still work.</div>':'')+
+ '<div class="pf-card"><small>About me</small><p>'+esc(m.about)+'</p></div>'+
+ '<div class="pf-stats"><button data-act="sFr"><b>'+nf+'</b><span>Friends</span></button><button style="cursor:default" tabindex="-1"><b>'+likes.length+'</b><span>Likes</span></button><button data-act="sReq"><b>'+reqCount()+'</b><span>Requests</span></button></div>'+
+ '<button class="cta" data-act="edit">Edit profile</button>'+
+ '<div class="pf-card" id="pfFR"><div class="pf-tabs"><button data-act="sFr" aria-pressed="'+(pfTab==='fr')+'">Friends ('+nf+')</button><button data-act="sReq" aria-pressed="'+(pfTab==='rq')+'">Requests ('+reqCount()+')</button></div>'+frList()+'</div>'+
+ '<div class="pf-card" style="padding:4px 16px">'+
+ '<button class="set" data-act="num"><div class="t"><b>WhatsApp number</b><span class="s">'+esc(ph2)+'</span></div></button>'+
+ '<button class="set" data-act="pause"><div class="t"><b>Pause my profile</b><span class="s">Others see your photo blurred</span></div><span class="sw'+(m.hidden?' on':'')+'"></span></button>'+
+ '<button class="set" data-act="invite"><div class="t"><b>Invite friends</b><span class="s">Share your Frendygram link</span></div></button>'+
+ '<button class="set" data-act="policy"><div class="t"><b>Privacy Policy</b></div></button>'+
+ '<button class="set" data-act="logout"><div class="t"><b>Log out</b></div></button>'+
+ '<button class="set red" data-act="del"><div class="t"><b>Delete account</b></div></button></div>';
+}
+function openEdit(){
+ var m=MYP||{},a=$('edAge');a.innerHTML='';
+ for(var i=18;i<=40;i++){var o=document.createElement('option');o.value=i;o.textContent=i;a.appendChild(o);}
+ a.value=m.age;$('edName').value=m.name||'';$('edCity').value=m.city||'';$('edAbout').value=m.about||'';
+ $('edCount').textContent=($('edAbout').value.length)+' / 49';edNew='';
+ var pv=$('edPrev');pv.innerHTML='';pv.style.backgroundImage=safeImg(m.photo)?'url('+m.photo+')':'';
+ ['edn','edc','eda','edsave'].forEach(function(k){$('e_'+k).textContent=''});
+ showScreen('editApp');
+}
+$('edAbout').addEventListener('input',function(){$('edCount').textContent=this.value.length+' / 49'});
+$('edPhoto').onclick=function(){pickPhoto(function(u){edNew=u;$('edPrev').style.backgroundImage='url('+u+')';})};
+$('edSave').onclick=async function(){
+ var n=$('edName').value.trim(),c=$('edCity').value.trim(),ab=$('edAbout').value.trim(),age=+$('edAge').value,ok=true;
+ function chk(g,k,msg,f){setErr(k,g?'':msg,f);if(!g)ok=false}
+ chk(n.length>=2,'edn','Enter your full name.','edName');chk(c.length>0,'edc','Enter your city.','edCity');chk(ab.length>=10,'eda','Write at least 10 characters about yourself.','edAbout');
+ if(!ok)return;
+ var b=this;b.disabled=true;b.textContent='Saving';
+ try{
+  var d={name:n,age:age,city:c,about:ab};
+  if(edNew){var sm=await shrink(edNew,800,.82);if(sm)d.photo=await uploadImage(sm);}
+  await fb.updateDoc(fb.doc(db,'dating_profiles',myUid),d);
+  Object.assign(MYP,d);ME.name=n;openProfile();
+ }catch(e){console.error(e);setErr('edsave','Could not save. Please try again.');}
+ b.disabled=false;b.textContent='Save changes';
+};
+// Sign-in uses the number (email = number@gmail.com, password = last 6 digits), so the old details are rebuilt from the signed-in email.
+async function reauth(pin){await AU.reauthenticateWithCredential(authObj.currentUser,AU.EmailAuthProvider.credential(authObj.currentUser.email,String(pin||'')));}
+function wipeLocal(){try{localStorage.removeItem('milora_member');localStorage.removeItem('fd_profiles_'+myUid);localStorage.removeItem('milora_seen_'+myUid);}catch(e){}}
+async function doNumber(){
+ var code=$('nwCode').value.replace(/\D/g,''),num=$('nwNum').value.replace(/\D/g,'').replace(/^0+/,''),d=code+num,er=$('nwErr'),b=$('nwGo');
+ if(!code||!phoneOk(code,num)){er.textContent='Enter a valid country code and mobile number.';return;}
+ if($('nwPin').value.length!==6){er.textContent='Enter your 6-digit PIN.';return;}
+ if(ME&&d===ME.phone){er.textContent='This is already your number.';return;}
+ b.disabled=true;b.textContent='Changing';er.textContent='';
+ try{
+  await reauth($('nwPin').value);var u=authObj.currentUser;
+  await AU.updateEmail(u,d+'@gmail.com');
+  await fb.setDoc(fb.doc(db,'dating_private',myUid),{phone:d});
+  ME.phone=d;
+  try{ // friends read your number from the request records, so keep those in step
+   var R=fb.collection(db,'dating_requests'),a=await fb.getDocs(fb.query(R,fb.where('from','==',myUid))),c=await fb.getDocs(fb.query(R,fb.where('to','==',myUid))),j=[];
+   a.forEach(function(s){j.push(fb.updateDoc(s.ref,{fromPhone:d}).catch(function(){}))});
+   c.forEach(function(s){if(s.data().status==='accepted')j.push(fb.updateDoc(s.ref,{toPhone:d}).catch(function(){}))});
+   await Promise.all(j);
+  }catch(e){console.error(e)}
+  closeSheet();renderProfile();
+ }catch(e){
+  console.error(e);var k=(e&&e.code)||'';
+  er.textContent=(k==='auth/invalid-credential'||k==='auth/wrong-password')?'Wrong PIN.':k==='auth/email-already-in-use'?'This number is already registered with Frendygram.':k==='auth/network-request-failed'?'No connection. Please try again.':'Could not change the number. ('+(k||'error')+')';
+  b.disabled=false;b.textContent='Change number';
+ }
+}
+async function doDelete(){
+ var b=$('dlGo'),er=$('dlErr');
+ if($('dlTxt').value.trim().toUpperCase()!=='DELETE'){er.textContent='Type DELETE to confirm.';return;}
+ b.disabled=true;b.textContent='Deleting';er.textContent='';
+ try{
+  await reauth($('dlPin').value);
+  var R=fb.collection(db,'dating_requests'),W=fb.collection(db,'dating_swipes'),qs=await Promise.all([fb.getDocs(fb.query(R,fb.where('from','==',myUid))),fb.getDocs(fb.query(R,fb.where('to','==',myUid))),fb.getDocs(fb.query(W,fb.where('from','==',myUid)))]),j=[];
+  qs.forEach(function(q){q.forEach(function(s){j.push(fb.deleteDoc(s.ref).catch(function(){}))})});
+  await Promise.all(j);
+  try{var mq=await fb.getDocs(fb.query(fb.collection(db,'dating_chats'),fb.where('users','array-contains',myUid)));for(var c of mq.docs){try{var ms=await fb.getDocs(fb.query(fb.collection(db,'dating_chats',c.id,'messages'),fb.where('from','==',myUid)));await Promise.all(ms.docs.map(function(s){return fb.deleteDoc(s.ref)}))}catch(e){console.error(e)}await fb.deleteDoc(c.ref)}var bq=await fb.getDocs(fb.query(fb.collection(db,'dating_blocks'),fb.where('from','==',myUid)));await Promise.all(bq.docs.map(function(s){return fb.deleteDoc(s.ref)}))}catch(e){console.error(e)}
+  await fb.deleteDoc(fb.doc(db,'dating_private',myUid));
+  await fb.deleteDoc(fb.doc(db,'dating_profiles',myUid));
+  await AU.deleteUser(authObj.currentUser);
+  wipeLocal();location.reload();
+ }catch(e){console.error(e);if(e&&(e.code==='auth/invalid-credential'||e.code==='auth/wrong-password')){er.textContent='Wrong PIN.';b.disabled=false;b.textContent='Delete forever';return;}er.textContent='Could not delete the account. Please try again. ('+((e&&e.code)||'error')+')';b.disabled=false;b.textContent='Delete forever';}
+}
+async function doLogout(){try{await AU.signOut(authObj);}catch(e){console.error(e)}wipeLocal();location.reload();}
+async function togglePause(){
+ var v=!MYP.hidden;MYP.hidden=v;renderProfile();
+ try{await fb.updateDoc(fb.doc(db,'dating_profiles',myUid),{hidden:v});}catch(e){console.error(e);MYP.hidden=!v;renderProfile();}
+}
+function inviteMsg(){return 'Join me on Frendygram. Meet people you like and become friends. '+SITE}
+document.addEventListener('click',function(e){
+ if(e.target===$('sheet')){if(!lockSheet)closeSheet();return;}
+ var el=e.target.closest('[data-act]');if(!el)return;
+ var a=el.dataset.act;
+ if(a==='back')showScreen('homeApp');
+ else if(a==='sFr'||a==='sReq'){pfTab=a==='sFr'?'fr':'rq';renderProfile();var t=$('pfFR');if(t&&el.closest('.pf-stats'))t.scrollIntoView({behavior:'smooth',block:'start'});if(pfTab==='rq')unread=0;}
+ else if(a==='goLikes'){showScreen('homeApp');view='cards';setView('likes');}
+ else if(a==='edit')openEdit();
+ else if(a==='editBack')openProfile();
+ else if(a==='acc')acceptReq(el.dataset.u);
+ else if(a==='wa'){var ph=friendMap[el.dataset.u];if(ph)window.open('https://wa.me/'+ph,'_blank','noopener');}
+ else if(a==='pause')togglePause();
+ else if(a==='num')openSheet('<h3>Change WhatsApp number</h3><p>You will sign in with the new number from now on. Friends will see the new number.</p><div class="fld"><div class="phone-row"><input id="nwCode" class="cc" type="tel" inputmode="tel" value="+91" maxlength="5" aria-label="Country code"><input id="nwNum" type="tel" inputmode="tel" placeholder="New number" aria-label="New mobile number"></div><input id="nwPin" type="password" inputmode="numeric" maxlength="6" placeholder="Your 6-digit PIN" style="margin-top:8px"><small class="err" id="nwErr"></small></div><button class="cta" id="nwGo" data-act="doNum">Change number</button><button class="cta ghost" data-act="close">Cancel</button>');
+ else if(a==='doNum')doNumber();
+ else if(a==='doUnf')unfriend(el.dataset.u,el);
+ else if(a==='invite')openSheet('<h3>Invite friends</h3><p>'+esc(inviteMsg())+'</p><button class="cta" style="background:#25d366;box-shadow:none" data-act="invWa">Share on WhatsApp</button>'+(navigator.share?'<button class="cta ghost" data-act="invShare">More apps</button>':'')+'<button class="cta ghost" data-act="invCopy">Copy link</button><button class="cta ghost" data-act="close">Close</button>');
+ else if(a==='invWa')window.open('https://wa.me/?text='+encodeURIComponent(inviteMsg()),'_blank','noopener');
+ else if(a==='invShare'){navigator.share({title:'Frendygram',text:'Join me on Frendygram. Meet people you like and become friends.',url:SITE}).catch(function(){});}
+ else if(a==='invCopy'){var done=function(){el.textContent='Link copied'};if(navigator.clipboard)navigator.clipboard.writeText(SITE).then(done,function(){prompt('Copy this link',SITE)});else prompt('Copy this link',SITE);}
+ else if(a==='policy'){polBack=curScreen();showScreen('policyApp');$('policyApp').querySelector('.su-body').scrollTop=0;}
+ else if(a==='polBack')showScreen(polBack);
+ else if(a==='logout')openSheet('<h3>Log out?</h3><p>You can sign in again any time with your WhatsApp number.</p><button class="cta" data-act="doOut">Log out</button><button class="cta ghost" data-act="close">Cancel</button>');
+ else if(a==='doOut')doLogout();
+ else if(a==='del')openSheet('<h3>Delete account</h3><p>This permanently removes your profile, WhatsApp number, likes and requests. It cannot be undone. Type DELETE to confirm.</p><div class="fld"><input id="dlTxt" autocomplete="off" placeholder="DELETE"><input id="dlPin" type="password" inputmode="numeric" maxlength="6" placeholder="Your 6-digit PIN" style="margin-top:8px"><small class="err" id="dlErr"></small></div><button class="cta danger" id="dlGo" data-act="doDel">Delete forever</button><button class="cta ghost" data-act="close">Cancel</button>');
+ else if(a==='doDel')doDelete();
+ else if(a==='close')closeSheet();
+});
+$('pfBtn').onclick=openProfile;
+$('plLink').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();polBack='signup';showScreen('policyApp');});
+if(CONTACT_EMAIL)$('plContact').textContent='Questions: '+CONTACT_EMAIL;/* contact line stays as is */
+
+/* ===== Live pause: photo is blurred only while paused, and never for friends ===== */
+var PAUSED={};
+function blurOf(p){return !!(p&&PAUSED[p.uid]&&!(p.uid in friendMap))}
+function applyBlur(){document.querySelectorAll('img.pimg[data-u]').forEach(function(i){i.classList.toggle('blur',blurOf({uid:i.dataset.u}))});}
+/* ===== Log in with number + PIN ===== */
+function weakPin(p){return /^(\d)\1{5}$/.test(p)||'0123456789'.indexOf(p)>-1||'9876543210'.indexOf(p)>-1}
+document.addEventListener('input',function(e){var t=e.target;if(t.matches&&t.matches('[inputmode=numeric]'))t.value=t.value.replace(/\D/g,'').slice(0,6);});
+$('lgCode').addEventListener('input',function(){this.value='+'+this.value.replace(/\D/g,'').slice(0,4)});
+async function doLogin(){
+ var code=$('lgCode').value.replace(/\D/g,''),num=$('lgNum').value.replace(/\D/g,'').replace(/^0+/,''),pin=$('lgPin').value,er=$('lgErr'),b=$('lgGo');
+ if(!code||num.length<6||pin.length!==6){er.textContent='Enter your country code, number and 6-digit PIN.';return;}
+ b.disabled=true;b.textContent='Logging in';er.textContent='';
+ try{
+  if(!(await initCloud()))throw new Error('offline');
+  var em=code+num+'@gmail.com',legacy=false,u;
+  try{u=(await AU.signInWithEmailAndPassword(authObj,em,pin)).user}
+  catch(e){
+   if(e.code!=='auth/invalid-credential'&&e.code!=='auth/wrong-password')throw e;
+   try{u=(await AU.signInWithEmailAndPassword(authObj,em,(code+num).slice(-6))).user;legacy=true}catch(e2){throw e}   // accounts made before PINs existed
+  }
+  var sn=await fb.getDoc(fb.doc(db,'dating_profiles',u.uid));
+  if(!sn.exists()){await AU.signOut(authObj);er.textContent='No account found for this number. Please sign up.';}
+  else{await startSession(u.uid);if(legacy)askPin();}
+ }catch(e){
+  console.error(e);var k=(e&&e.code)||'';
+  er.textContent=(k==='auth/invalid-credential'||k==='auth/wrong-password'||k==='auth/user-not-found')?'Wrong number or PIN, or no account found.':k==='auth/too-many-requests'?'Too many attempts. Please wait and try again.':(k==='auth/network-request-failed'||(e&&e.message==='offline'))?'No connection. Please check your internet and try again.':'Could not log in. Please try again. ('+(k||'error')+')';
+ }
+ b.disabled=false;b.textContent='Log in';
+}
+function askPin(){lockSheet=1;openSheet('<h3>Create your 6-digit PIN</h3><p>Your account now needs a PIN to log in. Without it your account cannot be recovered.</p><div class="fld"><input id="npA" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit PIN"><input id="npB" type="password" inputmode="numeric" maxlength="6" placeholder="Repeat PIN" style="margin-top:8px"><small class="err" id="npErr"></small></div><button class="cta" id="npGo" data-act="savePin">Save PIN</button>');}
+async function savePin(){
+ var a=$('npA').value,b=$('npB').value,er=$('npErr');
+ if(!/^\d{6}$/.test(a)||weakPin(a)){er.textContent='Use 6 digits that are not easy to guess.';return;}
+ if(a!==b){er.textContent='The two PINs do not match.';return;}
+ try{await AU.updatePassword(authObj.currentUser,a);lockSheet=0;closeSheet();}catch(e){console.error(e);er.textContent='Could not save the PIN. Please try again.';}
+}
+document.addEventListener('click',function(e){
+ var el=e.target.closest('[data-act]');if(!el)return;var a=el.dataset.act;
+ if(a==='logOpen')showScreen('loginApp');else if(a==='logBack')showScreen('welcome');else if(a==='doLogin')doLogin();else if(a==='savePin')savePin();
+});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+
+/* ===== No zoom, no accidental text copy; splash lasts at most 1 second ===== */
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()})});
+document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',function(e){if(!(e.target.matches&&e.target.matches('input,textarea')))e.preventDefault()});
+setTimeout(function(){if(!sessionOn&&document.documentElement.classList.contains('member')){showScreen('homeApp');showLoader();}},1000);
+
+/* ===== Double-tap to like, and profile preview ===== */
+var pvU=null;
+function dblLike(c){
+ if(c!==cur)return;swipe(curUid(),'like');
+ var h=document.createElement('span');h.className='pop';
+ h.innerHTML='<svg viewBox="0 0 24 24" width="120" height="120" fill="#ff4d6d"><path d="M12 21s-7.500-4.600-9.500-9.200C1 8.300 3 5 6.300 5c2 0 3.500 1.100 5.700 3.200C14.200 6.100 15.700 5 17.700 5 21 5 23 8.300 21.500 11.800 19.500 16.400 12 21 12 21z"/></svg>';
+ c.querySelector('.photo').appendChild(h);
+ setTimeout(function(){if(h.parentNode)h.parentNode.removeChild(h)},750);
+}
+function openPreview(){if(curUid())openPv(curUid());}
+var pvFrom='homeApp',pvReturn=null;
+function openPv(u){if(!PEOPLE[u])return;if(curScreen()!=='previewApp')pvFrom=curScreen();pvReturn=null;pvU=u;renderPreview();showScreen('previewApp');}
+document.addEventListener('click',function(e){var r=e.target.closest('[data-pv]');if(r)openPv(r.dataset.pv);});
+function renderPreview(){
+ var p=PEOPLE[pvU];if(!p)return;var st=stOf(pvU);
+ $('pvBody').innerHTML='<div class="photo pf-ph" style="background:linear-gradient(160deg,'+p.bg[0]+','+p.bg[1]+')">'+avatar(p)+'<div class="who"><h2>'+esc(p.name)+(p.age?', '+esc(p.age):'')+'</h2><div class="chips"><span>'+esc(p.city)+', '+esc(p.from)+'</span></div></div></div>'+
+ '<div class="pf-card"><small>About me</small><p>'+esc(p.about)+'</p></div>'+
+ '<button class="cta" style="margin-top:14px'+(st==='accepted'||st==='pending'?';opacity:.6':'')+'" data-act="pvReq">'+(st==='accepted'?'Friends':st==='pending'?'Requested':st==='incoming'?'Accept':'Request')+'</button>';
+}
+document.addEventListener('click',function(e){
+ var el=e.target.closest('[data-act]');if(!el)return;var a=el.dataset.act;
+ if(a==='pvBack'){if(pvFrom==='profileApp')openProfile();else showScreen('homeApp');syncReq();if(pvReturn){var f=pvReturn;pvReturn=null;f();}}
+ else if(a==='pvReq'){sendReq(pvU);renderPreview();}
+});
+
+/* ===== Remember which requests/new friends were already seen (per account, on this device) ===== */
+var RSEEN=null,RSEEN_U=null;
+function rs(){if(RSEEN_U!==myUid||!RSEEN){RSEEN_U=myUid;try{RSEEN=JSON.parse(localStorage.getItem('milora_rseen_'+myUid)||'{}')||{}}catch(e){RSEEN={}}}return RSEEN}
+function unreadCount(){var r=rs(),n=0;incoming.forEach(function(x){if(!(x.uid in friendMap)&&!r['in_'+x.uid])n++});Object.keys(friendMap).forEach(function(u){if(!r['fr_'+u])n++});return n}
+function markSeen(){var r=rs(),ch=false;incoming.forEach(function(x){if(!r['in_'+x.uid]){r['in_'+x.uid]=1;ch=true}});Object.keys(friendMap).forEach(function(u){if(!r['fr_'+u]){r['fr_'+u]=1;ch=true}});if(ch)try{localStorage.setItem('milora_rseen_'+myUid,JSON.stringify(r))}catch(e){}}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>
+<style>.cam{position:fixed;inset:0;z-index:99;background:#08100c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
+.cam .fr{position:relative;width:min(100%,56vh);aspect-ratio:7/8;border-radius:16px;overflow:hidden;border:4px solid #fff;background:#000}
+.cam video,.cam img{width:100%;height:100%;object-fit:cover}.cam video{transform:scaleX(-1)}
+.cam .ov{position:absolute;left:20%;right:20%;top:14%;bottom:22%;border:2px dashed rgba(255,255,255,.85);border-radius:50%}
+.cam .bt{display:flex;gap:10px}.cam button{border:0;border-radius:12px;padding:14px 22px;font:inherit;font-weight:700;background:#f1ead9;color:#1d2b24}.cam button.go{background:#f4a340}
+.cam [hidden]{display:none}</style>
+<script>
+/* गैलरी से फ़ोटो चुनना */
+function pickPhoto(done){
+ var i=document.createElement('input');i.type='file';i.accept='image/*';i.style.display='none';
+ document.body.appendChild(i);
+ i.onchange=function(){
+  var f=i.files&&i.files[0];i.remove();if(!f)return;
+  var u=URL.createObjectURL(f),im=new Image();
+  function bad(){URL.revokeObjectURL(u);alert('यह फ़ोटो नहीं खुली। कोई दूसरी फ़ोटो चुनें।')}
+  im.onerror=bad;
+  im.onload=function(){
+   var w=im.naturalWidth,h=im.naturalHeight,cw=Math.min(w,h*7/8),ch=cw*8/7,c=document.createElement('canvas');
+   c.width=Math.round(Math.min(cw,700));c.height=Math.round(c.width*8/7);
+   c.getContext('2d').drawImage(im,(w-cw)/2,(h-ch)/2,cw,ch,0,0,c.width,c.height);
+   URL.revokeObjectURL(u);done(c.toDataURL('image/jpeg',.85));
+  };
+  im.src=u;
+ };
+ i.click();
+}
+</script>
+<style>.lang{position:absolute;left:12px;top:9px;width:42px;height:42px;border-radius:50%;background:var(--soft);color:var(--ink);display:grid;place-items:center;z-index:6}.lang.rt{left:auto;right:10px;top:7px;width:38px;height:38px}#signup>.lang.rt{top:10px;right:12px;background:var(--soft)}#signup .su-body{padding-top:58px}.lang select{position:absolute;inset:0;width:100%;opacity:0;font-size:16px}</style>
+<script>(function(){
+var R=[["Choose profile photo", "गैलरी से प्रोफ़ाइल फ़ोटो चुनें", "ગેલેરીમાંથી પ્રોફાઇલ ફોટો પસંદ કરો", "گیلری سے پروفائل تصویر چنیں", "গ্যালারি থেকে প্রোফাইল ছবি বাছুন"], ["Choose new photo", "गैलरी से नई फ़ोटो चुनें", "ગેલેરીમાંથી નવો ફોટો પસંદ કરો", "گیلری سے نئی تصویر چنیں", "গ্যালারি থেকে নতুন ছবি বাছুন"], ["Keep your face inside the frame", "चेहरा फ़्रेम के अंदर रखें", "ચહેરો ફ્રેમની અંદર રાખો", "چہرہ فریم کے اندر رکھیں", "মুখ ফ্রেমের ভেতরে রাখুন"], ["Take photo", "फ़ोटो खींचें", "ફોટો પાડો", "تصویر لیں", "ছবি তুলুন"], ["Retake", "दोबारा खींचें", "ફરી પાડો", "دوبارہ لیں", "আবার তুলুন"], ["Use photo", "यही रखें", "આ રાખો", "یہی رکھیں", "এটি রাখুন"], ["Please choose your photo from the gallery.", "कृपया गैलरी से फ़ोटो चुनें।", "કૃપા કરી ગેલેરીમાંથી ફોટો પસંદ કરો.", "براہ کرم گیلری سے تصویر چنیں۔", "গ্যালারি থেকে ছবি বাছুন।"], ["Camera could not open. Allow camera permission and try again.", "कैमरा नहीं खुला। अनुमति देकर फिर कोशिश करें।", "કેમેરા ન ખૂલ્યો. પરવાનગી આપી ફરી પ્રયાસ કરો.", "کیمرا نہیں کھلا۔ اجازت دے کر دوبارہ کوشش کریں۔", "ক্যামেরা খোলেনি। অনুমতি দিয়ে আবার চেষ্টা করুন।"], ["Find your best friend", "अपना सबसे अच्छा दोस्त खोजें", "તમારો પાકો મિત્ર શોધો", "اپنا بہترین دوست تلاش کریں", "আপনার সেরা বন্ধু খুঁজুন"], ["Meet people you like, connect with them and become friends.", "पसंद के लोगों से मिलें, जुड़ें और दोस्त बनें।", "ગમતા લોકોને મળો, જોડાઓ અને મિત્ર બનો.", "پسند کے لوگوں سے ملیں، جڑیں اور دوست بنیں۔", "পছন্দের মানুষের সাথে পরিচিত হন ও বন্ধু হন।"], ["Start", "शुरू करें", "શરૂ કરો", "شروع کریں", "শুরু করুন"], ["Already have an account? Log in", "अकाउंट है? लॉग इन करें", "એકાઉન્ટ છે? લૉગ ઇન કરો", "اکاؤنٹ ہے؟ لاگ ان کریں", "অ্যাকাউন্ট আছে? লগ ইন করুন"], ["Add profile photo", "प्रोफ़ाइल फ़ोटो जोड़ें", "પ્રોફાઇલ ફોટો ઉમેરો", "پروفائل تصویر لگائیں", "প্রোফাইল ছবি যোগ করুন"], ["Full name", "पूरा नाम", "પૂરું નામ", "پورا نام", "পুরো নাম"], ["Your name", "आपका नाम", "તમારું નામ", "آپ کا نام", "আপনার নাম"], ["Gender", "लिंग", "લિંગ", "جنس", "লিঙ্গ"], ["Male", "पुरुष", "પુરુષ", "مرد", "পুরুষ"], ["Female", "महिला", "સ્ત્રી", "عورت", "মহিলা"], ["Other", "अन्य", "અન્ય", "دیگر", "অন্যান্য"], ["Age", "उम्र", "ઉંમર", "عمر", "বয়স"], ["Select age", "उम्र चुनें", "ઉંમર પસંદ કરો", "عمر منتخب کریں", "বয়স বাছুন"], ["You must be 18 or older.", "उम्र 18 या अधिक होनी चाहिए।", "ઉંમર 18 કે વધુ હોવી જોઈએ.", "عمر 18 یا زیادہ ہونی چاہیے۔", "বয়স ১৮ বা বেশি হতে হবে।"], ["City", "शहर", "શહેર", "شہر", "শহর"], ["Country", "देश", "દેશ", "ملک", "দেশ"], ["About me", "मेरे बारे में", "મારા વિશે", "میرے بارے میں", "আমার সম্পর্কে"], ["Write a short line about yourself", "अपने बारे में कुछ लिखें", "તમારા વિશે થોડું લખો", "اپنے بارے میں کچھ لکھیں", "নিজের সম্পর্কে কিছু লিখুন"], ["Create account", "अकाउंट बनाएँ", "એકાઉન્ટ બનાવો", "اکاؤنٹ بنائیں", "অ্যাকাউন্ট খুলুন"], ["Log in", "लॉग इन करें", "લૉગ ઇન કરો", "لاگ ان کریں", "লগ ইন"], ["Log out", "लॉग आउट", "લૉગ આઉટ", "لاگ آؤٹ", "লগ আউট"], ["Privacy Policy", "गोपनीयता नीति", "ગોપનીયતા નીતિ", "رازداری کی پالیسی", "গোপনীয়তা নীতি"], ["Home", "होम", "હોમ", "ہوم", "হোম"], ["Likes", "पसंद", "પસંદ", "پسند", "পছন্দ"], ["Friends", "दोस्त", "મિત્રો", "دوست", "বন্ধু"], ["Profile", "प्रोफ़ाइल", "પ્રોફાઇલ", "پروفائل", "প্রোফাইল"], ["Next", "आगे", "આગળ", "اگلا", "পরেরটি"], ["View", "देखें", "જુઓ", "دیکھیں", "দেখুন"], ["Request", "रिक्वेस्ट भेजें", "રિક્વેસ્ટ મોકલો", "درخواست بھیجیں", "অনুরোধ পাঠান"], ["Requested", "रिक्वेस्ट भेजी", "રિક્વેસ્ટ મોકલી", "درخواست بھیج دی", "অনুরোধ পাঠানো হয়েছে"], ["Accept", "स्वीकारें", "સ્વીકારો", "قبول کریں", "গ্রহণ করুন"], ["Edit profile", "प्रोफ़ाइल बदलें", "પ્રોફાઇલ બદલો", "پروفائل بدلیں", "প্রোফাইল সম্পাদনা"], ["Change photo", "फ़ोटो बदलें", "ફોટો બદલો", "تصویر بدلیں", "ছবি বদলান"], ["Save changes", "सेव करें", "સેવ કરો", "محفوظ کریں", "সেভ করুন"], ["Preview", "पूर्वावलोकन", "પૂર્વાવલોકન", "جھلک", "প্রিভিউ"], ["Requests", "रिक्वेस्ट", "રિક્વેસ્ટ", "درخواستیں", "অনুরোধ"], ["Received", "मिली", "મળેલી", "موصول", "প্রাপ্ত"], ["Sent", "भेजी", "મોકલેલી", "بھیجی گئی", "পাঠানো"], ["Accepted", "स्वीकृत", "સ્વીકૃત", "منظور", "গৃহীত"], ["Pending", "बाकी", "બાકી", "زیر التوا", "অপেক্ষমাণ"], ["Finding new profiles", "नई प्रोफ़ाइल खोज रहे हैं", "નવી પ્રોફાઇલ શોધી રહ્યા છીએ", "نئے پروفائل تلاش ہو رہے ہیں", "নতুন প্রোফাইল খোঁজা হচ্ছে"], ["Please wait a moment.", "कृपया थोड़ा रुकें।", "થોડી રાહ જુઓ.", "ذرا انتظار کریں۔", "একটু অপেক্ষা করুন।"], ["No profiles found", "कोई प्रोफ़ाइल नहीं मिली", "કોઈ પ્રોફાઇલ મળી નથી", "کوئی پروفائل نہیں ملا", "কোনো প্রোফাইল পাওয়া যায়নি"], ["There are no new profiles right now. Please try again later.", "अभी नई प्रोफ़ाइल नहीं है। बाद में देखें।", "હમણાં નવી પ્રોફાઇલ નથી. પછી જુઓ.", "ابھی نئے پروفائل نہیں۔ بعد میں دیکھیں۔", "এখন নতুন প্রোফাইল নেই। পরে দেখুন।"], ["Could not connect", "कनेक्ट नहीं हो पाया", "કનેક્ટ ન થઈ શક્યું", "رابطہ نہ ہو سکا", "সংযোগ হয়নি"], ["Please check your internet and try again.", "इंटरनेट जाँचकर फिर कोशिश करें।", "ઇન્ટરનેટ તપાસી ફરી પ્રયાસ કરો.", "انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔", "ইন্টারনেট দেখে আবার চেষ্টা করুন।"], ["Try again", "फिर कोशिश करें", "ફરી પ્રયાસ કરો", "دوبارہ کوشش کریں", "আবার চেষ্টা করুন"], ["No friends yet. Send a request to someone you like.", "अभी कोई दोस्त नहीं। किसी को रिक्वेस्ट भेजें।", "હજુ કોઈ મિત્ર નથી. કોઈને રિક્વેસ્ટ મોકલો.", "ابھی کوئی دوست نہیں۔ کسی کو درخواست بھیجیں۔", "এখনো বন্ধু নেই। কাউকে অনুরোধ পাঠান।"], ["Profiles you like will show up here.", "आपकी पसंद की प्रोफ़ाइल यहाँ दिखेंगी।", "તમને ગમતી પ્રોફાઇલ અહીં દેખાશે.", "آپ کے پسندیدہ پروفائل یہاں نظر آئیں گے۔", "পছন্দের প্রোফাইল এখানে দেখা যাবে।"], ["Pause my profile", "प्रोफ़ाइल छुपाएँ", "પ્રોફાઇલ થોભાવો", "پروفائل روکیں", "প্রোফাইল স্থগিত করুন"], ["Others see your photo blurred", "दूसरों को आपकी फ़ोटो धुंधली दिखेगी", "બીજાને તમારો ફોટો ઝાંખો દેખાશે", "دوسروں کو تصویر دھندلی دکھے گی", "অন্যরা ছবি ঝাপসা দেখবে"], ["Invite friends", "दोस्तों को बुलाएँ", "મિત્રોને બોલાવો", "دوستوں کو بلائیں", "বন্ধুদের ডাকুন"], ["Change number", "नंबर बदलें", "નંબર બદલો", "نمبر بدلیں", "নম্বর বদলান"], ["Delete account", "अकाउंट मिटाएँ", "એકાઉન્ટ કાઢી નાખો", "اکاؤنٹ حذف کریں", "অ্যাকাউন্ট মুছুন"], ["Cancel", "रद्द करें", "રદ કરો", "منسوخ کریں", "বাতিল"], ["Close", "बंद करें", "બંધ કરો", "بند کریں", "বন্ধ করুন"], ["WhatsApp number", "व्हाट्सऐप नंबर", "વોટ્સએપ નંબર", "واٹس ایپ نمبر", "হোয়াটসঅ্যাপ নম্বর"], ["Mobile number", "मोबाइल नंबर", "મોબાઇલ નંબર", "موبائل نمبر", "মোবাইল নম্বর"], ["Country code", "देश कोड", "દેશ કોડ", "ملک کوڈ", "দেশের কোড"], ["Country code is +91 for India. Change it if your number is from another country.", "भारत का कोड +91 है। नंबर दूसरे देश का हो तो इसे बदलें।", "ભારતનો કોડ +91 છે. નંબર બીજા દેશનો હોય તો બદલો.", "بھارت کا کوڈ +91 ہے۔ نمبر دوسرے ملک کا ہو تو بدلیں۔", "ভারতের কোড +91। নম্বর অন্য দেশের হলে বদলান।"], ["You will sign in with this number and your PIN. It is shown only to friends, after you both accept each other’s request.", "आप इसी नंबर और PIN से लॉग इन करेंगे। यह सिर्फ़ दोस्तों को दिखता है, जब दोनों एक-दूसरे की रिक्वेस्ट स्वीकार कर लें।", "તમે આ નંબર અને PIN થી લૉગ ઇન કરશો. તે ફક્ત મિત્રોને દેખાય છે, બંને એકબીજાની રિક્વેસ્ટ સ્વીકારે પછી.", "آپ اسی نمبر اور PIN سے لاگ ان کریں گے۔ یہ صرف دوستوں کو دکھتا ہے، جب دونوں ایک دوسرے کی درخواست قبول کر لیں۔", "আপনি এই নম্বর ও PIN দিয়ে লগ ইন করবেন। দুজনে একে অপরের অনুরোধ গ্রহণ করলে তবেই এটি বন্ধুদের দেখানো হয়।"], ["Create a strong 6-digit PIN", "6 अंकों का मज़बूत PIN बनाएँ", "6 અંકનો મજબૂત PIN બનાવો", "6 ہندسوں کا مضبوط PIN بنائیں", "৬ সংখ্যার শক্তিশালী PIN বানান"], ["Repeat PIN", "PIN दोबारा लिखें", "PIN ફરી લખો", "PIN دوبارہ لکھیں", "PIN আবার লিখুন"], ["Remember this PIN. Without it your account cannot be recovered and you cannot log in again.", "यह PIN याद रखें। इसके बिना अकाउंट वापस नहीं मिलेगा और आप दोबारा लॉग इन नहीं कर पाएँगे।", "આ PIN યાદ રાખો. તેના વિના એકાઉન્ટ પાછું નહીં મળે અને તમે ફરી લૉગ ઇન નહીં કરી શકો.", "یہ PIN یاد رکھیں۔ اس کے بغیر اکاؤنٹ واپس نہیں ملے گا اور آپ دوبارہ لاگ ان نہیں کر سکیں گے۔", "এই PIN মনে রাখুন। এটি ছাড়া অ্যাকাউন্ট ফেরত পাওয়া যাবে না এবং আর লগ ইন করা যাবে না।"], ["6-digit PIN", "6 अंकों का PIN", "6 અંકનો PIN", "6 ہندسوں کا PIN", "৬ সংখ্যার PIN"], ["The PIN you created with your account.", "अकाउंट बनाते समय जो PIN बनाया था।", "એકાઉન્ટ બનાવતી વખતે બનાવેલો PIN.", "اکاؤنٹ بناتے وقت بنایا گیا PIN۔", "অ্যাকাউন্ট খোলার সময় বানানো PIN।"], ["I am 18 or older and I agree to the Terms and ", "मेरी उम्र 18 या अधिक है और मैं शर्तों व ", "મારી ઉંમર 18 કે વધુ છે અને હું શરતો અને ", "میری عمر 18 یا زیادہ ہے اور میں شرائط اور ", "আমার বয়স ১৮ বা বেশি এবং আমি শর্ত ও "], ["Back", "पीछे", "પાછા", "واپس", "পেছনে"], ["My profile", "मेरी प्रोफ़ाइल", "મારી પ્રોફાઇલ", "میرا پروفائل", "আমার প্রোফাইল"], ["Pass", "छोड़ें", "છોડો", "چھوڑیں", "বাদ দিন"], ["Preview profile", "प्रोफ़ाइल देखें", "પ્રોફાઇલ જુઓ", "پروفائل دیکھیں", "প্রোফাইল দেখুন"], ["Loading", "लोड हो रहा है", "લોડ થઈ રહ્યું છે", "لوڈ ہو رہا ہے", "লোড হচ্ছে"], ["Could not unfriend. Please try again.", "दोस्ती नहीं हटा पाए। फिर कोशिश करें।", "મિત્રતા દૂર ન થઈ. ફરી પ્રયાસ કરો.", "دوستی ختم نہ ہو سکی۔ دوبارہ کوشش کریں۔", "বন্ধুত্ব সরানো যায়নি। আবার চেষ্টা করুন।"], ["This friend has not shared a number yet.", "इस दोस्त ने अभी नंबर साझा नहीं किया।", "આ મિત્રએ હજુ નંબર શેર કર્યો નથી.", "اس دوست نے ابھی نمبر شیئر نہیں کیا۔", "এই বন্ধু এখনো নম্বর শেয়ার করেননি।"], ["No connection. Please check your internet and try again.", "कनेक्शन नहीं है। इंटरनेट जाँचकर फिर कोशिश करें।", "કનેક્શન નથી. ઇન્ટરનેટ તપાસી ફરી પ્રયાસ કરો.", "رابطہ نہیں ہے۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔", "সংযোগ নেই। ইন্টারনেট দেখে আবার চেষ্টা করুন।"], ["No connection. Please try again.", "कनेक्शन नहीं है। फिर कोशिश करें।", "કનેક્શન નથી. ફરી પ્રયાસ કરો.", "رابطہ نہیں ہے۔ دوبارہ کوشش کریں۔", "সংযোগ নেই। আবার চেষ্টা করুন।"], ["This number is already registered. Please log in instead.", "यह नंबर पहले से रजिस्टर है। कृपया लॉग इन करें।", "આ નંબર પહેલેથી નોંધાયેલો છે. કૃપા કરી લૉગ ઇન કરો.", "یہ نمبر پہلے سے رجسٹر ہے۔ براہ کرم لاگ ان کریں۔", "এই নম্বর আগেই নিবন্ধিত। অনুগ্রহ করে লগ ইন করুন।"], ["This number is already registered with Frendygram.", "यह नंबर Frendygram में पहले से रजिस्टर है।", "આ નંબર Frendygram માં પહેલેથી નોંધાયેલો છે.", "یہ نمبر Frendygram میں پہلے سے رجسٹر ہے۔", "এই নম্বর Frendygram-তে আগেই নিবন্ধিত।"], ["Enter your full name.", "अपना पूरा नाम लिखें।", "તમારું પૂરું નામ લખો.", "اپنا پورا نام لکھیں۔", "আপনার পুরো নাম লিখুন।"], ["Select your gender.", "अपना लिंग चुनें।", "તમારું લિંગ પસંદ કરો.", "اپنی جنس منتخب کریں۔", "আপনার লিঙ্গ বাছুন।"], ["Select your age.", "अपनी उम्र चुनें।", "તમારી ઉંમર પસંદ કરો.", "اپنی عمر منتخب کریں۔", "আপনার বয়স বাছুন।"], ["Enter your city.", "अपना शहर लिखें।", "તમારું શહેર લખો.", "اپنا شہر لکھیں۔", "আপনার শহর লিখুন।"], ["Enter your country.", "अपना देश लिखें।", "તમારો દેશ લખો.", "اپنا ملک لکھیں۔", "আপনার দেশ লিখুন।"], ["Write at least 10 characters about yourself.", "अपने बारे में कम से कम 10 अक्षर लिखें।", "તમારા વિશે ઓછામાં ઓછા 10 અક્ષર લખો.", "اپنے بارے میں کم از کم 10 حروف لکھیں۔", "নিজের সম্পর্কে অন্তত ১০ অক্ষর লিখুন।"], ["Enter a valid mobile number.", "सही मोबाइल नंबर लिखें।", "સાચો મોબાઇલ નંબર લખો.", "صحیح موبائل نمبر لکھیں۔", "সঠিক মোবাইল নম্বর লিখুন।"], ["Enter the country code.", "देश कोड लिखें।", "દેશ કોડ લખો.", "ملک کوڈ لکھیں۔", "দেশের কোড লিখুন।"], ["Enter a valid country code and mobile number.", "सही देश कोड और मोबाइल नंबर लिखें।", "સાચો દેશ કોડ અને મોબાઇલ નંબર લખો.", "صحیح ملک کوڈ اور موبائل نمبر لکھیں۔", "সঠিক দেশের কোড ও মোবাইল নম্বর লিখুন।"], ["Use 6 digits that are not easy to guess (not 123456 or 111111).", "6 अंक रखें जो आसानी से न बूझे जा सकें (123456 या 111111 नहीं)।", "6 અંક રાખો જે સહેલાઈથી ન ઓળખાય (123456 કે 111111 નહીં).", "6 ہندسے رکھیں جو آسانی سے نہ بوجھے جا سکیں (123456 یا 111111 نہیں)۔", "৬টি সংখ্যা দিন যা সহজে অনুমান করা যায় না (123456 বা 111111 নয়)।"], ["Use 6 digits that are not easy to guess.", "6 अंक रखें जो आसानी से न बूझे जा सकें।", "6 અંક રાખો જે સહેલાઈથી ન ઓળખાય.", "6 ہندسے رکھیں جو آسانی سے نہ بوجھے جا سکیں۔", "৬টি সংখ্যা দিন যা সহজে অনুমান করা যায় না।"], ["The two PINs do not match.", "दोनों PIN एक जैसे नहीं हैं।", "બંને PIN સરખા નથી.", "دونوں PIN ایک جیسے نہیں ہیں۔", "দুটি PIN মিলছে না।"], ["Please confirm to continue.", "आगे बढ़ने के लिए पुष्टि करें।", "આગળ વધવા પુષ્ટિ કરો.", "آگے بڑھنے کے لیے تصدیق کریں۔", "এগোতে নিশ্চিত করুন।"], ["Creating account", "अकाउंट बन रहा है", "એકાઉન્ટ બની રહ્યું છે", "اکاؤنٹ بن رہا ہے", "অ্যাকাউন্ট তৈরি হচ্ছে"], ["Could not save. Please try again.", "सेव नहीं हो पाया। फिर कोशिश करें।", "સેવ ન થઈ શક્યું. ફરી પ્રયાસ કરો.", "محفوظ نہ ہو سکا۔ دوبارہ کوشش کریں۔", "সেভ করা যায়নি। আবার চেষ্টা করুন।"], ["This is already your number.", "यह पहले से आपका नंबर है।", "આ પહેલેથી તમારો નંબર છે.", "یہ پہلے سے آپ کا نمبر ہے۔", "এটি আগে থেকেই আপনার নম্বর।"], ["Wrong PIN.", "PIN गलत है।", "PIN ખોટો છે.", "PIN غلط ہے۔", "PIN ভুল।"], ["Type DELETE to confirm.", "पुष्टि के लिए DELETE लिखें।", "પુષ્ટિ માટે DELETE લખો.", "تصدیق کے لیے DELETE لکھیں۔", "নিশ্চিত করতে DELETE লিখুন।"], ["Delete forever", "हमेशा के लिए मिटाएँ", "હંમેશ માટે કાઢો", "ہمیشہ کے لیے حذف کریں", "চিরতরে মুছুন"], ["Link copied", "लिंक कॉपी हुआ", "લિંક કૉપી થઈ", "لنک کاپی ہو گیا", "লিংক কপি হয়েছে"], ["Copy this link", "यह लिंक कॉपी करें", "આ લિંક કૉપી કરો", "یہ لنک کاپی کریں", "এই লিংক কপি করুন"], ["Copy link", "लिंक कॉपी करें", "લિંક કૉપી કરો", "لنک کاپی کریں", "লিংক কপি করুন"], ["Logging in", "लॉग इन हो रहा है", "લૉગ ઇન થઈ રહ્યું છે", "لاگ ان ہو رہا ہے", "লগ ইন হচ্ছে"], ["No account found for this number. Please sign up.", "इस नंबर का अकाउंट नहीं मिला। कृपया साइन अप करें।", "આ નંબરનું એકાઉન્ટ મળ્યું નથી. કૃપા કરી સાઇન અપ કરો.", "اس نمبر کا اکاؤنٹ نہیں ملا۔ براہ کرم سائن اپ کریں۔", "এই নম্বরের অ্যাকাউন্ট পাওয়া যায়নি। অনুগ্রহ করে সাইন আপ করুন।"], ["Wrong number or PIN, or no account found.", "नंबर या PIN गलत है, या अकाउंट नहीं मिला।", "નંબર કે PIN ખોટો છે, અથવા એકાઉન્ટ મળ્યું નથી.", "نمبر یا PIN غلط ہے، یا اکاؤنٹ نہیں ملا۔", "নম্বর বা PIN ভুল, অথবা অ্যাকাউন্ট পাওয়া যায়নি।"], ["Too many attempts. Please wait and try again.", "बहुत कोशिशें हो गईं। रुककर फिर कोशिश करें।", "ઘણા પ્રયાસ થયા. થોડી રાહ જોઈ ફરી પ્રયાસ કરો.", "بہت کوششیں ہو گئیں۔ رک کر دوبارہ کوشش کریں۔", "অনেকবার চেষ্টা হয়েছে। একটু অপেক্ষা করে আবার চেষ্টা করুন।"], ["Could not log in. Please try again. (", "लॉग इन नहीं हो पाया। फिर कोशिश करें। (", "લૉગ ઇન ન થઈ શક્યું. ફરી પ્રયાસ કરો. (", "لاگ ان نہ ہو سکا۔ دوبارہ کوشش کریں۔ (", "লগ ইন করা যায়নি। আবার চেষ্টা করুন। ("], ["Could not create the account. Please try again. (", "अकाउंट नहीं बन पाया। फिर कोशिश करें। (", "એકાઉન્ટ બન્યું નથી. ફરી પ્રયાસ કરો. (", "اکاؤنٹ نہیں بن سکا۔ دوبارہ کوشش کریں۔ (", "অ্যাকাউন্ট তৈরি হয়নি। আবার চেষ্টা করুন। ("], ["Could not change the number. (", "नंबर नहीं बदल पाया। (", "નંબર બદલાયો નથી. (", "نمبر نہیں بدلا جا سکا۔ (", "নম্বর বদলানো যায়নি। ("], ["Could not delete the account. Please try again. (", "अकाउंट नहीं मिट पाया। फिर कोशिश करें। (", "એકાઉન્ટ કાઢી ન શકાયું. ફરી પ્રયાસ કરો. (", "اکاؤنٹ حذف نہ ہو سکا۔ دوبارہ کوشش کریں۔ (", "অ্যাকাউন্ট মুছতে পারিনি। আবার চেষ্টা করুন। ("], ["Could not save the PIN. Please try again.", "PIN सेव नहीं हो पाया। फिर कोशिश करें।", "PIN સેવ ન થયો. ફરી પ્રયાસ કરો.", "PIN محفوظ نہ ہو سکا۔ دوبارہ کوشش کریں۔", "PIN সেভ হয়নি। আবার চেষ্টা করুন।"], ["Your profile is paused. Others see your photo blurred. Your friends and requests still work.", "आपकी प्रोफ़ाइल रुकी है। दूसरों को फ़ोटो धुंधली दिखती है। दोस्त और रिक्वेस्ट चलते रहेंगे।", "તમારી પ્રોફાઇલ થોભેલી છે. બીજાને ફોટો ઝાંખો દેખાય છે. મિત્રો અને રિક્વેસ્ટ ચાલુ રહેશે.", "آپ کا پروفائل رکا ہوا ہے۔ دوسروں کو تصویر دھندلی دکھتی ہے۔ دوست اور درخواستیں چلتی رہیں گی۔", "আপনার প্রোফাইল স্থগিত। অন্যরা ছবি ঝাপসা দেখে। বন্ধু ও অনুরোধ চলবে।"], ["Share your Frendygram link", "अपना Frendygram लिंक भेजें", "તમારી Frendygram લિંક મોકલો", "اپنا Frendygram لنک بھیجیں", "আপনার Frendygram লিংক পাঠান"], ["Unfriend", "दोस्ती हटाएँ", "મિત્રતા દૂર કરો", "دوستی ختم کریں", "বন্ধুত্ব সরান"], ["Log out?", "लॉग आउट करें?", "લૉગ આઉટ કરવું?", "لاگ آؤٹ کریں؟", "লগ আউট করবেন?"], ["Change WhatsApp number", "व्हाट्सऐप नंबर बदलें", "વોટ્સએપ નંબર બદલો", "واٹس ایپ نمبر بدلیں", "হোয়াটসঅ্যাপ নম্বর বদলান"], ["Share on WhatsApp", "व्हाट्सऐप पर भेजें", "વોટ્સએપ પર મોકલો", "واٹس ایپ پر بھیجیں", "হোয়াটসঅ্যাপে পাঠান"], ["More apps", "और ऐप", "વધુ ઍપ", "مزید ایپس", "আরও অ্যাপ"], ["Create your 6-digit PIN", "अपना 6 अंकों का PIN बनाएँ", "તમારો 6 અંકનો PIN બનાવો", "اپنا 6 ہندسوں کا PIN بنائیں", "আপনার ৬ সংখ্যার PIN বানান"], ["Save PIN", "PIN सेव करें", "PIN સેવ કરો", "PIN محفوظ کریں", "PIN সেভ করুন"], ["Your 6-digit PIN", "आपका 6 अंकों का PIN", "તમારો 6 અંકનો PIN", "آپ کا 6 ہندسوں کا PIN", "আপনার ৬ সংখ্যার PIN"], ["Last updated: 30 November 2026", "आख़िरी बदलाव: 30 नवंबर 2026", "છેલ્લો ફેરફાર: 30 નવેમ્બર 2026", "آخری تبدیلی: 30 نومبر 2026", "সর্বশেষ পরিবর্তন: ৩০ নভেম্বর ২০২৬"], ["1. Who we are", "1. हम कौन हैं", "1. અમે કોણ છીએ", "1. ہم کون ہیں", "১. আমরা কারা"], ["Frendygram helps people meet, connect and become friends. This policy explains what we collect, why, and the choices you have.", "Frendygram लोगों को मिलने, जुड़ने और दोस्त बनाने में मदद करता है। यह नीति बताती है कि हम क्या जानकारी लेते हैं, क्यों लेते हैं, और आपके पास क्या विकल्प हैं।", "Frendygram લોકોને મળવા, જોડાવા અને મિત્ર બનાવવામાં મદદ કરે છે. આ નીતિ જણાવે છે કે અમે શું માહિતી લઈએ છીએ, શા માટે, અને તમારી પાસે કયા વિકલ્પ છે.", "Frendygram لوگوں کو ملنے، جڑنے اور دوست بنانے میں مدد کرتا ہے۔ یہ پالیسی بتاتی ہے کہ ہم کیا معلومات لیتے ہیں، کیوں لیتے ہیں، اور آپ کے پاس کیا اختیارات ہیں۔", "Frendygram মানুষকে পরিচিত হতে, যুক্ত হতে ও বন্ধু বানাতে সাহায্য করে। এই নীতি জানায় আমরা কী তথ্য নিই, কেন নিই, এবং আপনার কী বিকল্প আছে।"], ["2. What we collect", "2. हम क्या जानकारी लेते हैं", "2. અમે શું માહિતી લઈએ છીએ", "2. ہم کیا معلومات لیتے ہیں", "২. আমরা কী তথ্য নিই"], ["Profile details you give us: name, gender, age, city, country, About me and your photo.", "प्रोफ़ाइल की जानकारी जो आप देते हैं: नाम, लिंग, उम्र, शहर, देश, मेरे बारे में और आपकी फ़ोटो।", "પ્રોફાઇલની માહિતી જે તમે આપો છો: નામ, લિંગ, ઉંમર, શહેર, દેશ, મારા વિશે અને તમારો ફોટો.", "پروفائل کی معلومات جو آپ دیتے ہیں: نام، جنس، عمر، شہر، ملک، میرے بارے میں اور آپ کی تصویر۔", "প্রোফাইলের তথ্য যা আপনি দেন: নাম, লিঙ্গ, বয়স, শহর, দেশ, আমার সম্পর্কে ও আপনার ছবি।"], ["Your WhatsApp number (with country code) and a 6-digit PIN you create. Together they sign you in. We cannot recover your account if you lose your PIN.", "आपका व्हाट्सऐप नंबर (देश कोड के साथ) और आपका बनाया 6 अंकों का PIN। इन दोनों से आप लॉग इन करते हैं। PIN खो जाए तो हम अकाउंट वापस नहीं ला सकते।", "તમારો વોટ્સએપ નંબર (દેશ કોડ સાથે) અને તમે બનાવેલો 6 અંકનો PIN. આ બંનેથી તમે લૉગ ઇન કરો છો. PIN ખોવાઈ જાય તો અમે એકાઉન્ટ પાછું લાવી શકતા નથી.", "آپ کا واٹس ایپ نمبر (ملک کوڈ کے ساتھ) اور آپ کا بنایا 6 ہندسوں کا PIN۔ ان دونوں سے آپ لاگ ان کرتے ہیں۔ PIN کھو جائے تو ہم اکاؤنٹ واپس نہیں لا سکتے۔", "আপনার হোয়াটসঅ্যাপ নম্বর (দেশের কোডসহ) ও আপনার বানানো ৬ সংখ্যার PIN। এই দুটি দিয়ে আপনি লগ ইন করেন। PIN হারালে আমরা অ্যাকাউন্ট ফেরত দিতে পারি না।"], ["Your activity: likes, passes and friend requests.", "आपकी गतिविधि: पसंद, छोड़े गए प्रोफ़ाइल और दोस्ती की रिक्वेस्ट।", "તમારી પ્રવૃત્તિ: પસંદ, છોડેલી પ્રોફાઇલ અને મિત્રતાની રિક્વેસ્ટ.", "آپ کی سرگرمی: پسند، چھوڑے گئے پروفائل اور دوستی کی درخواستیں۔", "আপনার কার্যকলাপ: পছন্দ, বাদ দেওয়া প্রোফাইল ও বন্ধুত্বের অনুরোধ।"], ["Basic data kept on your device (for example to keep you signed in).", "आपके फ़ोन में रखा बुनियादी डेटा (जैसे लॉग इन बनाए रखने के लिए)।", "તમારા ફોનમાં રાખેલો પાયાનો ડેટા (જેમ કે લૉગ ઇન રાખવા માટે).", "آپ کے فون میں رکھا بنیادی ڈیٹا (مثلاً لاگ ان برقرار رکھنے کے لیے)۔", "আপনার ফোনে রাখা প্রাথমিক ডেটা (যেমন লগ ইন ধরে রাখতে)।"], ["3. Who can see what", "3. कौन क्या देख सकता है", "3. કોણ શું જોઈ શકે", "3. کون کیا دیکھ سکتا ہے", "৩. কে কী দেখতে পারে"], ["Your name, age, city, country, About me and photo are shown to other Frendygram users. Your WhatsApp number is stored in a private record. It is shared with another person only after both of you have accepted each other’s request.", "आपका नाम, उम्र, शहर, देश, मेरे बारे में और फ़ोटो दूसरे Frendygram यूज़र को दिखते हैं। आपका व्हाट्सऐप नंबर निजी रिकॉर्ड में रखा जाता है। यह दूसरे व्यक्ति से तभी साझा होता है जब आप दोनों एक-दूसरे की रिक्वेस्ट स्वीकार कर लें।", "તમારું નામ, ઉંમર, શહેર, દેશ, મારા વિશે અને ફોટો બીજા Frendygram યુઝરને દેખાય છે. તમારો વોટ્સએપ નંબર ખાનગી રેકોર્ડમાં રખાય છે. બંને એકબીજાની રિક્વેસ્ટ સ્વીકારે પછી જ તે બીજી વ્યક્તિ સાથે શેર થાય છે.", "آپ کا نام، عمر، شہر، ملک، میرے بارے میں اور تصویر دوسرے Frendygram صارفین کو دکھتے ہیں۔ آپ کا واٹس ایپ نمبر نجی ریکارڈ میں رکھا جاتا ہے۔ یہ دوسرے شخص سے تبھی شیئر ہوتا ہے جب آپ دونوں ایک دوسرے کی درخواست قبول کر لیں۔", "আপনার নাম, বয়স, শহর, দেশ, আমার সম্পর্কে ও ছবি অন্য Frendygram ব্যবহারকারীদের দেখানো হয়। আপনার হোয়াটসঅ্যাপ নম্বর ব্যক্তিগত রেকর্ডে থাকে। দুজনে একে অপরের অনুরোধ গ্রহণ করলে তবেই তা অন্যজনের সাথে শেয়ার হয়।"], ["4. How we use it", "4. हम इसका उपयोग कैसे करते हैं", "4. અમે તેનો ઉપયોગ કેવી રીતે કરીએ છીએ", "4. ہم اس کا استعمال کیسے کرتے ہیں", "৪. আমরা এটি কীভাবে ব্যবহার করি"], ["To run your account, show your profile to others, deliver requests, and keep Frendygram safe. We do not sell your personal data.", "आपका अकाउंट चलाने, प्रोफ़ाइल दूसरों को दिखाने, रिक्वेस्ट पहुँचाने और Frendygram को सुरक्षित रखने के लिए। हम आपका निजी डेटा बेचते नहीं हैं।", "તમારું એકાઉન્ટ ચલાવવા, પ્રોફાઇલ બીજાને બતાવવા, રિક્વેસ્ટ પહોંચાડવા અને Frendygram ને સુરક્ષિત રાખવા માટે. અમે તમારો અંગત ડેટા વેચતા નથી.", "آپ کا اکاؤنٹ چلانے، پروفائل دوسروں کو دکھانے، درخواستیں پہنچانے اور Frendygram کو محفوظ رکھنے کے لیے۔ ہم آپ کا ذاتی ڈیٹا نہیں بیچتے۔", "আপনার অ্যাকাউন্ট চালাতে, প্রোফাইল অন্যদের দেখাতে, অনুরোধ পৌঁছাতে ও Frendygram নিরাপদ রাখতে। আমরা আপনার ব্যক্তিগত ডেটা বিক্রি করি না।"], ["5. Service providers", "5. सेवा देने वाली कंपनियाँ", "5. સેવા આપતી કંપનીઓ", "5. سروس فراہم کرنے والے", "৫. পরিষেবা প্রদানকারী"], ["We use Google Firebase (sign-in and database) and Cloudinary (photo hosting). They process data for us to run the app.", "हम Google Firebase (साइन-इन और डेटाबेस) और Cloudinary (फ़ोटो रखने के लिए) इस्तेमाल करते हैं। ऐप चलाने के लिए ये हमारी ओर से डेटा सँभालते हैं।", "અમે Google Firebase (સાઇન-ઇન અને ડેટાબેઝ) અને Cloudinary (ફોટો રાખવા માટે) વાપરીએ છીએ. ઍપ ચલાવવા તેઓ અમારા વતી ડેટા સંભાળે છે.", "ہم Google Firebase (سائن اِن اور ڈیٹابیس) اور Cloudinary (تصاویر رکھنے کے لیے) استعمال کرتے ہیں۔ ایپ چلانے کے لیے یہ ہماری طرف سے ڈیٹا سنبھالتے ہیں۔", "আমরা Google Firebase (সাইন-ইন ও ডেটাবেস) এবং Cloudinary (ছবি রাখতে) ব্যবহার করি। অ্যাপ চালাতে এরা আমাদের হয়ে ডেটা সামলায়।"], ["6. Your choices", "6. आपके विकल्प", "6. તમારા વિકલ્પ", "6. آپ کے اختیارات", "৬. আপনার বিকল্প"], ["Edit your profile or change your WhatsApp number in Profile.", "प्रोफ़ाइल में जाकर अपनी प्रोफ़ाइल या व्हाट्सऐप नंबर बदलें।", "પ્રોફાઇલમાં જઈને તમારી પ્રોફાઇલ કે વોટ્સએપ નંબર બદલો.", "پروفائل میں جا کر اپنا پروفائل یا واٹس ایپ نمبر بدلیں۔", "প্রোফাইলে গিয়ে আপনার প্রোফাইল বা হোয়াটসঅ্যাপ নম্বর বদলান।"], ["Pause your profile to show your photo blurred to others.", "प्रोफ़ाइल छुपाएँ, तो दूसरों को आपकी फ़ोटो धुंधली दिखेगी।", "પ્રોફાઇલ થોભાવો, તો બીજાને તમારો ફોટો ઝાંખો દેખાશે.", "پروفائل روکیں تو دوسروں کو آپ کی تصویر دھندلی دکھے گی۔", "প্রোফাইল স্থগিত করলে অন্যরা আপনার ছবি ঝাপসা দেখবে।"], ["Log out at any time.", "जब चाहें लॉग आउट करें।", "ગમે ત્યારે લૉગ આઉટ કરો.", "جب چاہیں لاگ آؤٹ کریں۔", "যেকোনো সময় লগ আউট করুন।"], ["Delete your account in Profile. This removes your profile, number, likes and requests.", "प्रोफ़ाइल में जाकर अकाउंट मिटाएँ। इससे आपकी प्रोफ़ाइल, नंबर, पसंद और रिक्वेस्ट हट जाती हैं।", "પ્રોફાઇલમાં જઈને એકાઉન્ટ કાઢી નાખો. તેથી તમારી પ્રોફાઇલ, નંબર, પસંદ અને રિક્વેસ્ટ દૂર થાય છે.", "پروفائل میں جا کر اکاؤنٹ حذف کریں۔ اس سے آپ کا پروفائل، نمبر، پسند اور درخواستیں ہٹ جاتی ہیں۔", "প্রোফাইলে গিয়ে অ্যাকাউন্ট মুছুন। এতে আপনার প্রোফাইল, নম্বর, পছন্দ ও অনুরোধ সরে যায়।"], ["7. Age", "7. उम्र", "7. ઉંમર", "7. عمر", "৭. বয়স"], ["Frendygram is only for people aged 18 and older.", "Frendygram सिर्फ़ 18 साल या उससे ज़्यादा उम्र के लोगों के लिए है।", "Frendygram ફક્ત 18 વર્ષ કે વધુ ઉંમરના લોકો માટે છે.", "Frendygram صرف 18 سال یا اس سے زیادہ عمر کے لوگوں کے لیے ہے۔", "Frendygram শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য।"], ["8. Security", "8. सुरक्षा", "8. સુરક્ષા", "8. سیکیورٹی", "৮. নিরাপত্তা"], ["We take reasonable steps to protect your data, but no system is fully secure. Please share your WhatsApp number only with people you trust.", "हम आपका डेटा सुरक्षित रखने की पूरी कोशिश करते हैं, पर कोई भी सिस्टम पूरी तरह सुरक्षित नहीं होता। अपना व्हाट्सऐप नंबर सिर्फ़ भरोसेमंद लोगों से साझा करें।", "અમે તમારો ડેટા સુરક્ષિત રાખવા પૂરો પ્રયાસ કરીએ છીએ, પણ કોઈ સિસ્ટમ પૂરેપૂરી સુરક્ષિત નથી. તમારો વોટ્સએપ નંબર ફક્ત ભરોસાપાત્ર લોકો સાથે શેર કરો.", "ہم آپ کا ڈیٹا محفوظ رکھنے کی پوری کوشش کرتے ہیں، مگر کوئی سسٹم مکمل محفوظ نہیں ہوتا۔ اپنا واٹس ایپ نمبر صرف قابل اعتماد لوگوں سے شیئر کریں۔", "আমরা আপনার ডেটা নিরাপদ রাখার চেষ্টা করি, তবে কোনো সিস্টেমই পুরোপুরি নিরাপদ নয়। আপনার হোয়াটসঅ্যাপ নম্বর শুধু বিশ্বস্ত মানুষের সাথে শেয়ার করুন।"], ["9. Changes", "9. बदलाव", "9. ફેરફાર", "9. تبدیلیاں", "৯. পরিবর্তন"], ["If we change this policy, the date above will change.", "हम यह नीति बदलें तो ऊपर की तारीख़ बदल जाएगी।", "અમે આ નીતિ બદલીએ તો ઉપરની તારીખ બદલાશે.", "ہم یہ پالیسی بدلیں تو اوپر کی تاریخ بدل جائے گی۔", "আমরা এই নীতি বদলালে উপরের তারিখ বদলে যাবে।"], ["Join me on Frendygram. Meet people you like and become friends.", "मेरे साथ Frendygram पर जुड़ें। पसंद के लोगों से मिलें और दोस्त बनें।", "મારી સાથે Frendygram પર જોડાઓ. ગમતા લોકોને મળો અને મિત્ર બનો.", "میرے ساتھ Frendygram پر جڑیں۔ پسند کے لوگوں سے ملیں اور دوست بنیں۔", "আমার সাথে Frendygram-তে যোগ দিন। পছন্দের মানুষের সাথে পরিচিত হন ও বন্ধু হন।"], ["Terms and", "शर्तों और", "શરતો અને", "شرائط اور", "শর্ত ও"], ["Email/Password sign-in is not turned on in Firebase.", "Firebase में साइन-इन चालू नहीं है।", "Firebase માં સાઇન-ઇન ચાલુ નથી.", "Firebase میں سائن اِن آن نہیں ہے۔", "Firebase-এ সাইন-ইন চালু নেই।"], ["The server did not allow saving this profile. Check the Firestore rules.", "सर्वर ने यह प्रोफ़ाइल सेव करने नहीं दी। Firestore के नियम जाँचें।", "સર્વરે આ પ્રોફાઇલ સેવ કરવા દીધી નથી. Firestore ના નિયમ તપાસો.", "سرور نے یہ پروفائل محفوظ کرنے نہیں دی۔ Firestore کے اصول چیک کریں۔", "সার্ভার এই প্রোফাইল সেভ করতে দেয়নি। Firestore-এর নিয়ম দেখুন।"], ["No requests yet. Tap Request on a profile to send one.", "अभी कोई रिक्वेस्ट नहीं। किसी प्रोफ़ाइल पर रिक्वेस्ट दबाकर भेजें।", "હજુ કોઈ રિક્વેસ્ટ નથી. પ્રોફાઇલ પર રિક્વેસ્ટ દબાવી મોકલો.", "ابھی کوئی درخواست نہیں۔ کسی پروفائل پر درخواست دبا کر بھیجیں۔", "এখনো কোনো অনুরোধ নেই। প্রোফাইলে অনুরোধ চেপে পাঠান।"], ["No requests yet.", "अभी कोई रिक्वेस्ट नहीं।", "હજુ કોઈ રિક્વેસ્ટ નથી.", "ابھی کوئی درخواست نہیں۔", "এখনো কোনো অনুরোধ নেই।"], ["You will be removed from each other’s friends list. A number already saved on a phone stays there.", "आप दोनों एक-दूसरे की दोस्त-सूची से हट जाएँगे। फ़ोन में पहले से सेव नंबर वहीं रहेगा।", "તમે બંને એકબીજાની મિત્ર યાદીમાંથી હટી જશો. ફોનમાં પહેલેથી સેવ નંબર ત્યાં જ રહેશે.", "آپ دونوں ایک دوسرے کی دوست فہرست سے ہٹ جائیں گے۔ فون میں پہلے سے محفوظ نمبر وہیں رہے گا۔", "আপনারা দুজন একে অপরের বন্ধু তালিকা থেকে সরে যাবেন। ফোনে আগে থেকে সেভ করা নম্বর থেকে যাবে।"], ["Enter your 6-digit PIN.", "अपना 6 अंकों का PIN लिखें।", "તમારો 6 અંકનો PIN લખો.", "اپنا 6 ہندسوں کا PIN لکھیں۔", "আপনার ৬ সংখ্যার PIN লিখুন।"], ["You will sign in with the new number from now on. Friends will see the new number.", "अब से आप नए नंबर से लॉग इन करेंगे। दोस्तों को नया नंबर दिखेगा।", "હવેથી તમે નવા નંબરથી લૉગ ઇન કરશો. મિત્રોને નવો નંબર દેખાશે.", "اب سے آپ نئے نمبر سے لاگ ان کریں گے۔ دوستوں کو نیا نمبر دکھے گا۔", "এখন থেকে আপনি নতুন নম্বর দিয়ে লগ ইন করবেন। বন্ধুরা নতুন নম্বর দেখবে।"], ["Enter your country code, number and 6-digit PIN.", "देश कोड, नंबर और 6 अंकों का PIN लिखें।", "દેશ કોડ, નંબર અને 6 અંકનો PIN લખો.", "ملک کوڈ، نمبر اور 6 ہندسوں کا PIN لکھیں۔", "দেশের কোড, নম্বর ও ৬ সংখ্যার PIN লিখুন।"], ["Your account now needs a PIN to log in. Without it your account cannot be recovered.", "अब लॉग इन के लिए आपके अकाउंट में PIN चाहिए। इसके बिना अकाउंट वापस नहीं मिलेगा।", "હવે લૉગ ઇન માટે તમારા એકાઉન્ટમાં PIN જોઈએ. તેના વિના એકાઉન્ટ પાછું નહીં મળે.", "اب لاگ ان کے لیے آپ کے اکاؤنٹ میں PIN چاہیے۔ اس کے بغیر اکاؤنٹ واپس نہیں ملے گا۔", "এখন লগ ইন করতে আপনার অ্যাকাউন্টে PIN লাগবে। এটি ছাড়া অ্যাকাউন্ট ফেরত পাওয়া যাবে না।"]],L=['en','hi','gu','ur','bn'],N=['English','हिन्दी','ગુજરાતી','اردو','বাংলা'],en={},tr={},cur=0;
+var X={"0": ["गॅलरीतून प्रोफाइल फोटो निवडा", "கேலரியில் சுயவிவரப் படம் தேர்வு செய்", "గ్యాలరీ నుండి ప్రొఫైల్ ఫోటో ఎంచుకోండి"], "1": ["गॅलरीतून नवीन फोटो निवडा", "கேலரியில் புதிய படம் தேர்வு செய்", "గ్యాలరీ నుండి కొత్త ఫోటో ఎంచుకోండి"], "3": ["फोटो काढा", "படம் எடு", "ఫోటో తీయండి"], "4": ["पुन्हा काढा", "மீண்டும் எடு", "మళ్లీ తీయండి"], "5": ["हाच ठेवा", "இதைப் பயன்படுத்து", "ఇదే వాడండి"], "8": ["तुमचा बेस्ट फ्रेंड शोधा", "உங்கள் சிறந்த நண்பரைக் கண்டறியுங்கள்", "మీ బెస్ట్ ఫ్రెండ్‌ను కనుగొనండి"], "10": ["सुरू करा", "தொடங்கு", "ప్రారంభించండి"], "12": ["प्रोफाइल फोटो जोडा", "சுயவிவரப் படம் சேர்", "ప్రొఫైల్ ఫోటో జోడించండి"], "13": ["पूर्ण नाव", "முழுப் பெயர்", "పూర్తి పేరు"], "14": ["तुमचे नाव", "உங்கள் பெயர்", "మీ పేరు"], "15": ["लिंग", "பாலினம்", "లింగం"], "16": ["पुरुष", "ஆண்", "పురుషుడు"], "17": ["स्त्री", "பெண்", "స్త్రీ"], "18": ["इतर", "மற்றவை", "ఇతరులు"], "19": ["वय", "வயது", "వయస్సు"], "20": ["वय निवडा", "வயதைத் தேர்ந்தெடு", "వయస్సు ఎంచుకోండి"], "21": ["तुमचे वय १८ किंवा अधिक असावे.", "உங்களுக்கு 18 அல்லது அதற்கு மேல் வயது இருக்க வேண்டும்.", "మీ వయస్సు 18 లేదా అంతకంటే ఎక్కువ ఉండాలి."], "22": ["शहर", "நகரம்", "నగరం"], "23": ["देश", "நாடு", "దేశం"], "24": ["माझ्याबद्दल", "என்னைப் பற்றி", "నా గురించి"], "26": ["अकाउंट तयार करा", "அக்கவுண்ட்டை உருவாக்கு", "అకౌంట్ సృష్టించండి"], "27": ["लॉग इन", "உள்நுழை", "లాగిన్"], "28": ["लॉग आउट", "வெளியேறு", "లాగ్ అవుట్"], "29": ["गोपनीयता धोरण", "தனியுரிமைக் கொள்கை", "గోప్యతా విధానం"], "30": ["होम", "முகப்பு", "హోమ్"], "31": ["लाईक्स", "விருப்பங்கள்", "లైక్‌లు"], "32": ["मित्र", "நண்பர்கள்", "స్నేహితులు"], "33": ["प्रोफाइल", "சுயவிவரம்", "ప్రొఫైల్"], "34": ["पुढे", "அடுத்து", "తదుపరి"], "35": ["पहा", "பார்", "చూడండి"], "36": ["विनंती पाठवा", "கோரிக்கை", "అభ్యర్థన"], "37": ["विनंती पाठवली", "கோரப்பட்டது", "అభ్యర్థించారు"], "38": ["स्वीकारा", "ஏற்கவும்", "అంగీకరించు"], "39": ["प्रोफाइल बदला", "சுயவிவரம் திருத்து", "ప్రొఫైల్ సవరించు"], "40": ["फोटो बदला", "படத்தை மாற்று", "ఫోటో మార్చండి"], "41": ["बदल जतन करा", "மாற்றங்களைச் சேமி", "మార్పులు సేవ్ చేయండి"], "42": ["पूर्वावलोकन", "முன்னோட்டம்", "ప్రివ్యూ"], "43": ["विनंत्या", "கோரிக்கைகள்", "అభ్యర్థనలు"], "44": ["आलेल्या", "பெறப்பட்டவை", "వచ్చినవి"], "45": ["पाठवलेल्या", "அனுப்பியவை", "పంపినవి"], "46": ["स्वीकारली", "ஏற்கப்பட்டது", "అంగీకరించబడింది"], "47": ["प्रलंबित", "நிலுவையில்", "పెండింగ్"], "48": ["नवीन प्रोफाइल शोधत आहे", "புதிய சுயவிவரங்களைத் தேடுகிறது", "కొత్త ప్రొఫైల్‌లు వెతుకుతోంది"], "49": ["कृपया थोडे थांबा.", "சிறிது காத்திருக்கவும்.", "దయచేసి కాసేపు ఆగండి."], "50": ["प्रोफाइल सापडली नाही", "சுயவிவரங்கள் இல்லை", "ప్రొఫైల్‌లు లేవు"], "52": ["कनेक्ट होऊ शकले नाही", "இணைக்க முடியவில்லை", "కనెక్ట్ కాలేదు"], "54": ["पुन्हा प्रयत्न करा", "மீண்டும் முயல்க", "మళ్లీ ప్రయత్నించండి"], "57": ["प्रोफाइल थांबवा", "சுயவிவரத்தை இடைநிறுத்து", "ప్రొఫైల్ నిలిపివేయండి"], "59": ["मित्रांना बोलवा", "நண்பர்களை அழை", "స్నేహితులను ఆహ్వానించండి"], "60": ["नंबर बदला", "எண்ணை மாற்று", "నంబర్ మార్చండి"], "61": ["अकाउंट हटवा", "அக்கவுண்ட்டை நீக்கு", "అకౌంట్ తొలగించండి"], "62": ["रद्द करा", "ரத்து செய்", "రద్దు చేయి"], "63": ["बंद करा", "மூடு", "మూసివేయి"], "64": ["WhatsApp नंबर", "WhatsApp எண்", "WhatsApp నంబర్"], "65": ["मोबाईल नंबर", "கைபேசி எண்", "మొబైల్ నంబర్"], "66": ["देश कोड", "நாட்டுக் குறியீடு", "దేశ కోడ్"], "69": ["मजबूत ६ अंकी PIN तयार करा", "வலுவான 6 இலக்க PIN உருவாக்கு", "బలమైన 6 అంకెల PIN సృష్టించండి"], "70": ["PIN पुन्हा टाका", "PIN மீண்டும் உள்ளிடு", "PIN మళ్లీ ఇవ్వండి"], "72": ["६ अंकी PIN", "6 இலக்க PIN", "6 అంకెల PIN"], "75": ["मागे", "பின்", "వెనుకకు"], "76": ["माझी प्रोफाइल", "என் சுயவிவரம்", "నా ప్రొఫైల్"], "79": ["लोड होत आहे", "ஏற்றுகிறது", "లోడ్ అవుతోంది"], "86": ["तुमचे पूर्ण नाव लिहा.", "உங்கள் முழுப் பெயரை உள்ளிடவும்.", "మీ పూర్తి పేరు ఇవ్వండి."], "87": ["तुमचे लिंग निवडा.", "பாலினத்தைத் தேர்ந்தெடுக்கவும்.", "మీ లింగం ఎంచుకోండి."], "88": ["तुमचे वय निवडा.", "வயதைத் தேர்ந்தெடுக்கவும்.", "మీ వయస్సు ఎంచుకోండి."], "89": ["तुमचे शहर लिहा.", "நகரத்தை உள்ளிடவும்.", "మీ నగరం ఇవ్వండి."], "90": ["तुमचा देश लिहा.", "நாட்டை உள்ளிடவும்.", "మీ దేశం ఇవ్వండి."], "92": ["योग्य मोबाईल नंबर टाका.", "சரியான எண்ணை உள்ளிடவும்.", "సరైన మొబైల్ నంబర్ ఇవ్వండి."], "93": ["देश कोड टाका.", "நாட்டுக் குறியீட்டை உள்ளிடவும்.", "దేశ కోడ్ ఇవ్వండి."], "97": ["दोन्ही PIN जुळत नाहीत.", "இரண்டு PINகளும் பொருந்தவில்லை.", "రెండు PINలు సరిపోలలేదు."], "98": ["पुढे जाण्यासाठी पुष्टी करा.", "தொடர உறுதிப்படுத்தவும்.", "కొనసాగడానికి నిర్ధారించండి."], "99": ["अकाउंट तयार होत आहे", "அக்கவுண்ட் உருவாகிறது", "అకౌంట్ సృష్టిస్తోంది"], "102": ["चुकीचा PIN.", "தவறான PIN.", "తప్పు PIN."], "103": ["खात्रीसाठी DELETE टाइप करा.", "உறுதிப்படுத்த DELETE என தட்டச்சு செய்க.", "నిర్ధారించడానికి DELETE టైప్ చేయండి."], "104": ["कायमचे हटवा", "நிரந்தரமாக நீக்கு", "శాశ్వతంగా తొలగించు"], "105": ["लिंक कॉपी झाली", "இணைப்பு நகலெடுக்கப்பட்டது", "లింక్ కాపీ అయింది"], "107": ["लिंक कॉपी करा", "இணைப்பை நகலெடு", "లింక్ కాపీ చేయండి"], "108": ["लॉग इन होत आहे", "உள்நுழைகிறது", "లాగిన్ అవుతోంది"], "119": ["अनफ्रेंड करा", "நட்பை நீக்கு", "అన్‌ఫ్రెండ్"], "120": ["लॉग आउट करायचे?", "வெளியேறவா?", "లాగ్ అవుట్ చేయాలా?"], "122": ["WhatsApp वर शेअर करा", "WhatsAppஇல் பகிர்", "WhatsAppలో షేర్ చేయండి"], "123": ["इतर अॅप्स", "பிற செயலிகள்", "మరిన్ని యాప్‌లు"], "125": ["PIN जतन करा", "PIN சேமி", "PIN సేవ్ చేయండి"], "126": ["तुमचा ६ अंकी PIN", "உங்கள் 6 இலக்க PIN", "మీ 6 అంకెల PIN"], "157": ["अजून विनंत्या नाहीत.", "இன்னும் கோரிக்கைகள் இல்லை.", "ఇంకా అభ్యర్థనలు లేవు."], "159": ["तुमचा ६ अंकी PIN टाका.", "உங்கள் 6 இலக்க PINஐ உள்ளிடவும்.", "మీ 6 అంకెల PIN ఇవ్వండి."], "2": ["चेहरा फ्रेमच्या आत ठेवा", "முகத்தைச் சட்டத்திற்குள் வைக்கவும்", "ముఖాన్ని ఫ్రేమ్ లోపల ఉంచండి"], "6": ["कृपया गॅलरीतून फोटो निवडा.", "கேலரியில் இருந்து படம் தேர்வு செய்யவும்.", "గ్యాలరీ నుండి ఫోటో ఎంచుకోండి."], "7": ["कॅमेरा उघडला नाही. परवानगी देऊन पुन्हा प्रयत्न करा.", "கேமரா திறக்கவில்லை. அனுமதி அளித்து மீண்டும் முயலவும்.", "కెమెరా తెరుచుకోలేదు. అనుమతి ఇచ్చి మళ్లీ ప్రయత్నించండి."], "9": ["आवडणाऱ्या लोकांशी जोडा आणि मित्र बना.", "பிடித்தவர்களுடன் இணைந்து நண்பர்களாகுங்கள்.", "నచ్చినవారితో కనెక్ట్ అయి స్నేహితులవ్వండి."], "11": ["आधीच अकाउंट आहे? लॉग इन करा", "ஏற்கனவே அக்கவுண்ட் உள்ளதா? உள்நுழைக", "ఇప్పటికే అకౌంట్ ఉందా? లాగిన్ అవ్వండి"], "25": ["स्वतःबद्दल थोडक्यात लिहा", "உங்களைப் பற்றி சுருக்கமாக எழுதவும்", "మీ గురించి కొంచెం రాయండి"], "51": ["सध्या नवीन प्रोफाइल नाहीत. नंतर पहा.", "இப்போது புதிய சுயவிவரங்கள் இல்லை. பிறகு முயலவும்.", "ప్రస్తుతం కొత్త ప్రొఫైల్‌లు లేవు. తర్వాత చూడండి."], "53": ["इंटरनेट तपासून पुन्हा प्रयत्न करा.", "இணையத்தைச் சரிபார்த்து மீண்டும் முயலவும்.", "ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి."], "55": ["अजून मित्र नाहीत. आवडलेल्यांना विनंती पाठवा.", "இன்னும் நண்பர்கள் இல்லை. பிடித்தவருக்குக் கோரிக்கை அனுப்புங்கள்.", "ఇంకా స్నేహితులు లేరు. నచ్చినవారికి అభ్యర్థన పంపండి."], "56": ["आवडलेल्या प्रोफाइल येथे दिसतील.", "பிடித்த சுயவிவரங்கள் இங்கே தோன்றும்.", "నచ్చిన ప్రొఫైల్‌లు ఇక్కడ కనిపిస్తాయి."], "58": ["इतरांना तुमचा फोटो धूसर दिसतो", "மற்றவர்களுக்கு உங்கள் படம் மங்கலாகத் தெரியும்", "ఇతరులకు మీ ఫోటో మసకగా కనిపిస్తుంది"], "67": ["भारताचा कोड +91 आहे. इतर देशाचा नंबर असल्यास बदला.", "இந்தியக் குறியீடு +91. வேறு நாட்டு எண் என்றால் மாற்றவும்.", "భారత కోడ్ +91. వేరే దేశ నంబర్ అయితే మార్చండి."], "68": ["या नंबर आणि PIN ने लॉग इन होईल. दोघांनी विनंती स्वीकारल्यावरच नंबर मित्रांना दिसतो.", "இந்த எண் மற்றும் PIN மூலம் உள்நுழைவீர்கள். இருவரும் ஏற்ற பிறகே எண் நண்பர்களுக்குத் தெரியும்.", "ఈ నంబర్, PINతో లాగిన్ అవుతారు. ఇద్దరూ అంగీకరించాకే నంబర్ స్నేహితులకు కనిపిస్తుంది."], "71": ["हा PIN लक्षात ठेवा. त्याशिवाय अकाउंट परत मिळणार नाही.", "இந்த PIN-ஐ நினைவில் வைக்கவும். இல்லையெனில் அக்கவுண்ட்டை மீட்க முடியாது.", "ఈ PIN గుర్తుంచుకోండి. అది లేకుండా అకౌంట్ తిరిగి రాదు."], "73": ["अकाउंट तयार करताना बनवलेला PIN.", "அக்கவுண்ட் உருவாக்கியபோது அமைத்த PIN.", "అకౌంట్ సృష్టించినప్పుడు పెట్టిన PIN."], "74": ["माझे वय १८ किंवा अधिक आहे आणि मला मान्य आहेत अटी व ", "எனக்கு 18 வயது அல்லது அதற்கு மேல்; நான் ஏற்கிறேன்: விதிமுறைகள் மற்றும் ", "నాకు 18 లేదా ఎక్కువ వయస్సు; నేను అంగీకరిస్తున్నాను: నిబంధనలు మరియు "], "77": ["पास", "தவிர்", "దాటవేయి"], "78": ["प्रोफाइल पूर्वावलोकन", "சுயவிவர முன்னோட்டம்", "ప్రొఫైల్ ప్రివ్యూ"], "80": ["अनफ्रेंड झाले नाही. पुन्हा प्रयत्न करा.", "நட்பை நீக்க முடியவில்லை. மீண்டும் முயலவும்.", "అన్‌ఫ్రెండ్ కాలేదు. మళ్లీ ప్రయత్నించండి."], "81": ["या मित्राने अजून नंबर शेअर केलेला नाही.", "இந்த நண்பர் இன்னும் எண்ணைப் பகிரவில்லை.", "ఈ స్నేహితులు ఇంకా నంబర్ పంచుకోలేదు."], "82": ["कनेक्शन नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.", "இணைப்பு இல்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயலவும்.", "కనెక్షన్ లేదు. ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి."], "83": ["कनेक्शन नाही. पुन्हा प्रयत्न करा.", "இணைப்பு இல்லை. மீண்டும் முயலவும்.", "కనెక్షన్ లేదు. మళ్లీ ప్రయత్నించండి."], "84": ["हा नंबर आधीच नोंदलेला आहे. लॉग इन करा.", "இந்த எண் ஏற்கனவே பதிவாகியுள்ளது. உள்நுழையவும்.", "ఈ నంబర్ ఇప్పటికే నమోదైంది. లాగిన్ అవ్వండి."], "85": ["हा नंबर Frendygram वर आधीच नोंदलेला आहे.", "இந்த எண் Frendygram-வில் ஏற்கனவே பதிவாகியுள்ளது.", "ఈ నంబర్ ఇప్పటికే Frendygramలో నమోదైంది."], "91": ["स्वतःबद्दल किमान १० अक्षरे लिहा.", "உங்களைப் பற்றி குறைந்தது 10 எழுத்துகள் எழுதவும்.", "మీ గురించి కనీసం 10 అక్షరాలు రాయండి."], "94": ["योग्य देश कोड आणि नंबर टाका.", "சரியான நாட்டுக் குறியீடும் எண்ணும் உள்ளிடவும்.", "సరైన దేశ కోడ్, నంబర్ ఇవ్వండి."], "95": ["सहज ओळखता न येणारे ६ अंक वापरा (123456 किंवा 111111 नको).", "எளிதில் ஊகிக்க முடியாத 6 இலக்கங்கள் (123456, 111111 வேண்டாம்).", "సులభంగా ఊహించలేని 6 అంకెలు వాడండి (123456, 111111 వద్దు)."], "96": ["सहज ओळखता न येणारे ६ अंक वापरा.", "எளிதில் ஊகிக்க முடியாத 6 இலக்கங்களைப் பயன்படுத்தவும்.", "సులభంగా ఊహించలేని 6 అంకెలు వాడండి."], "100": ["जतन झाले नाही. पुन्हा प्रयत्न करा.", "சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.", "సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి."], "101": ["हा आधीच तुमचा नंबर आहे.", "இது ஏற்கனவே உங்கள் எண்.", "ఇది ఇప్పటికే మీ నంబర్."], "106": ["ही लिंक कॉपी करा", "இந்த இணைப்பை நகலெடுக்கவும்", "ఈ లింక్ కాపీ చేయండి"], "109": ["या नंबरचे अकाउंट नाही. साइन अप करा.", "இந்த எண்ணுக்குக் அக்கவுண்ட் இல்லை. பதிவு செய்யவும்.", "ఈ నంబర్‌కు అకౌంట్ లేదు. సైన్ అప్ చేయండి."], "110": ["नंबर किंवा PIN चुकीचा, किंवा अकाउंट नाही.", "தவறான எண் அல்லது PIN, அல்லது அக்கவுண்ட் இல்லை.", "తప్పు నంబర్ లేదా PIN, లేదా అకౌంట్ లేదు."], "111": ["खूप प्रयत्न झाले. थांबून पुन्हा करा.", "பல முயற்சிகள். காத்திருந்து மீண்டும் முயலவும்.", "చాలా ప్రయత్నాలు. ఆగి మళ్లీ ప్రయత్నించండి."], "112": ["लॉग इन झाले नाही. पुन्हा प्रयत्न करा. (", "உள்நுழைய முடியவில்லை. மீண்டும் முயலவும். (", "లాగిన్ కాలేదు. మళ్లీ ప్రయత్నించండి. ("], "113": ["अकाउंट तयार झाले नाही. पुन्हा प्रयत्न करा. (", "அக்கவுண்ட்டை உருவாக்க முடியவில்லை. மீண்டும் முயலவும். (", "అకౌంట్ సృష్టించలేకపోయాం. మళ్లీ ప్రయత్నించండి. ("], "114": ["नंबर बदलता आला नाही. (", "எண்ணை மாற்ற முடியவில்லை. (", "నంబర్ మార్చలేకపోయాం. ("], "115": ["अकाउंट हटवता आले नाही. पुन्हा प्रयत्न करा. (", "அக்கவுண்ட்டை நீக்க முடியவில்லை. மீண்டும் முயலவும். (", "అకౌంట్ తొలగించలేకపోయాం. మళ్లీ ప్రయత్నించండి. ("], "116": ["PIN जतन झाला नाही. पुन्हा प्रयत्न करा.", "PIN சேமிக்கப்படவில்லை. மீண்டும் முயலவும்.", "PIN సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి."], "117": ["प्रोफाइल थांबवली आहे. इतरांना फोटो धूसर दिसतो. मित्र आणि विनंत्या चालू राहतील.", "சுயவிவரம் இடைநிறுத்தப்பட்டது. படம் மங்கலாகத் தெரியும். நண்பர்களும் கோரிக்கைகளும் தொடரும்.", "ప్రొఫైల్ నిలిపివేశారు. ఫోటో మసకగా కనిపిస్తుంది. స్నేహితులు, అభ్యర్థనలు కొనసాగుతాయి."], "118": ["तुमची Frendygram लिंक शेअर करा", "உங்கள் Frendygram இணைப்பைப் பகிரவும்", "మీ Frendygram లింక్ షేర్ చేయండి"], "121": ["WhatsApp नंबर बदला", "WhatsApp எண்ணை மாற்று", "WhatsApp నంబర్ మార్చండి"], "124": ["६ अंकी PIN तयार करा", "6 இலக்க PIN உருவாக்கு", "6 అంకెల PIN సృష్టించండి"], "158": ["तुम्ही एकमेकांच्या मित्र यादीतून हटाल. फोनमध्ये सेव्ह केलेला नंबर राहील.", "இருவரின் நண்பர் பட்டியலிலிருந்தும் நீக்கப்படும். போனில் சேமித்த எண் அப்படியே இருக்கும்.", "ఇద్దరి స్నేహితుల జాబితా నుండి తొలగిపోతారు. ఫోన్‌లో సేవ్ చేసిన నంబర్ ఉంటుంది."], "160": ["आता नवीन नंबरने लॉग इन होईल. मित्रांना नवीन नंबर दिसेल.", "இனி புதிய எண்ணில் உள்நுழைவீர்கள். நண்பர்களுக்குப் புதிய எண் தெரியும்.", "ఇకపై కొత్త నంబర్‌తో లాగిన్ అవుతారు. స్నేహితులకు కొత్త నంబర్ కనిపిస్తుంది."], "161": ["देश कोड, नंबर आणि ६ अंकी PIN टाका.", "நாட்டுக் குறியீடு, எண், 6 இலக்க PIN உள்ளிடவும்.", "దేశ కోడ్, నంబర్, 6 అంకెల PIN ఇవ్వండి."], "162": ["आता लॉग इनसाठी PIN लागेल. त्याशिवाय अकाउंट परत मिळणार नाही.", "இனி உள்நுழைய PIN தேவை. இல்லையெனில் அக்கவுண்ட்டை மீட்க முடியாது.", "ఇకపై లాగిన్‌కు PIN కావాలి. అది లేకుండా అకౌంట్ తిరిగి రాదు."], "127": ["शेवटचे अपडेट: ३० नोव्हेंबर २०२६", "கடைசியாகப் புதுப்பித்தது: 30 நவம்பர் 2026", "చివరి నవీకరణ: 30 నవంబర్ 2026"], "128": ["१. आम्ही कोण", "1. நாங்கள் யார்", "1. మేము ఎవరు"], "129": ["Frendygram लोकांना भेटण्यास, जोडले जाण्यास आणि मित्र बनण्यास मदत करते. आम्ही काय गोळा करतो, का, आणि तुमचे पर्याय हे या धोरणात आहे.", "Frendygram மக்கள் சந்தித்து, இணைந்து, நண்பர்களாக உதவுகிறது. நாங்கள் எதைச் சேகரிக்கிறோம், ஏன், உங்கள் தேர்வுகள் என்ன என்பதை இக்கொள்கை விளக்குகிறது.", "Frendygram ప్రజలు కలుసుకుని, స్నేహితులవడానికి సహాయపడుతుంది. మేము ఏమి సేకరిస్తామో, ఎందుకో, మీ ఎంపికలేమిటో ఈ విధానం వివరిస్తుంది."], "130": ["२. आम्ही काय गोळा करतो", "2. நாங்கள் சேகரிப்பவை", "2. మేము సేకరించేవి"], "131": ["तुम्ही दिलेली माहिती: नाव, लिंग, वय, शहर, देश, माझ्याबद्दल आणि फोटो.", "நீங்கள் தரும் விவரங்கள்: பெயர், பாலினம், வயது, நகரம், நாடு, என்னைப் பற்றி, படம்.", "మీరు ఇచ్చే వివరాలు: పేరు, లింగం, వయస్సు, నగరం, దేశం, నా గురించి, ఫోటో."], "132": ["तुमचा WhatsApp नंबर (देश कोडसह) आणि तुम्ही बनवलेला ६ अंकी PIN. यांनी लॉग इन होते. PIN हरवल्यास अकाउंट परत मिळवता येत नाही.", "உங்கள் WhatsApp எண் (நாட்டுக் குறியீட்டுடன்), நீங்கள் உருவாக்கும் 6 இலக்க PIN. இவற்றால் உள்நுழைவீர்கள். PIN தொலைந்தால் அக்கவுண்ட்டை மீட்க முடியாது.", "మీ WhatsApp నంబర్ (దేశ కోడ్‌తో), మీరు పెట్టే 6 అంకెల PIN. వీటితో లాగిన్ అవుతారు. PIN పోతే అకౌంట్‌ను తిరిగి ఇవ్వలేము."], "133": ["तुमच्या कृती: लाईक, पास आणि मैत्री विनंत्या.", "உங்கள் செயல்பாடு: விருப்பங்கள், தவிர்த்தவை, நட்புக் கோரிக்கைகள்.", "మీ కార్యకలాపం: లైక్‌లు, దాటవేతలు, స్నేహ అభ్యర్థనలు."], "134": ["तुमच्या डिव्हाइसवर ठेवलेला मूलभूत डेटा (उदा. लॉग इन टिकवण्यासाठी).", "உங்கள் சாதனத்தில் வைக்கப்படும் அடிப்படைத் தரவு (உதா. உள்நுழைந்த நிலையில் இருக்க).", "మీ పరికరంలో ఉంచే ప్రాథమిక డేటా (ఉదా. లాగిన్‌లో ఉంచడానికి)."], "135": ["३. कोण काय पाहू शकते", "3. யார் எதைப் பார்க்கலாம்", "3. ఎవరు ఏమి చూడగలరు"], "136": ["तुमचे नाव, वय, शहर, देश, माझ्याबद्दल आणि फोटो इतर Frendygram वापरकर्त्यांना दिसतात. WhatsApp नंबर खाजगी नोंदीत असतो. दोघांनी विनंती स्वीकारल्यावरच तो दुसऱ्याला दिला जातो.", "உங்கள் பெயர், வயது, நகரம், நாடு, என்னைப் பற்றி, படம் மற்ற Frendygram பயனர்களுக்குத் தெரியும். WhatsApp எண் தனிப்பட்ட பதிவில் இருக்கும். இருவரும் கோரிக்கையை ஏற்ற பிறகே அது பகிரப்படும்.", "మీ పేరు, వయస్సు, నగరం, దేశం, నా గురించి, ఫోటో ఇతర Frendygram వినియోగదారులకు కనిపిస్తాయి. WhatsApp నంబర్ ప్రైవేట్ రికార్డులో ఉంటుంది. ఇద్దరూ అంగీకరించాకే అది పంచబడుతుంది."], "137": ["४. आम्ही कसे वापरतो", "4. எப்படிப் பயன்படுத்துகிறோம்", "4. ఎలా వాడతాం"], "138": ["अकाउंट चालवणे, प्रोफाइल दाखवणे, विनंत्या पोहोचवणे आणि Frendygram सुरक्षित ठेवणे. आम्ही तुमचा वैयक्तिक डेटा विकत नाही.", "அக்கவுண்ட்டை இயக்க, சுயவிவரத்தைக் காட்ட, கோரிக்கைகளை அனுப்ப, Frendygram-வைப் பாதுகாக்க. உங்கள் தனிப்பட்ட தரவை விற்பதில்லை.", "అకౌంట్ నడపడానికి, ప్రొఫైల్ చూపడానికి, అభ్యర్థనలు చేర్చడానికి, Frendygramను సురక్షితంగా ఉంచడానికి. మీ వ్యక్తిగత డేటాను అమ్మము."], "139": ["५. सेवा पुरवठादार", "5. சேவை வழங்குநர்கள்", "5. సేవా ప్రదాతలు"], "140": ["आम्ही Google Firebase (लॉग इन आणि डेटाबेस) आणि Cloudinary (फोटो होस्टिंग) वापरतो. अॅप चालवण्यासाठी ते डेटा हाताळतात.", "Google Firebase (உள்நுழைவு, தரவுத்தளம்), Cloudinary (படச் சேமிப்பு) பயன்படுத்துகிறோம். செயலியை இயக்க அவை தரவைக் கையாளுகின்றன.", "Google Firebase (లాగిన్, డేటాబేస్), Cloudinary (ఫోటో హోస్టింగ్) వాడతాం. యాప్ నడపడానికి అవి డేటాను ప్రాసెస్ చేస్తాయి."], "141": ["६. तुमचे पर्याय", "6. உங்கள் தேர்வுகள்", "6. మీ ఎంపికలు"], "142": ["प्रोफाइलमध्ये माहिती किंवा WhatsApp नंबर बदला.", "சுயவிவரத்தில் விவரங்களையோ WhatsApp எண்ணையோ மாற்றலாம்.", "ప్రొఫైల్‌లో వివరాలు లేదా WhatsApp నంబర్ మార్చండి."], "143": ["फोटो इतरांना धूसर दिसण्यासाठी प्रोफाइल थांबवा.", "படம் மங்கலாகத் தெரிய சுயவிவரத்தை இடைநிறுத்துங்கள்.", "ఫోటో మసకగా కనిపించేందుకు ప్రొఫైల్ నిలిపివేయండి."], "144": ["कधीही लॉग आउट करा.", "எப்போது வேண்டுமானாலும் வெளியேறலாம்.", "ఎప్పుడైనా లాగ్ అవుట్ చేయవచ్చు."], "145": ["प्रोफाइलमधून अकाउंट हटवा. प्रोफाइल, नंबर, लाईक आणि विनंत्या काढल्या जातात.", "சுயவிவரத்தில் அக்கவுண்ட்டை நீக்கலாம். சுயவிவரம், எண், விருப்பங்கள், கோரிக்கைகள் அகற்றப்படும்.", "ప్రొఫైల్‌లో అకౌంట్ తొలగించండి. ప్రొఫైల్, నంబర్, లైక్‌లు, అభ్యర్థనలు తొలగిపోతాయి."], "146": ["७. वय", "7. வயது", "7. వయస్సు"], "147": ["Frendygram फक्त १८ व त्याहून अधिक वयाच्या लोकांसाठी आहे.", "Frendygram 18 வயதும் அதற்கு மேலும் உள்ளவர்களுக்கு மட்டுமே.", "Frendygram 18 ఏళ్లు, ఆపై వారికి మాత్రమే."], "148": ["८. सुरक्षा", "8. பாதுகாப்பு", "8. భద్రత"], "149": ["आम्ही डेटा सुरक्षित ठेवण्यासाठी योग्य पावले उचलतो, पण कोणतीही प्रणाली पूर्ण सुरक्षित नसते. WhatsApp नंबर विश्वासू लोकांनाच द्या.", "உங்கள் தரவைப் பாதுகாக்க நியாயமான நடவடிக்கைகள் எடுக்கிறோம்; ஆனால் எந்த அமைப்பும் முழுப் பாதுகாப்பானதல்ல. நம்பகமானவர்களிடம் மட்டும் எண்ணைப் பகிருங்கள்.", "మీ డేటా రక్షణకు తగిన చర్యలు తీసుకుంటాం, కానీ ఏ వ్యవస్థా పూర్తిగా సురక్షితం కాదు. నమ్మకమైనవారికే నంబర్ ఇవ్వండి."], "150": ["९. बदल", "9. மாற்றங்கள்", "9. మార్పులు"], "151": ["धोरण बदलल्यास वरील तारीख बदलेल.", "இக்கொள்கை மாறினால் மேலுள்ள தேதி மாறும்.", "ఈ విధానం మారితే పై తేదీ మారుతుంది."], "152": ["Frendygram वर या. आवडणाऱ्या लोकांना भेटा आणि मित्र बना.", "Frendygram-வில் என்னுடன் சேருங்கள். பிடித்தவர்களைச் சந்தித்து நண்பர்களாகுங்கள்.", "Frendygramలో నాతో చేరండి. నచ్చినవారిని కలిసి స్నేహితులవ్వండి."], "153": ["अटी व ", "விதிமுறைகள் மற்றும் ", "నిబంధనలు మరియు "], "154": ["Firebase मध्ये Email/Password साइन-इन चालू नाही.", "Firebase-இல் Email/Password உள்நுழைவு இயக்கப்படவில்லை.", "Firebaseలో Email/Password సైన్-ఇన్ ఆన్ చేయలేదు."], "155": ["सर्व्हरने प्रोफाइल जतन करू दिली नाही. Firestore नियम तपासा.", "சேவையகம் சுயவிவரத்தைச் சேமிக்க அனுமதிக்கவில்லை. Firestore விதிகளைச் சரிபார்க்கவும்.", "సర్వర్ ప్రొఫైల్ సేవ్ చేయనివ్వలేదు. Firestore నియమాలు చూడండి."], "156": ["अजून विनंत्या नाहीत. पाठवण्यासाठी प्रोफाइलवर विनंती पाठवा दाबा.", "இன்னும் கோரிக்கைகள் இல்லை. அனுப்ப, சுயவிவரத்தில் கோரிக்கை என்பதைத் தட்டவும்.", "ఇంకా అభ్యర్థనలు లేవు. పంపడానికి ప్రొఫైల్‌లో అభ్యర్థన నొక్కండి."]};R.forEach(function(r,i){[].push.apply(r,X[i]||[r[0],r[0],r[0]])});
+L.push('mr','ta','te');N.push('मराठी','தமிழ்','తెలుగు');
+R.push.apply(R,[["Send request", "अनुरोध भेजें", "વિનંતી મોકલો", "درخواست بھیجیں", "অনুরোধ পাঠান", "विनंती पाठवा", "கோரிக்கை அனுப்பு", "అభ్యర్థన పంపండి"], ["India", "भारत", "ભારત", "بھارت", "ভারত", "भारत", "இந்தியா", "భారతదేశం"], ["Jaipur", "जयपुर", "જયપુર", "جے پور", "জয়পুর", "जयपूर", "ஜெய்ப்பூர்", "జైపూర్"]]);
+R.push.apply(R,[["Saving", "सेव हो रहा है", "સેવ થઈ રહ્યું છે", "محفوظ ہو رہا ہے", "সেভ হচ্ছে", "जतन होत आहे", "சேமிக்கிறது", "సేవ్ అవుతోంది"], ["Changing", "बदला जा रहा है", "બદલાઈ રહ્યું છે", "بدلا جا رہا ہے", "বদলানো হচ্ছে", "बदलत आहे", "மாற்றுகிறது", "మారుస్తోంది"], ["Deleting", "मिटाया जा रहा है", "કાઢી રહ્યા છીએ", "حذف ہو رہا ہے", "মোছা হচ্ছে", "हटवत आहे", "நீக்குகிறது", "తొలగిస్తోంది"]]);
+R.push.apply(R,[["Chat","चैट","ચેટ","چیٹ","চ্যাট","चॅट","அரட்டை","చాట్"],["Comment","कमेंट","કોમેન્ટ","تبصرہ","মন্তব্য","कमेंट","கருத்து","కామెంట్"],["Comments", "कमेंट", "કોમેન્ટ", "تبصرے", "মন্তব্য", "कमेंट", "கருத்துகள்", "కామెంట్‌లు"], ["Write a comment", "कमेंट लिखें", "કોમેન્ટ લખો", "تبصرہ لکھیں", "মন্তব্য লিখুন", "कमेंट लिहा", "கருத்து எழுதுங்கள்", "కామెంట్ రాయండి"], ["Post", "भेजें", "મોકલો", "بھیجیں", "পাঠান", "पाठवा", "பதிவிடு", "పోస్ట్ చేయి"], ["Delete", "हटाएँ", "કાઢો", "حذف کریں", "মুছুন", "हटवा", "நீக்கு", "తొలగించు"], ["No comments yet.", "अभी कोई कमेंट नहीं।", "હજી કોઈ કોમેન્ટ નથી.", "ابھی کوئی تبصرہ نہیں۔", "এখনও কোনো মন্তব্য নেই।", "अजून कमेंट नाहीत.", "இன்னும் கருத்துகள் இல்லை.", "ఇంకా కామెంట్‌లు లేవు."], ["Could not load or save the comment. Please try again.", "कमेंट लोड या सेव नहीं हुआ। फिर कोशिश करें।", "કોમેન્ટ લોડ કે સેવ ન થઈ. ફરી પ્રયાસ કરો.", "تبصرہ لوڈ یا محفوظ نہیں ہوا۔ دوبارہ کوشش کریں۔", "মন্তব্য লোড বা সেভ হয়নি। আবার চেষ্টা করুন।", "कमेंट लोड किंवा जतन झाली नाही. पुन्हा प्रयत्न करा.", "கருத்தை ஏற்றவோ சேமிக்கவோ முடியவில்லை. மீண்டும் முயலவும்.", "కామెంట్ లోడ్ లేదా సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి."]]);
+R.push.apply(R,[["Messages", "मैसेज", "મેસેજ", "پیغامات", "মেসেজ", "मेसेज", "செய்திகள்", "సందేశాలు"], ["Message request", "मैसेज रिक्वेस्ट", "મેસેજ રિક્વેસ્ટ", "پیغام کی درخواست", "মেসেজ অনুরোধ", "मेसेज विनंती", "செய்திக் கோரிக்கை", "సందేశ అభ్యర్థన"], ["Write a message", "मैसेज लिखें", "મેસેજ લખો", "پیغام لکھیں", "মেসেজ লিখুন", "मेसेज लिहा", "செய்தி எழுதுங்கள்", "సందేశం రాయండి"], ["Send", "भेजें", "મોકલો", "بھیجیں", "পাঠান", "पाठवा", "அனுப்பு", "పంపండి"], ["Decline", "अस्वीकार करें", "નકારો", "مسترد کریں", "প্রত্যাখ্যান", "नाकारा", "நிராகரி", "తిరస్కరించు"], ["Block", "ब्लॉक करें", "બ્લૉક કરો", "بلاک کریں", "ব্লক করুন", "ब्लॉक करा", "தடு", "బ్లాక్ చేయి"], ["Unblock", "अनब्लॉक करें", "અનબ્લૉક કરો", "ان بلاک کریں", "আনব্লক করুন", "अनब्लॉक करा", "தடை நீக்கு", "అన్‌బ్లాక్ చేయి"], ["No messages yet.", "अभी कोई मैसेज नहीं।", "હજી કોઈ મેસેજ નથી.", "ابھی کوئی پیغام نہیں۔", "এখনও কোনো মেসেজ নেই।", "अजून मेसेज नाहीत.", "இன்னும் செய்திகள் இல்லை.", "ఇంకా సందేశాలు లేవు."], ["Request sent. Wait for approval.", "रिक्वेस्ट भेज दी। मंज़ूरी का इंतज़ार करें।", "રિક્વેસ્ટ મોકલી. મંજૂરીની રાહ જુઓ.", "درخواست بھیج دی۔ منظوری کا انتظار کریں۔", "অনুরোধ পাঠানো হয়েছে। অনুমোদনের অপেক্ষা করুন।", "विनंती पाठवली. मंजुरीची वाट पहा.", "கோரிக்கை அனுப்பப்பட்டது. ஒப்புதலுக்குக் காத்திருங்கள்.", "అభ్యర్థన పంపబడింది. ఆమోదం కోసం వేచి ఉండండి."], ["You can’t message this person.", "आप इन्हें मैसेज नहीं भेज सकते।", "તમે આમને મેસેજ મોકલી શકતા નથી.", "آپ انہیں پیغام نہیں بھیج سکتے۔", "আপনি এঁকে মেসেজ পাঠাতে পারবেন না।", "तुम्ही यांना मेसेज पाठवू शकत नाही.", "இவருக்குச் செய்தி அனுப்ப முடியாது.", "వీరికి సందేశం పంపలేరు."], ["Could not send or load. Please try again.", "भेज या लोड नहीं हो सका। फिर कोशिश करें।", "મોકલી કે લોડ ન થઈ શક્યું. ફરી પ્રયાસ કરો.", "بھیجا یا لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔", "পাঠানো বা লোড করা যায়নি। আবার চেষ্টা করুন।", "पाठवता किंवा लोड करता आले नाही. पुन्हा प्रयत्न करा.", "அனுப்பவோ ஏற்றவோ முடியவில்லை. மீண்டும் முயலவும்.", "పంపడం లేదా లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి."]]);
+R.filter(function(r){return r[0].indexOf('You will sign in with this number and your PIN. It is shown')===0}).forEach(function(r){R.push(r.map(function(v){return (v.match(/^.*?[.।۔]/)||[v])[0]}))});
+R.push.apply(R,[["Updated: 27 December 2026", "अपडेट: 27 दिसंबर 2026", "અપડેટ: 27 ડિસેમ્બર 2026", "اپ ڈیٹ: 27 دسمبر 2026", "আপডেট: ২৭ ডিসেম্বর ২০২৬", "अपडेट: 27 डिसेंबर 2026", "புதுப்பிப்பு: 27 டிசம்பர் 2026", "అప్‌డేట్: 27 డిసెంబర్ 2026"], ["1. Who is Frendygram for?", "1. Frendygram किसके लिए है?", "1. Frendygram કોના માટે છે?", "1. Frendygram کس کے لیے ہے؟", "1. Frendygram কাদের জন্য?", "1. Frendygram कोणासाठी आहे?", "1. Frendygram யாருக்கானது?", "1. Frendygram ఎవరి కోసం?"], ["Only for people aged 18 or older. Children must not use it.", "सिर्फ़ 18 साल या उससे ज़्यादा उम्र के लोगों के लिए। छोटे बच्चे इसका इस्तेमाल न करें।", "ફક્ત 18 વર્ષ કે તેથી વધુ ઉંમરના લોકો માટે. નાનાં બાળકો તેનો ઉપયોગ ન કરે.", "صرف 18 سال یا اس سے زیادہ عمر کے لوگوں کے لیے۔ بچے اسے استعمال نہ کریں۔", "শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য। শিশুরা এটি ব্যবহার করবে না।", "फक्त 18 वर्षे किंवा त्याहून अधिक वयाच्या लोकांसाठी. लहान मुलांनी वापरू नये.", "18 வயது அல்லது அதற்கு மேற்பட்டவர்களுக்கு மட்டும். குழந்தைகள் பயன்படுத்தக் கூடாது.", "18 ఏళ్లు లేదా అంతకంటే ఎక్కువ వయసు ఉన్నవారికి మాత్రమే. పిల్లలు ఉపయోగించకూడదు."], ["2. What data does Frendygram collect from you?", "2. Frendygram आपसे क्या डेटा लेता है?", "2. Frendygram તમારી પાસેથી કયો ડેટા લે છે?", "2. Frendygram آپ سے کون سا ڈیٹا لیتا ہے؟", "2. Frendygram আপনার কাছ থেকে কী তথ্য নেয়?", "2. Frendygram तुमच्याकडून कोणता डेटा घेते?", "2. Frendygram உங்களிடமிருந்து என்ன தரவைப் பெறுகிறது?", "2. Frendygram మీ నుండి ఏ డేటా తీసుకుంటుంది?"], ["Name, gender, age, city, country, About me, photo, WhatsApp number and PIN.", "नाम, जेंडर, उम्र, शहर, देश, परिचय, फ़ोटो, WhatsApp नंबर और PIN।", "નામ, જેન્ડર, ઉંમર, શહેર, દેશ, પરિચય, ફોટો, WhatsApp નંબર અને PIN.", "نام، جنس، عمر، شہر، ملک، تعارف، تصویر، WhatsApp نمبر اور PIN۔", "নাম, লিঙ্গ, বয়স, শহর, দেশ, পরিচিতি, ছবি, WhatsApp নম্বর ও PIN।", "नाव, लिंग, वय, शहर, देश, परिचय, फोटो, WhatsApp नंबर आणि PIN.", "பெயர், பாலினம், வயது, நகரம், நாடு, அறிமுகம், புகைப்படம், WhatsApp எண் மற்றும் PIN.", "పేరు, లింగం, వయసు, నగరం, దేశం, పరిచయం, ఫోటో, WhatsApp నంబర్ మరియు PIN."], ["3. How does Frendygram use your data?", "3. Frendygram आपका डेटा कैसे इस्तेमाल करता है?", "3. Frendygram તમારા ડેટાનો ઉપયોગ કેવી રીતે કરે છે?", "3. Frendygram آپ کا ڈیٹا کیسے استعمال کرتا ہے؟", "3. Frendygram আপনার তথ্য কীভাবে ব্যবহার করে?", "3. Frendygram तुमचा डेटा कसा वापरते?", "3. Frendygram உங்கள் தரவை எப்படிப் பயன்படுத்துகிறது?", "3. Frendygram మీ డేటాను ఎలా ఉపయోగిస్తుంది?"], ["To run your account, show your profile, deliver requests and keep the app safe.", "आपका अकाउंट चलाने, प्रोफ़ाइल दिखाने, रिक्वेस्ट पहुँचाने और ऐप को सुरक्षित रखने के लिए।", "તમારું એકાઉન્ટ ચલાવવા, પ્રોફાઇલ બતાવવા, રિક્વેસ્ટ પહોંચાડવા અને ઍપને સુરક્ષિત રાખવા માટે.", "آپ کا اکاؤنٹ چلانے، پروفائل دکھانے، درخواستیں پہنچانے اور ایپ کو محفوظ رکھنے کے لیے۔", "আপনার অ্যাকাউন্ট চালাতে, প্রোফাইল দেখাতে, অনুরোধ পৌঁছাতে এবং অ্যাপ নিরাপদ রাখতে।", "तुमचे खाते चालवण्यासाठी, प्रोफाइल दाखवण्यासाठी, रिक्वेस्ट पोहोचवण्यासाठी आणि ॲप सुरक्षित ठेवण्यासाठी.", "உங்கள் கணக்கை இயக்கவும், சுயவிவரத்தைக் காட்டவும், கோரிக்கைகளை அனுப்பவும், செயலியைப் பாதுகாக்கவும்.", "మీ ఖాతాను నడపడానికి, ప్రొఫైల్ చూపడానికి, రిక్వెస్ట్‌లు చేరవేయడానికి, యాప్‌ను సురక్షితంగా ఉంచడానికి."], ["4. Where does Frendygram save your data?", "4. Frendygram आपका डेटा कहाँ सेव करता है?", "4. Frendygram તમારો ડેટા ક્યાં સેવ કરે છે?", "4. Frendygram آپ کا ڈیٹا کہاں محفوظ کرتا ہے؟", "4. Frendygram আপনার তথ্য কোথায় রাখে?", "4. Frendygram तुमचा डेटा कुठे सेव्ह करते?", "4. Frendygram உங்கள் தரவை எங்கே சேமிக்கிறது?", "4. Frendygram మీ డేటాను ఎక్కడ సేవ్ చేస్తుంది?"], ["Your data is kept on our secure server, and its safety is taken care of. We do not sell or give it to any advertising company or anyone else.", "आपका डेटा हमारे सुरक्षित सर्वर पर रखा जाता है, और उसकी सुरक्षा का पूरा ध्यान रखा जाता है। हम इसे किसी विज्ञापन कंपनी या किसी और को बेचते या देते नहीं।", "તમારો ડેટા અમારા સુરક્ષિત સર્વર પર રાખવામાં આવે છે અને તેની સુરક્ષાનું પૂરું ધ્યાન રાખવામાં આવે છે. અમે તે કોઈ જાહેરાત કંપની કે બીજા કોઈને વેચતા કે આપતા નથી.", "آپ کا ڈیٹا ہمارے محفوظ سرور پر رکھا جاتا ہے اور اس کی حفاظت کا پورا خیال رکھا جاتا ہے۔ ہم اسے کسی اشتہاری کمپنی یا کسی اور کو نہ بیچتے ہیں نہ دیتے ہیں۔", "আপনার তথ্য আমাদের সুরক্ষিত সার্ভারে রাখা হয় এবং তার নিরাপত্তার পুরো খেয়াল রাখা হয়। আমরা তা কোনো বিজ্ঞাপন সংস্থা বা অন্য কাউকে বিক্রি করি না বা দিই না।", "तुमचा डेटा आमच्या सुरक्षित सर्व्हरवर ठेवला जातो आणि त्याच्या सुरक्षेची पूर्ण काळजी घेतली जाते. आम्ही तो कोणत्याही जाहिरात कंपनीला किंवा इतर कोणाला विकत किंवा देत नाही.", "உங்கள் தரவு எங்கள் பாதுகாப்பான சர்வரில் வைக்கப்படுகிறது; அதன் பாதுகாப்பு கவனிக்கப்படுகிறது. அதை எந்த விளம்பர நிறுவனத்திற்கோ வேறு யாருக்கோ விற்பதோ கொடுப்பதோ இல்லை.", "మీ డేటా మా సురక్షిత సర్వర్‌లో ఉంటుంది, దాని భద్రతను జాగ్రత్తగా చూసుకుంటాం. దాన్ని ఏ ప్రకటనల సంస్థకూ లేదా ఇతరులకూ అమ్మము, ఇవ్వము."], ["5. How do you manage your data on Frendygram?", "5. Frendygram पर आप अपना डेटा कैसे मैनेज करते हैं?", "5. Frendygram પર તમે તમારો ડેટા કેવી રીતે મેનેજ કરો છો?", "5. Frendygram پر آپ اپنا ڈیٹا کیسے سنبھالتے ہیں؟", "5. Frendygram-তে আপনি আপনার তথ্য কীভাবে পরিচালনা করেন?", "5. Frendygram वर तुम्ही तुमचा डेटा कसा सांभाळता?", "5. Frendygram-வில் உங்கள் தரவை எப்படி நிர்வகிப்பது?", "5. Frendygramలో మీ డేటాను ఎలా నిర్వహిస్తారు?"], ["Your data is in your control. You can edit it, log out or delete it permanently whenever you like.", "आपका डेटा आपके कंट्रोल में रहता है। आप जब चाहें एडिट कर सकते हैं, लॉग आउट कर सकते हैं या परमानेंटली डिलीट कर सकते हैं।", "તમારો ડેટા તમારા કંટ્રોલમાં રહે છે. તમે જ્યારે ઇચ્છો ત્યારે એડિટ, લૉગ આઉટ અથવા કાયમ માટે ડિલીટ કરી શકો છો.", "آپ کا ڈیٹا آپ کے کنٹرول میں رہتا ہے۔ آپ جب چاہیں ترمیم، لاگ آؤٹ یا مستقل ڈیلیٹ کر سکتے ہیں۔", "আপনার তথ্য আপনার নিয়ন্ত্রণে থাকে। যখন খুশি সম্পাদনা, লগ আউট বা স্থায়ীভাবে মুছে ফেলতে পারেন।", "तुमचा डेटा तुमच्या नियंत्रणात राहतो. तुम्ही केव्हाही बदल, लॉग आउट किंवा कायमचे डिलीट करू शकता.", "உங்கள் தரவு உங்கள் கட்டுப்பாட்டில் உள்ளது. எப்போது வேண்டுமானாலும் திருத்தலாம், வெளியேறலாம் அல்லது நிரந்தரமாக நீக்கலாம்.", "మీ డేటా మీ నియంత్రణలో ఉంటుంది. ఎప్పుడైనా ఎడిట్, లాగ్ అవుట్ లేదా శాశ్వతంగా డిలీట్ చేయవచ్చు."], ["6. Who does Frendygram show your WhatsApp number to?", "6. Frendygram आपका WhatsApp नंबर किसे दिखाता है?", "6. Frendygram તમારો WhatsApp નંબર કોને બતાવે છે?", "6. Frendygram آپ کا WhatsApp نمبر کسے دکھاتا ہے؟", "6. Frendygram আপনার WhatsApp নম্বর কাকে দেখায়?", "6. Frendygram तुमचा WhatsApp नंबर कोणाला दाखवते?", "6. Frendygram உங்கள் WhatsApp எண்ணை யாருக்குக் காட்டுகிறது?", "6. Frendygram మీ WhatsApp నంబర్‌ను ఎవరికి చూపిస్తుంది?"], ["Your number stays private. No one can see it until you accept their request.", "आपका नंबर निजी रहता है। जब तक आप रिक्वेस्ट स्वीकार नहीं करते, वह किसी को नहीं दिखता।", "તમારો નંબર ખાનગી રહે છે. તમે રિક્વેસ્ટ સ્વીકારો નહીં ત્યાં સુધી તે કોઈને દેખાતો નથી.", "آپ کا نمبر نجی رہتا ہے۔ جب تک آپ درخواست قبول نہ کریں، وہ کسی کو نظر نہیں آتا۔", "আপনার নম্বর গোপন থাকে। আপনি অনুরোধ গ্রহণ না করা পর্যন্ত কেউ তা দেখতে পায় না।", "तुमचा नंबर खाजगी राहतो. तुम्ही रिक्वेस्ट स्वीकारेपर्यंत तो कोणालाही दिसत नाही.", "உங்கள் எண் தனிப்பட்டதாக இருக்கும். நீங்கள் கோரிக்கையை ஏற்கும் வரை யாருக்கும் தெரியாது.", "మీ నంబర్ ప్రైవేట్‌గా ఉంటుంది. మీరు రిక్వెస్ట్ అంగీకరించే వరకు ఎవరికీ కనిపించదు."], ["7. Who does Frendygram show your profile to?", "7. Frendygram आपकी प्रोफ़ाइल किसे दिखाता है?", "7. Frendygram તમારી પ્રોફાઇલ કોને બતાવે છે?", "7. Frendygram آپ کی پروفائل کسے دکھاتا ہے؟", "7. Frendygram আপনার প্রোফাইল কাকে দেখায়?", "7. Frendygram तुमची प्रोफाइल कोणाला दाखवते?", "7. Frendygram உங்கள் சுயவிவரத்தை யாருக்குக் காட்டுகிறது?", "7. Frendygram మీ ప్రొఫైల్‌ను ఎవరికి చూపిస్తుంది?"], ["Other Frendygram users can see your name, age, city, country, About me and photo. You can pause your profile to blur your photo.", "आपका नाम, उम्र, शहर, देश, परिचय और फ़ोटो Frendygram के दूसरे यूज़र देख सकते हैं। चाहें तो प्रोफ़ाइल पॉज़ करके फ़ोटो धुँधली कर सकते हैं।", "Frendygram ના બીજા યુઝર તમારું નામ, ઉંમર, શહેર, દેશ, પરિચય અને ફોટો જોઈ શકે છે. ઇચ્છો તો પ્રોફાઇલ પૉઝ કરીને ફોટો ધૂંધળો કરી શકો છો.", "Frendygram کے دوسرے صارف آپ کا نام، عمر، شہر، ملک، تعارف اور تصویر دیکھ سکتے ہیں۔ چاہیں تو پروفائل روک کر تصویر دھندلی کر سکتے ہیں۔", "Frendygram-র অন্য ব্যবহারকারীরা আপনার নাম, বয়স, শহর, দেশ, পরিচিতি ও ছবি দেখতে পারেন। চাইলে প্রোফাইল পজ করে ছবি ঝাপসা করতে পারেন।", "Frendygram चे इतर युजर तुमचे नाव, वय, शहर, देश, परिचय आणि फोटो पाहू शकतात. हवे असल्यास प्रोफाइल पॉज करून फोटो धूसर करू शकता.", "பிற Frendygram பயனர்கள் உங்கள் பெயர், வயது, நகரம், நாடு, அறிமுகம், புகைப்படம் ஆகியவற்றைப் பார்க்கலாம். சுயவிவரத்தை இடைநிறுத்தி புகைப்படத்தை மங்கலாக்கலாம்.", "ఇతర Frendygram యూజర్లు మీ పేరు, వయసు, నగరం, దేశం, పరిచయం, ఫోటో చూడగలరు. ప్రొఫైల్‌ను పాజ్ చేసి ఫోటోను మసకగా చేయవచ్చు."], ["8. How to keep your number and profile picture safe on Frendygram?", "8. Frendygram पर नंबर और प्रोफ़ाइल पिक्चर को सुरक्षित कैसे रखें?", "8. Frendygram પર નંબર અને પ્રોફાઇલ પિક્ચર કેવી રીતે સુરક્ષિત રાખવાં?", "8. Frendygram پر نمبر اور پروفائل تصویر محفوظ کیسے رکھیں؟", "8. Frendygram-তে নম্বর ও প্রোফাইল ছবি কীভাবে নিরাপদ রাখবেন?", "8. Frendygram वर नंबर आणि प्रोफाइल पिक्चर सुरक्षित कसे ठेवाल?", "8. Frendygram-வில் எண்ணையும் சுயவிவரப் படத்தையும் எப்படிப் பாதுகாப்பது?", "8. Frendygramలో నంబర్, ప్రొఫైల్ పిక్చర్‌ను సురక్షితంగా ఎలా ఉంచాలి?"], ["We keep your profile picture and WhatsApp number limited to your friends. If you accept someone you don't know or don't want to connect with, unfriend them right away. Otherwise they can see your profile picture, even if it is hidden, and your WhatsApp number.", "हम आपकी प्रोफ़ाइल पिक्चर और WhatsApp नंबर आपके फ्रेंड्स तक ही सीमित रखते हैं। अगर आपने किसी ऐसे व्यक्ति को स्वीकार कर लिया जिसे आप नहीं जानते या जिससे जुड़ना नहीं चाहते, तो तुरंत उसे अनफ़्रेंड कर दें। वरना प्रोफ़ाइल पिक्चर हाइड होने पर भी वह उसे देख सकता है, और आपका WhatsApp नंबर भी।", "અમે તમારું પ્રોફાઇલ પિક્ચર અને WhatsApp નંબર તમારા ફ્રેન્ડ્સ સુધી જ સીમિત રાખીએ છીએ. જો તમે અજાણી કે જેની સાથે જોડાવું ન હોય તેવી વ્યક્તિને સ્વીકારી લો, તો તરત અનફ્રેન્ડ કરો. નહીંતર પ્રોફાઇલ પિક્ચર છુપાયેલું હોવા છતાં તે જોઈ શકે છે, અને તમારો WhatsApp નંબર પણ.", "ہم آپ کی پروفائل تصویر اور WhatsApp نمبر آپ کے دوستوں تک ہی محدود رکھتے ہیں۔ اگر آپ کسی انجان یا ایسے شخص کو قبول کر لیں جس سے جڑنا نہیں چاہتے، تو فوراً ان فرینڈ کریں۔ ورنہ وہ چھپی ہوئی پروفائل تصویر بھی دیکھ سکتا ہے، اور آپ کا WhatsApp نمبر بھی۔", "আমরা আপনার প্রোফাইল ছবি ও WhatsApp নম্বর আপনার বন্ধুদের মধ্যেই সীমিত রাখি। অচেনা বা যার সঙ্গে যুক্ত হতে চান না এমন কাউকে গ্রহণ করলে, সঙ্গে সঙ্গে আনফ্রেন্ড করুন। নইলে লুকানো থাকলেও তিনি আপনার প্রোফাইল ছবি, আর WhatsApp নম্বরও দেখতে পারেন।", "आम्ही तुमचे प्रोफाइल पिक्चर आणि WhatsApp नंबर तुमच्या फ्रेंड्सपुरतेच मर्यादित ठेवतो. अनोळखी किंवा जोडले जायचे नसलेल्या व्यक्तीला स्वीकारल्यास लगेच अनफ्रेंड करा. नाहीतर प्रोफाइल पिक्चर लपवलेले असूनही ती व्यक्ती ते पाहू शकते, आणि तुमचा WhatsApp नंबरही.", "உங்கள் சுயவிவரப் படமும் WhatsApp எண்ணும் உங்கள் நண்பர்களுக்குள் மட்டுமே இருக்கும்படி வைக்கிறோம். தெரியாதவரையோ இணைய விரும்பாதவரையோ ஏற்றுவிட்டால் உடனே நட்பை நீக்குங்கள். இல்லையெனில் படம் மறைக்கப்பட்டிருந்தாலும் அவர் பார்க்கலாம், உங்கள் WhatsApp எண்ணையும்.", "మీ ప్రొఫైల్ పిక్చర్, WhatsApp నంబర్‌ను మీ ఫ్రెండ్స్ వరకే పరిమితం చేస్తాం. తెలియని లేదా కనెక్ట్ కావడం ఇష్టం లేని వ్యక్తిని అంగీకరిస్తే వెంటనే అన్‌ఫ్రెండ్ చేయండి. లేదంటే పిక్చర్ దాచి ఉన్నా వారు చూడగలరు, మీ WhatsApp నంబర్ కూడా."], ["9. Frendygram Privacy Policy updates", "9. Frendygram प्राइवेसी पॉलिसी अपडेट", "9. Frendygram પ્રાઇવસી પૉલિસી અપડેટ", "9. Frendygram رازداری پالیسی اپ ڈیٹ", "9. Frendygram গোপনীয়তা নীতির আপডেট", "9. Frendygram प्रायव्हसी पॉलिसी अपडेट", "9. Frendygram தனியுரிமைக் கொள்கை புதுப்பிப்பு", "9. Frendygram ప్రైవసీ పాలసీ అప్‌డేట్"], ["Our Privacy Policy is updated from time to time. With every change we also update the date.", "हमारी प्राइवेसी पॉलिसी समय-समय पर अपडेट होती रहती है। हर बदलाव के साथ हम अपडेट की तारीख़ भी अपडेट करते हैं।", "અમારી પ્રાઇવસી પૉલિસી સમયાંતરે અપડેટ થાય છે. દરેક ફેરફાર સાથે અમે તારીખ પણ અપડેટ કરીએ છીએ.", "ہماری رازداری پالیسی وقتاً فوقتاً اپ ڈیٹ ہوتی ہے۔ ہر تبدیلی کے ساتھ ہم تاریخ بھی اپ ڈیٹ کرتے ہیں۔", "আমাদের গোপনীয়তা নীতি সময়ে সময়ে আপডেট হয়। প্রতিটি পরিবর্তনের সঙ্গে আমরা তারিখও আপডেট করি।", "आमची प्रायव्हसी पॉलिसी वेळोवेळी अपडेट होते. प्रत्येक बदलासोबत आम्ही तारीखही अपडेट करतो.", "எங்கள் தனியுரிமைக் கொள்கை அவ்வப்போது புதுப்பிக்கப்படும். ஒவ்வொரு மாற்றத்துடனும் தேதியையும் புதுப்பிக்கிறோம்.", "మా ప్రైవసీ పాలసీ ఎప్పటికప్పుడు అప్‌డేట్ అవుతుంది. ప్రతి మార్పుతో తేదీని కూడా అప్‌డేట్ చేస్తాం."], ["10. How to contact Frendygram?", "10. Frendygram से संपर्क कैसे करें?", "10. Frendygram નો સંપર્ક કેવી રીતે કરવો?", "10. Frendygram سے رابطہ کیسے کریں؟", "10. Frendygram-র সঙ্গে কীভাবে যোগাযোগ করবেন?", "10. Frendygram शी संपर्क कसा साधाल?", "10. Frendygram-வை எப்படித் தொடர்பு கொள்வது?", "10. Frendygramను ఎలా సంప్రదించాలి?"], ["For any privacy question or complaint, email us: support@example.com", "प्राइवेसी से जुड़ा कोई भी सवाल या शिकायत हो, तो हमें ईमेल करें: support@example.com", "પ્રાઇવસી વિશે કોઈ પણ સવાલ કે ફરિયાદ હોય તો અમને ઈમેલ કરો: support@example.com", "رازداری سے متعلق کوئی سوال یا شکایت ہو تو ہمیں ای میل کریں: support@example.com", "গোপনীয়তা নিয়ে কোনো প্রশ্ন বা অভিযোগ থাকলে আমাদের ইমেল করুন: support@example.com", "प्रायव्हसीबद्दल कोणताही प्रश्न किंवा तक्रार असल्यास आम्हाला ईमेल करा: support@example.com", "தனியுரிமை குறித்த கேள்வி அல்லது புகார் இருந்தால் மின்னஞ்சல் செய்யுங்கள்: support@example.com", "ప్రైవసీపై ప్రశ్న లేదా ఫిర్యాదు ఉంటే మాకు ఈమెయిల్ చేయండి: support@example.com"]]);
+R.forEach(function(r){tr[r[0]]=r;r.forEach(function(v){en[v]=r[0]})});
+cur=L.indexOf('hi');try{var sv=L.indexOf(localStorage.getItem('milora_lang2'));if(sv>-1)cur=sv}catch(e){}
+var SKIP='script,style,select.lp,.who,.cm-n,.cm-t,.about p,.pf-card p,.info b,.logo,textarea,#langPick',css=document.head.appendChild(document.createElement('style'));
+var KEYS=Object.keys(en).filter(function(k){return k.length>12}).sort(function(a,b){return b.length-a.length});
+var QS=['Questions:','सवाल:','પ્રશ્નો:','سوالات:','প্রশ্ন:','प्रश्न:','கேள்விகள்:','ప్రశ్నలు:'];
+function word(v){var k=v.trim(),e=en[k];for(var q=0;q<QS.length;q++){if(v.indexOf(QS[q])===0&&q!==cur)return QS[cur]+v.slice(QS[q].length)}if(e)return v.replace(k,function(){return tr[e][cur]});
+ if(cur===0&&!/[^\x00-\x7F]/.test(v))return v;
+ for(var i=0;i<KEYS.length;i++){var j=v.indexOf(KEYS[i]);if(j>-1)return v.slice(0,j)+tr[en[KEYS[i]]][cur]+v.slice(j+KEYS[i].length)}
+ return v}
+var CC={};try{var D=new Intl.DisplayNames(['en'],{type:'region'}),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';for(var i=0;i<676;i++){var c=A[i/26|0]+A[i%26],m=D.of(c);if(m!==c&&!CC[m])CC[m]=c}CC['Hong Kong']='HK';CC.Myanmar='MM';CC.Turkey='TR'}catch(e){}
+function text(n){var p=n.parentElement;if(!p||p.closest(SKIP))return;if(p.tagName==='LI'&&p.closest('#cList')){var li=p.dataset.n;if(n===p.firstChild&&CC[li]){var x=cur?new Intl.DisplayNames([L[cur]],{type:'region'}).of(CC[li]):li;if(n.nodeValue!==x)n.nodeValue=x}return}var v=word(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+function walk(n){if(n.nodeType===3){text(n);return}if(n.nodeType!==1)return;
+ var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),t;while((t=w.nextNode()))text(t);
+ [n].concat([].slice.call(n.querySelectorAll('[placeholder]'))).forEach(function(x){var h=x.getAttribute('placeholder');if(h)x.setAttribute('placeholder',word(h))})}
+function set(i){cur=i;try{localStorage.setItem('milora_lang2',L[i])}catch(e){}
+ document.documentElement.lang=L[i];walk(document.body);
+ css.textContent=[['#tHome','Home'],['#tLike','Likes'],['#tFr','Friends'],['#pfBtn','Profile'],['#bPass','Chat'],['#bPrev','View'],['[data-k="bPass"]','Chat'],['[data-k="bPrev"]','View']].map(function(a){return a[0]+'::after{content:"'+tr[a[1]][i]+'"!important}'}).join('');
+ document.querySelectorAll('select.lp').forEach(function(s){s.value=i})}
+var ORDER=[L.indexOf('hi'),L.indexOf('en')];L.forEach(function(x,i){if(ORDER.indexOf(i)<0)ORDER.push(i)});
+document.head.appendChild(document.createElement('style')).textContent='body:has(#tHome[aria-pressed="false"]) .topbar .lang{display:none}';
+var HOSTS=[['.topbar',0]];
+HOSTS.forEach(function(x){var h=document.querySelector(x[0]);if(!h)return;
+ if(getComputedStyle(h).position==='static')h.style.position='relative';
+ var d=document.createElement('label');d.className='lang'+(x[1]?' rt':'');
+ d.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select class="lp" aria-label="Language">'+ORDER.map(function(i){return '<option value="'+i+'">'+N[i]+'</option>'}).join('')+'</select>';
+ h.appendChild(d);d.querySelector('select').onchange=function(){set(+this.value)}});
+new MutationObserver(function(m){m.forEach(function(x){if(x.type==='characterData')text(x.target);else x.addedNodes.forEach(walk)})}).observe(document.body,{childList:true,subtree:true,characterData:true});
+set(cur);
+/* शुरू करें -> भाषा स्क्रीन -> साइन अप */
+var st=document.head.appendChild(document.createElement('style'));
+st.textContent='#langPick{position:fixed;inset:0;z-index:90;background:var(--surface);color:var(--ink);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}#langPick>div{max-width:390px;margin:auto}#langPick h2{font-size:22px;margin:16px 0}#langPick button{display:block;width:100%;margin-bottom:10px;padding:15px;border:1.5px solid var(--line);border-radius:16px;background:none;color:inherit;font:inherit;font-size:17px;font-weight:600;text-align:start;cursor:pointer}#langPick button[aria-pressed="true"]{border-color:var(--green);background:var(--soft)}#signup{position:relative}#langPick .back-c,#signup>.back-c{display:grid;place-items:center;position:absolute;left:10px;top:calc(8px + env(safe-area-inset-top,0px));z-index:6;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}#langPick h2{margin-top:58px}';
+function pickLang(){
+  var o=document.createElement('div');o.id='langPick';
+  o.innerHTML='<div><button type="button" class="back-c" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M15 5l-7 7 7 7"/></svg></button><h2>अपनी भाषा चुनें<br>Choose your language</h2>'+ORDER.map(function(i){return '<button type="button" data-i="'+i+'" aria-pressed="'+(i===cur)+'">'+N[i]+'</button>'}).join('')+'</div>';
+  o.onclick=function(e){var b=e.target.closest('button');if(!b)return;o.remove();if(b.dataset.i===undefined){window.showScreen('welcome');return}set(+b.dataset.i);window.showScreen('signup')};
+  document.body.appendChild(o);
+}
+var sb=document.createElement('button');sb.type='button';sb.className='back-c';sb.setAttribute('aria-label','Back');sb.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M15 5l-7 7 7 7"/></svg>';sb.onclick=pickLang;
+var su=document.getElementById('signup');if(su)su.appendChild(sb);
+window.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#startBtn')){e.stopPropagation();e.preventDefault();pickLang()}},true);
+var _ss=window.showScreen;if(_ss)window.showScreen=function(id){_ss(id);walk(document.body)};
+})();</script>
+<script>
+/* ऐप खुलने पर कार्ड के दोनों किनारों पर 1 सेकंड चमकते < > */
+(function(){
+  var tries=0;
+  var t=setInterval(function(){
+    if(++tries>100){clearInterval(t);return}
+    var card=Array.prototype.find.call(document.querySelectorAll('.card'),function(c){
+      var r=c.getBoundingClientRect();
+      if(!r.width||!c.querySelector('.photo'))return false;
+      var hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/3);
+      return hit&&c.contains(hit);
+    });
+    if(!card)return;
+    clearInterval(t);
+    var r=card.querySelector('.photo').getBoundingClientRect();
+    var y=(Math.max(r.top,0)+Math.min(r.bottom,innerHeight))/2;
+    ['M15 4l-8 8 8 8','M9 4l8 8-8 8'].forEach(function(d,i){
+      var e=document.createElement('div');
+      e.className='sw-ar';e.setAttribute('aria-hidden','true');
+      e.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+      e.style.top=(y-24)+'px';
+      e.style[i?'right':'left']='0';
+      e.style.borderRadius=i?'24px 0 0 24px':'0 24px 24px 0';
+      document.body.appendChild(e);
+      setTimeout(function(){e.remove()},1000);
+    });
+  },300);
+})();
+</script>
+<style>.cm-head .icon-btn.cm-back{flex:none;width:40px;height:40px;margin:0;padding:0;background:none;opacity:1;color:var(--ink)}</style>
+<script>
+/* phone back button / swipe: go back one step at a time */
+(function(){
+ var trail=[],skip=false,timer;
+ function el(i){return document.getElementById(i)}
+ function key(){
+  if(el('langPick'))return 'langPick';
+  var sh=el('sheet');if(sh&&!sh.hidden)return el('cmActs')?'chat':el('cmList')?'inbox':'sheet';
+  var ids=['previewApp','policyApp','editApp','profileApp','loginApp','signup'];
+  for(var i=0;i<ids.length;i++){var s=el(ids[i]);if(s&&!s.hidden)return ids[i]}
+  var p=el('panel');if(el('homeApp')&&!el('homeApp').hidden&&p&&!p.hidden&&typeof setView==='function')return 'panel';
+  return '';
+ }
+ function sync(){
+  if(skip)return;
+  var k=key(),at=trail.indexOf(k),n=0;
+  if(!k){n=trail.length;trail=[]}
+  else if(at>-1){n=trail.length-1-at;trail.length=at+1}
+  else{trail.push(k);history.pushState({step:trail.length},'');return}
+  if(n){skip=true;history.go(-n)}
+ }
+ function back(){
+  var k=key(),b;
+  if(k==='panel'){setView(view);return}
+  if(k==='langPick')b=document.querySelector('#langPick .back-c');
+  else if(k==='signup')b=document.querySelector('#signup>.back-c');
+  else if(k==='chat'||k==='inbox'||k==='sheet')b=el('cmX')||document.querySelector('#sheet [data-act="close"]');
+  else if(k)b=document.querySelector('#'+k+' .icon-btn[aria-label="Back"]');
+  if(b)b.click();
+  else if(k==='sheet'&&!lockSheet)closeSheet();
+ }
+ window.addEventListener('popstate',function(){
+  if(skip){skip=false;sync();return}
+  if(!trail.length)return;
+  trail.pop();back();setTimeout(sync,50);
+ });
+ new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(sync,30)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+ sync();
+})();
+</script>
+</body>
+</html>
