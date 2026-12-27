@@ -982,18 +982,55 @@ gu:['એકાઉન્ટ બની ગયું','PIN ભૂલી જાઓ �
 ur:['اکاؤنٹ بن گیا','PIN بھولنے پر لاگ ان کے لیے Google سے جوڑیں','Google سے جوڑیں','بعد میں','Google نہیں جڑا۔ دوبارہ کوشش کریں۔','یہ Google اکاؤنٹ کسی پروفائل سے نہیں جڑا۔','Google سے لاگ ان نہیں ہوا۔ دوبارہ کوشش کریں۔','Google سے لاگ ان کریں'],
 bn:['অ্যাকাউন্ট তৈরি হয়েছে','PIN ভুলে গেলে লগ ইনের জন্য Google যুক্ত করুন','Google যুক্ত করুন','পরে','Google যুক্ত হয়নি। আবার চেষ্টা করুন।','এই Google অ্যাকাউন্ট কোনো প্রোফাইলের সাথে যুক্ত নয়।','Google দিয়ে লগ ইন হয়নি। আবার চেষ্টা করুন।','Google দিয়ে লগ ইন করুন']};
 function gt(){var l='hi';try{l=localStorage.getItem('milora_lang2')||'hi'}catch(e){}return GT[l]||GT.hi}
-function offerGoogle(){
- var t=gt(),o=document.createElement('div'),css='width:100%;padding:15px;border-radius:14px;font:inherit;font-weight:700;margin-top:12px;';
- o.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.5);display:flex;align-items:flex-end';
- o.innerHTML='<div style="width:100%;background:var(--surface);color:var(--ink);border-radius:22px 22px 0 0;padding:24px 20px;text-align:center"><h3></h3><p></p><button type="button" style="'+css+'border:0;background:#1f5c43;color:#fff"></button><button type="button" style="'+css+'border:0;background:transparent;color:var(--muted)"></button><small style="color:#c0392b"></small></div>';
- var bt=o.querySelectorAll('button'),er=o.querySelector('small');
- o.querySelector('h3').textContent=t[0];o.querySelector('p').textContent=t[1];bt[0].textContent=t[2];bt[1].textContent=t[3];
- bt[1].onclick=function(){o.remove()};
- bt[0].onclick=async function(){bt[0].disabled=true;er.textContent='';
-  try{await AU.linkWithPopup(authObj.currentUser,new AU.GoogleAuthProvider());o.remove()}
-  catch(e){console.error(e);bt[0].disabled=false;er.textContent=t[4]}};
+/* साइन अप के बाद वाली फ़ुल स्क्रीन; मेनू से भी यही खुलती है */
+var GP={ /* 0 बन गया, 1 शीर्षक, 2 टैगलाइन, 3-8 तीन बातें, 9 बटन, 10 बाद में, 11 एरर, 12 पहले से जुड़ा, 13 जुड़ चुका */
+en:["Account created", "Keep your account safe", "Link your Google account, so your account stays yours even if you forget your PIN.", "Easy account recovery", "Forgot your PIN? Log in with Google and set a new one", "Your data stays", "Your profile, friends and requests remain as they are", "Email stays private", "Your Google email is not shown on your profile", "Continue with Google", "Later", "Could not link Google. Please try again.", "This Google account is already linked to another profile. Choose a different one.", "Google connected"],
+hi:["अकाउंट बन गया", "अपना अकाउंट सुरक्षित करें", "Google अकाउंट जोड़ें, ताकि PIN भूलने पर भी आपका अकाउंट आपके पास रहे।", "आसान अकाउंट रिकवरी", "PIN भूलने पर Google अकाउंट से लॉगिन करें", "आपका डेटा सुरक्षित।", "प्रोफ़ाइल, दोस्त और रिक्वेस्ट", "ईमेल निजी रहेगा", "आपका Google ईमेल प्रोफ़ाइल पर नहीं दिखेगा", "Google से जारी रखें", "बाद में", "Google नहीं जुड़ा। दोबारा कोशिश करें।", "यह Google अकाउंट किसी दूसरी प्रोफ़ाइल से जुड़ा है। कोई और चुनें।", "Google से जुड़ा हुआ है"],
+gu:["એકાઉન્ટ બની ગયું", "તમારું એકાઉન્ટ સુરક્ષિત કરો", "Google એકાઉન્ટ જોડો, જેથી PIN ભૂલી જાઓ તો પણ તમારું એકાઉન્ટ તમારી પાસે રહે.", "સરળ એકાઉન્ટ રિકવરી", "PIN ભૂલી જાઓ તો Google થી લૉગિન કરીને નવો PIN બનાવો", "તમારો ડેટા જળવાઈ રહેશે", "પ્રોફાઇલ, મિત્રો અને રિક્વેસ્ટ એમ જ રહેશે", "ઈમેલ ખાનગી રહેશે", "તમારો Google ઈમેલ પ્રોફાઇલ પર દેખાશે નહીં", "Google સાથે આગળ વધો", "પછી", "Google જોડાયું નહીં. ફરી પ્રયાસ કરો.", "આ Google એકાઉન્ટ બીજી પ્રોફાઇલ સાથે જોડાયેલું છે. બીજું પસંદ કરો.", "Google સાથે જોડાયેલું છે"],
+ur:["اکاؤنٹ بن گیا", "اپنا اکاؤنٹ محفوظ کریں", "Google اکاؤنٹ جوڑیں، تاکہ PIN بھولنے پر بھی آپ کا اکاؤنٹ آپ کے پاس رہے۔", "آسان اکاؤنٹ ریکوری", "PIN بھولنے پر Google سے لاگ ان کر کے نیا PIN بنائیں", "آپ کا ڈیٹا محفوظ رہے گا", "پروفائل، دوست اور ریکویسٹ ویسے ہی رہیں گے", "ای میل نجی رہے گی", "آپ کی Google ای میل پروفائل پر نہیں دکھے گی", "Google کے ساتھ جاری رکھیں", "بعد میں", "Google نہیں جڑا۔ دوبارہ کوشش کریں۔", "یہ Google اکاؤنٹ کسی دوسری پروفائل سے جڑا ہے۔ کوئی اور چنیں۔", "Google سے جڑا ہوا ہے"],
+bn:["অ্যাকাউন্ট তৈরি হয়েছে", "আপনার অ্যাকাউন্ট সুরক্ষিত করুন", "Google অ্যাকাউন্ট যুক্ত করুন, যাতে PIN ভুলে গেলেও অ্যাকাউন্ট আপনার কাছেই থাকে।", "সহজ অ্যাকাউন্ট রিকভারি", "PIN ভুলে গেলে Google দিয়ে লগ ইন করে নতুন PIN তৈরি করুন", "আপনার ডেটা থাকবে", "প্রোফাইল, বন্ধু ও রিকোয়েস্ট আগের মতোই থাকবে", "ইমেল গোপন থাকবে", "আপনার Google ইমেল প্রোফাইলে দেখা যাবে না", "Google দিয়ে চালিয়ে যান", "পরে", "Google যুক্ত হয়নি। আবার চেষ্টা করুন।", "এই Google অ্যাকাউন্টটি অন্য প্রোফাইলে যুক্ত আছে। অন্যটি বেছে নিন।", "Google যুক্ত আছে"],
+mr:["अकाउंट तयार झाले", "तुमचे अकाउंट सुरक्षित करा", "Google अकाउंट जोडा, म्हणजे PIN विसरलात तरी तुमचे अकाउंट तुमच्याकडेच राहील.", "सोपी अकाउंट रिकव्हरी", "PIN विसरल्यास Google ने लॉग इन करून नवीन PIN तयार करा", "तुमचा डेटा कायम राहील", "प्रोफाइल, मित्र आणि रिक्वेस्ट तशाच राहतील", "ईमेल खाजगी राहील", "तुमचा Google ईमेल प्रोफाइलवर दिसणार नाही", "Google सह पुढे जा", "नंतर", "Google जोडले गेले नाही. पुन्हा प्रयत्न करा.", "हे Google अकाउंट दुसऱ्या प्रोफाइलशी जोडलेले आहे. दुसरे निवडा.", "Google जोडलेले आहे"],
+ta:["கணக்கு உருவாக்கப்பட்டது", "உங்கள் கணக்கைப் பாதுகாக்கவும்", "PIN மறந்தாலும் உங்கள் கணக்கு உங்களிடமே இருக்க, Google கணக்கை இணைக்கவும்.", "எளிய கணக்கு மீட்பு", "PIN மறந்தால் Google மூலம் உள்நுழைந்து புதிய PIN உருவாக்கவும்", "உங்கள் தரவு அப்படியே இருக்கும்", "சுயவிவரம், நண்பர்கள், கோரிக்கைகள் அப்படியே இருக்கும்", "மின்னஞ்சல் தனிப்பட்டதாக இருக்கும்", "உங்கள் Google மின்னஞ்சல் சுயவிவரத்தில் காட்டப்படாது", "Google மூலம் தொடரவும்", "பிறகு", "Google இணைக்கப்படவில்லை. மீண்டும் முயலவும்.", "இந்த Google கணக்கு வேறொரு சுயவிவரத்துடன் இணைக்கப்பட்டுள்ளது. வேறொன்றைத் தேர்வு செய்யவும்.", "Google இணைக்கப்பட்டுள்ளது"],
+te:["ఖాతా సృష్టించబడింది", "మీ ఖాతాను సురక్షితం చేసుకోండి", "PIN మర్చిపోయినా మీ ఖాతా మీ దగ్గరే ఉండేలా Google ఖాతాను జోడించండి.", "సులభమైన ఖాతా రికవరీ", "PIN మర్చిపోతే Google తో లాగిన్ అయి కొత్త PIN సృష్టించండి", "మీ డేటా అలాగే ఉంటుంది", "ప్రొఫైల్, స్నేహితులు, రిక్వెస్ట్‌లు అలాగే ఉంటాయి", "ఈమెయిల్ గోప్యంగా ఉంటుంది", "మీ Google ఈమెయిల్ ప్రొఫైల్‌లో కనిపించదు", "Google తో కొనసాగండి", "తర్వాత", "Google లింక్ కాలేదు. మళ్లీ ప్రయత్నించండి.", "ఈ Google ఖాతా మరో ప్రొఫైల్‌కు లింక్ అయి ఉంది. వేరొకటి ఎంచుకోండి.", "Google లింక్ అయింది"]};
+function gp(){var l='hi';try{l=localStorage.getItem('milora_lang2')||'hi'}catch(e){}return GP[l]||GP.hi}
+var G_LOGO='<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+function googleLinked(){var u=authObj&&authObj.currentUser;return !!(u&&(u.providerData||[]).some(function(p){return p.providerId==='google.com'}))}
+/* Google जुड़ने या "बाद में" दबाने पर ही Promise पूरा होता है */
+function offerGoogle(fromMenu){return new Promise(function(done){
+ if(googleLinked()){done();return}
+ function ic(d){return '<i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg></i>'}
+ var t=gp(),o=document.createElement('div');
+ var rows=['<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 5a3.500 3.500 0 0 1 0 6.600M18 14.500c2.200.800 3.500 2.800 3.500 5.500"/>',
+  '<path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><path d="M4 4l16 16"/>'].map(function(d){return '<div class="gr">'+ic(d)+'<div><b data-t></b><span data-t></span></div></div>'}).join('');
+ o.id='gPage';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.innerHTML='<style>#gPage{position:fixed;inset:0;z-index:9998;background:var(--surface);color:var(--ink);overflow:auto;display:flex;flex-direction:column;padding:calc(28px + env(safe-area-inset-top,0px)) 24px calc(22px + env(safe-area-inset-bottom,0px))}'+
+  '#gPage>*{width:100%;max-width:420px;margin-left:auto;margin-right:auto;flex:none}'+
+  '#gPage .gok{font-size:13px;font-weight:700;color:var(--chat);text-align:center}'+
+  '#gPage .gh{position:relative;width:104px;height:116px;margin:34px auto 24px}#gPage .gh>svg{position:absolute;inset:0}#gPage .gh div{position:absolute;left:30px;top:33px;width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}'+
+  '#gPage h2{margin-top:0;margin-bottom:0;font-size:25px;line-height:1.35;text-align:center}#gPage .gs{margin-top:10px;margin-bottom:0;text-align:center;color:var(--muted);font-size:15px;line-height:1.6;text-wrap:balance}'+
+  '#gPage .gc{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:4px 16px}'+
+  '#gPage .gr{display:flex;gap:14px;padding:15px 0;align-items:center;text-align:start}#gPage .gr+.gr{border-top:1px solid var(--line)}'+
+  '#gPage .gr i{flex:none;width:42px;height:42px;border-radius:12px;background:#e8f0e9;color:var(--chat);display:flex;align-items:center;justify-content:center}'+
+  '#gPage .gr b{display:block;font-size:15px}#gPage .gr span{display:block;font-size:13px;color:var(--muted);line-height:1.5;margin-top:2px}'+
+  '#gPage .gf{margin-top:auto;padding-top:20px;text-align:center}#gPage button{width:100%;height:auto;min-height:54px;border-radius:99px;font:inherit;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px}'+
+  '#gPage #gpLink{background:#fff;border:1px solid #747775;color:#1f1f1f}#gPage #gpLater{background:none;border:0;color:var(--muted);margin-top:6px}'+
+  '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #gPage .gc{background:var(--soft)}:root:not([data-theme="light"]) #gPage .gr i{background:var(--surface)}}'+
+  ':root[data-theme="dark"] #gPage .gc{background:var(--soft)}:root[data-theme="dark"] #gPage .gr i{background:var(--surface)}</style>'+
+  '<div class="gok">✓ <span data-t></span></div>'+
+  '<div class="gh"><svg width="104" height="116" viewBox="0 0 104 116" aria-hidden="true"><path d="M52 3 99 20v34c0 30-19 49-47 59C24 103 5 84 5 54V20z" fill="#1f5c43"/></svg><div>'+G_LOGO.replace('width="22" height="22"','width="34" height="34"')+'</div></div>'+
+  '<h2 data-t></h2><p class="gs" data-t></p><div class="gc">'+rows+'</div>'+
+  '<div class="gf"><small role="alert" style="display:block;color:#c0392b;margin-bottom:8px"></small><button type="button" id="gpLink">'+G_LOGO+'<span data-t></span></button><button type="button" id="gpLater" data-t></button></div>';
+ o.querySelectorAll('[data-t]').forEach(function(x,i){x.textContent=t[i]});
+ if(fromMenu)o.querySelector('.gok').style.visibility='hidden';
+ var bt=o.querySelector('#gpLink'),er=o.querySelector('[role="alert"]');
+ function close(){o.remove();done()}
+ o.querySelector('#gpLater').onclick=close;
+ bt.onclick=async function(){bt.disabled=true;er.textContent='';
+  try{await AU.linkWithPopup(authObj.currentUser,new AU.GoogleAuthProvider());close()}
+  catch(e){console.error(e);bt.disabled=false;er.textContent=(e&&e.code==='auth/credential-already-in-use')?t[12]:t[11]}};
  document.body.appendChild(o);
-}
+})}
 async function googleLogin(){
  var t=gt(),er=$('lgErr'),b=$('gLogin');er.textContent='';b.disabled=true;
  try{
@@ -1022,8 +1059,8 @@ async function createAccount(user){
     await fb.setDoc(ref,{name:user.name,gender:user.gender,age:user.age,city:user.city,country:user.country,about:user.about,photo:url,createdAt:Date.now()});
   }
   await fb.setDoc(fb.doc(db,'dating_private',myUid),{phone:user.phone});   // the number lives only in this private document
+  await offerGoogle();   // होम स्क्रीन इसके बाद ही खुलती है
   await startSession(myUid);
-  offerGoogle();
 }
 function backToWelcome(){if(sessionOn)return;if(document.documentElement.classList.contains('member')||curScreen()==='homeApp')showScreen('welcome');}
 // Returning visitors on the same device skip the welcome and sign-up screens.
@@ -1249,6 +1286,7 @@ function renderProfile(){
  '<button class="set" data-act="num"><div class="t"><b>WhatsApp number</b><span class="s">'+esc(ph2)+'</span></div></button>'+
  '<button class="set" data-act="pause"><div class="t"><b>Pause my profile</b><span class="s">Others see your photo blurred</span></div><span class="sw'+(m.hidden?' on':'')+'"></span></button>'+
  '<button class="set" data-act="invite"><div class="t"><b>Invite friends</b><span class="s">Share your Frendygram link</span></div></button>'+
+ '<button class="set" data-act="gLink"'+(googleLinked()?' disabled':'')+'><div class="t" style="display:flex;align-items:center;gap:12px">'+G_LOGO+'<div><b>'+(googleLinked()?gp()[13]+' ✓':gp()[9])+'</b>'+(googleLinked()?'':'<span class="s">'+gp()[2]+'</span>')+'</div></div></button>'+
  '<button class="set" data-act="policy"><div class="t"><b>Privacy Policy</b></div></button>'+
  '<button class="set" data-act="logout"><div class="t"><b>Log out</b></div></button>'+
  '<button class="set red" data-act="del"><div class="t"><b>Delete account</b></div></button></div>';
@@ -1360,6 +1398,7 @@ document.addEventListener('click',function(e){
  else if(a==='doOut')doLogout();
  else if(a==='del')openSheet('<h3>Delete account</h3><p>This permanently removes your profile, WhatsApp number, likes and requests. It cannot be undone. Type DELETE to confirm.</p><div class="fld"><input id="dlTxt" autocomplete="off" placeholder="DELETE"><input id="dlPin" type="password" inputmode="numeric" maxlength="6" placeholder="Your 6-digit PIN" style="margin-top:8px"><small class="err" id="dlErr"></small></div><button class="cta danger" id="dlGo" data-act="doDel">Delete forever</button><button class="cta ghost" data-act="close">Cancel</button>');
  else if(a==='doDel')doDelete();
+ else if(a==='gLink')offerGoogle(true).then(renderProfile);
  else if(a==='close')closeSheet();
 });
 $('pfBtn').onclick=openProfile;
@@ -1585,6 +1624,7 @@ var _ss=window.showScreen;if(_ss)window.showScreen=function(id){_ss(id);walk(doc
  var trail=[],skip=false,timer;
  function el(i){return document.getElementById(i)}
  function key(){
+  if(el('gPage'))return 'gPage';
   if(el('langPick'))return 'langPick';
   var sh=el('sheet');if(sh&&!sh.hidden)return el('cmActs')?'chat':el('cmList')?'inbox':'sheet';
   var ids=['previewApp','policyApp','editApp','profileApp','loginApp','signup'];
@@ -1603,7 +1643,8 @@ var _ss=window.showScreen;if(_ss)window.showScreen=function(id){_ss(id);walk(doc
  function back(){
   var k=key(),b;
   if(k==='panel'){setView(view);return}
-  if(k==='langPick')b=document.querySelector('#langPick .back-c');
+  if(k==='gPage')b=el('gpLater');
+  else if(k==='langPick')b=document.querySelector('#langPick .back-c');
   else if(k==='signup')b=document.querySelector('#signup>.back-c');
   else if(k==='chat'||k==='inbox'||k==='sheet')b=el('cmX')||document.querySelector('#sheet [data-act="close"]');
   else if(k)b=document.querySelector('#'+k+' .icon-btn[aria-label="Back"]');
