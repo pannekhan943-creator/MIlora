@@ -1050,7 +1050,7 @@ async function googleLogin(){
    var info=AU.getAdditionalUserInfo(res);
    if(info&&info.isNewUser)await AU.deleteUser(u);else await AU.signOut(authObj);
    er.textContent=t[5];
-  }else{await startSession(u.uid);askPin();}
+  }else{await startSession(u.uid);askPin('later');}
  }catch(e){console.error(e);er.textContent=t[6]}
  b.disabled=false;
 }
@@ -1293,6 +1293,7 @@ function renderProfile(){
  '<div class="pf-card" id="pfFR"><div class="pf-tabs"><button data-act="sFr" aria-pressed="'+(pfTab==='fr')+'">Friends ('+nf+')</button><button data-act="sReq" aria-pressed="'+(pfTab==='rq')+'">Requests ('+reqCount()+')</button></div>'+frList()+'</div>'+
  '<div class="pf-card" style="padding:4px 16px">'+
  '<button class="set" data-act="num"><div class="t"><b>WhatsApp number</b><span class="s">'+esc(ph2)+'</span></div></button>'+
+ '<button class="set" data-act="newPin"><div class="t"><b>'+pt()[0]+'</b><span class="s">'+pt()[7]+'</span></div></button>'+
  '<button class="set" data-act="pause"><div class="t"><b>Pause my profile</b><span class="s">Others see your photo blurred</span></div><span class="sw'+(m.hidden?' on':'')+'"></span></button>'+
  '<button class="set" data-act="invite"><div class="t"><b>Invite friends</b><span class="s">Share your Frendygram link</span></div></button>'+
  '<button class="set" data-act="gLink"'+(googleLinked()?' disabled':'')+'><div class="t" style="display:flex;align-items:center;gap:12px">'+G_LOGO+'<div><b>'+(googleLinked()?gp()[13]+' ✓':gp()[9])+'</b>'+(googleLinked()?'':'<span class="s">'+gp()[2]+'</span>')+'</div></div></button>'+
@@ -1407,6 +1408,7 @@ document.addEventListener('click',function(e){
  else if(a==='doOut')doLogout();
  else if(a==='del')openSheet('<h3>Delete account</h3><p>This permanently removes your profile, WhatsApp number, likes and requests. It cannot be undone. Type DELETE to confirm.</p><div class="fld"><input id="dlTxt" autocomplete="off" placeholder="DELETE"><input id="dlPin" type="password" inputmode="numeric" maxlength="6" placeholder="Your 6-digit PIN" style="margin-top:8px"><small class="err" id="dlErr"></small></div><button class="cta danger" id="dlGo" data-act="doDel">Delete forever</button><button class="cta ghost" data-act="close">Cancel</button>');
  else if(a==='doDel')doDelete();
+ else if(a==='newPin')askPin('menu');
  else if(a==='gLink')offerGoogle(true).then(renderProfile);
  else if(a==='close')closeSheet();
 });
@@ -1443,12 +1445,40 @@ async function doLogin(){
  }
  b.disabled=false;b.textContent='Log in';
 }
-function askPin(){lockSheet=1;openSheet('<h3>Create your 6-digit PIN</h3><p>Your account now needs a PIN to log in. Without it your account cannot be recovered.</p><div class="fld"><input id="npA" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit PIN"><input id="npB" type="password" inputmode="numeric" maxlength="6" placeholder="Repeat PIN" style="margin-top:8px"><small class="err" id="npErr"></small></div><button class="cta" id="npGo" data-act="savePin">Save PIN</button>');}
+/* mode: खाली = ज़रूरी (पुराने अकाउंट), 'later' = Google लॉगिन के बाद, 'menu' = प्रोफ़ाइल से */
+var PT={ /* 0 नया PIN, 1 जानकारी, 2 बाद में, 3 पुराना PIN, 4 गलत PIN, 5 बदल गया, 6 ठीक है, 7 बटन के नीचे */
+en:['Create new PIN','You will use this PIN to log in with your number.','Later','Current PIN','Wrong current PIN.','Your new PIN is saved.','OK','If you forgot your PIN or want to change it'],
+hi:['नया PIN बनाएँ','इस PIN से आप अपने नंबर से लॉगिन करेंगे।','बाद में','पुराना PIN','पुराना PIN गलत है।','आपका नया PIN सेव हो गया।','ठीक है','PIN भूल गए या बदलना चाहते हैं'],
+gu:['નવો PIN બનાવો','આ PIN થી તમે તમારા નંબરથી લૉગિન કરશો.','પછી','જૂનો PIN','જૂનો PIN ખોટો છે.','તમારો નવો PIN સેવ થયો.','બરાબર','PIN ભૂલી ગયા કે બદલવા માંગો છો'],
+ur:['نیا PIN بنائیں','اس PIN سے آپ اپنے نمبر سے لاگ ان کریں گے۔','بعد میں','پرانا PIN','پرانا PIN غلط ہے۔','آپ کا نیا PIN محفوظ ہو گیا۔','ٹھیک ہے','PIN بھول گئے یا بدلنا چاہتے ہیں'],
+bn:['নতুন PIN তৈরি করুন','এই PIN দিয়ে আপনি নম্বর দিয়ে লগ ইন করবেন।','পরে','পুরনো PIN','পুরনো PIN ভুল।','আপনার নতুন PIN সেভ হয়েছে।','ঠিক আছে','PIN ভুলে গেলে বা বদলাতে চাইলে'],
+mr:['नवीन PIN तयार करा','या PIN ने तुम्ही तुमच्या नंबरने लॉग इन कराल.','नंतर','जुना PIN','जुना PIN चुकीचा आहे.','तुमचा नवीन PIN सेव्ह झाला.','ठीक आहे','PIN विसरलात किंवा बदलायचा आहे'],
+ta:['புதிய PIN உருவாக்கவும்','இந்த PIN மூலம் உங்கள் எண்ணில் உள்நுழைவீர்கள்.','பிறகு','பழைய PIN','பழைய PIN தவறு.','உங்கள் புதிய PIN சேமிக்கப்பட்டது.','சரி','PIN மறந்தால் அல்லது மாற்ற விரும்பினால்'],
+te:['కొత్త PIN సృష్టించండి','ఈ PIN తో మీరు మీ నంబర్ ద్వారా లాగిన్ అవుతారు.','తర్వాత','పాత PIN','పాత PIN తప్పు.','మీ కొత్త PIN సేవ్ అయింది.','సరే','PIN మర్చిపోయినా లేదా మార్చాలనుకున్నా']};
+function pt(){var l='hi';try{l=localStorage.getItem('milora_lang2')||'hi'}catch(e){}return PT[l]||PT.hi}
+var pinMode='';
+function askPin(mode){
+ var t=pt(),skip=mode==='later'||mode==='menu',needOld=mode==='menu'&&!googleLinked();
+ pinMode=mode||'';lockSheet=skip?0:1;
+ openSheet((skip?'<h3>'+t[0]+'</h3><p>'+t[1]+'</p>':'<h3>Create your 6-digit PIN</h3><p>Your account now needs a PIN to log in. Without it your account cannot be recovered.</p>')+'<div class="fld">'+(needOld?'<input id="npOld" type="password" inputmode="numeric" maxlength="6" placeholder="'+t[3]+'" style="margin-bottom:8px">':'')+'<input id="npA" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit PIN"><input id="npB" type="password" inputmode="numeric" maxlength="6" placeholder="Repeat PIN" style="margin-top:8px"><small class="err" id="npErr"></small></div><button class="cta" id="npGo" data-act="savePin">Save PIN</button>'+(skip?'<button class="cta ghost" data-act="close">'+t[2]+'</button>':''));
+}
 async function savePin(){
- var a=$('npA').value,b=$('npB').value,er=$('npErr');
+ var t=pt(),a=$('npA').value,b=$('npB').value,er=$('npErr'),go=$('npGo'),old=$('npOld');
  if(!/^\d{6}$/.test(a)||weakPin(a)){er.textContent='Use 6 digits that are not easy to guess.';return;}
  if(a!==b){er.textContent='The two PINs do not match.';return;}
- try{await AU.updatePassword(authObj.currentUser,a);lockSheet=0;closeSheet();}catch(e){console.error(e);er.textContent='Could not save the PIN. Please try again.';}
+ if(old&&old.value.length!==6){er.textContent=t[4];return;}
+ go.disabled=true;er.textContent='';
+ try{
+  if(pinMode==='menu'){ // PIN बदलने से पहले पहचान: Google से, वरना पुराने PIN से
+   if(old)await reauth(old.value);
+   else await AU.reauthenticateWithPopup(authObj.currentUser,new AU.GoogleAuthProvider());
+  }
+  await AU.updatePassword(authObj.currentUser,a);lockSheet=0;
+  if(pinMode==='menu')openSheet('<h3>'+t[5]+'</h3><button class="cta" data-act="close">'+t[6]+'</button>');else closeSheet();
+ }catch(e){
+  console.error(e);go.disabled=false;var k=(e&&e.code)||'';
+  er.textContent=(old&&(k==='auth/invalid-credential'||k==='auth/wrong-password'))?t[4]:'Could not save the PIN. Please try again.';
+ }
 }
 document.addEventListener('click',function(e){
  var el=e.target.closest('[data-act]');if(!el)return;var a=el.dataset.act;
