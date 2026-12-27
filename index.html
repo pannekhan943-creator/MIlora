@@ -474,7 +474,8 @@ header.tabs{margin:0;padding:6px 8px;border-width:1px 0 0;border-radius:0;box-sh
 <div class="app" id="loginApp" hidden><div class="su-head"><button class="icon-btn" data-act="logBack" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Log in</h2></div><div class="su-body">
 <div class="fld"><label for="lgNum">WhatsApp number</label><div class="phone-row"><input id="lgCode" class="cc" type="tel" inputmode="tel" value="+91" maxlength="5" aria-label="Country code"><input id="lgNum" type="tel" inputmode="tel" placeholder="98XXXXXXXX"></div></div>
 <div class="fld"><label for="lgPin">6-digit PIN</label><input id="lgPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6"><small class="hint">The PIN you created with your account.</small><small class="err" id="lgErr"></small></div>
-<button class="cta" id="lgGo" data-act="doLogin">Log in</button></div></div>
+<button class="cta" id="lgGo" data-act="doLogin">Log in</button>
+<button type="button" id="gLogin" style="width:100%;margin-top:14px;padding:15px;border:2px solid #1f5c43;border-radius:14px;background:transparent;color:inherit;font:inherit;font-weight:700">Log in with Google</button></div></div>
 
 <div class="app" id="homeApp" hidden>
   <header class="tabs">
@@ -974,6 +975,41 @@ async function startSession(uid){
     goHome();
   }catch(e){sessionOn=false;throw e}
 }
+/* ===== Google से जोड़ना / लॉगिन ===== */
+var GT={en:['Account created','Link Google so you can log in if you forget your PIN','Link Google','Later','Could not link Google. Please try again.','This Google account is not linked to any profile.','Could not log in with Google. Please try again.','Log in with Google'],
+hi:['अकाउंट बन गया','PIN भूलने पर लॉगिन के लिए Google से जोड़ें','Google से जोड़ें','बाद में','Google नहीं जुड़ा। दोबारा कोशिश करें।','यह Google अकाउंट किसी प्रोफ़ाइल से जुड़ा नहीं है।','Google से लॉगिन नहीं हुआ। दोबारा कोशिश करें।','Google से लॉगिन करें'],
+gu:['એકાઉન્ટ બની ગયું','PIN ભૂલી જાઓ તો લૉગિન માટે Google સાથે જોડો','Google સાથે જોડો','પછી','Google જોડાયું નહીં. ફરી પ્રયાસ કરો.','આ Google એકાઉન્ટ કોઈ પ્રોફાઇલ સાથે જોડાયેલું નથી.','Google થી લૉગિન ન થયું. ફરી પ્રયાસ કરો.','Google થી લૉગિન કરો'],
+ur:['اکاؤنٹ بن گیا','PIN بھولنے پر لاگ ان کے لیے Google سے جوڑیں','Google سے جوڑیں','بعد میں','Google نہیں جڑا۔ دوبارہ کوشش کریں۔','یہ Google اکاؤنٹ کسی پروفائل سے نہیں جڑا۔','Google سے لاگ ان نہیں ہوا۔ دوبارہ کوشش کریں۔','Google سے لاگ ان کریں'],
+bn:['অ্যাকাউন্ট তৈরি হয়েছে','PIN ভুলে গেলে লগ ইনের জন্য Google যুক্ত করুন','Google যুক্ত করুন','পরে','Google যুক্ত হয়নি। আবার চেষ্টা করুন।','এই Google অ্যাকাউন্ট কোনো প্রোফাইলের সাথে যুক্ত নয়।','Google দিয়ে লগ ইন হয়নি। আবার চেষ্টা করুন।','Google দিয়ে লগ ইন করুন']};
+function gt(){var l='hi';try{l=localStorage.getItem('milora_lang2')||'hi'}catch(e){}return GT[l]||GT.hi}
+function offerGoogle(){
+ var t=gt(),o=document.createElement('div'),css='width:100%;padding:15px;border-radius:14px;font:inherit;font-weight:700;margin-top:12px;';
+ o.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.5);display:flex;align-items:flex-end';
+ o.innerHTML='<div style="width:100%;background:var(--surface);color:var(--ink);border-radius:22px 22px 0 0;padding:24px 20px;text-align:center"><h3></h3><p></p><button type="button" style="'+css+'border:0;background:#1f5c43;color:#fff"></button><button type="button" style="'+css+'border:0;background:transparent;color:var(--muted)"></button><small style="color:#c0392b"></small></div>';
+ var bt=o.querySelectorAll('button'),er=o.querySelector('small');
+ o.querySelector('h3').textContent=t[0];o.querySelector('p').textContent=t[1];bt[0].textContent=t[2];bt[1].textContent=t[3];
+ bt[1].onclick=function(){o.remove()};
+ bt[0].onclick=async function(){bt[0].disabled=true;er.textContent='';
+  try{await AU.linkWithPopup(authObj.currentUser,new AU.GoogleAuthProvider());o.remove()}
+  catch(e){console.error(e);bt[0].disabled=false;er.textContent=t[4]}};
+ document.body.appendChild(o);
+}
+async function googleLogin(){
+ var t=gt(),er=$('lgErr'),b=$('gLogin');er.textContent='';b.disabled=true;
+ try{
+  if(!(await initCloud()))throw new Error('offline');
+  var res=await AU.signInWithPopup(authObj,new AU.GoogleAuthProvider()),u=res.user;
+  var sn=await fb.getDoc(fb.doc(db,'dating_profiles',u.uid));
+  if(!sn.exists()){
+   var info=AU.getAdditionalUserInfo(res);
+   if(info&&info.isNewUser)await AU.deleteUser(u);else await AU.signOut(authObj);
+   er.textContent=t[5];
+  }else{await startSession(u.uid);askPin();}
+ }catch(e){console.error(e);er.textContent=t[6]}
+ b.disabled=false;
+}
+$('gLogin').onclick=googleLogin;
+document.addEventListener('click',function(e){if(e.target.closest('[data-act="logOpen"]'))$('gLogin').textContent=gt()[7]});
 async function createAccount(user){
   var ok=await initCloud();
   if(!ok)throw new Error('offline');
@@ -987,6 +1023,7 @@ async function createAccount(user){
   }
   await fb.setDoc(fb.doc(db,'dating_private',myUid),{phone:user.phone});   // the number lives only in this private document
   await startSession(myUid);
+  offerGoogle();
 }
 function backToWelcome(){if(sessionOn)return;if(document.documentElement.classList.contains('member')||curScreen()==='homeApp')showScreen('welcome');}
 // Returning visitors on the same device skip the welcome and sign-up screens.
