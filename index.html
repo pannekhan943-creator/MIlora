@@ -1371,11 +1371,10 @@ document.addEventListener('click',function(e){
 });
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 
-/* ===== No zoom, no accidental text copy; splash lasts at most 1 second ===== */
+/* ===== No zoom, no accidental text copy ===== */
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()})});
 document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',function(e){if(!(e.target.matches&&e.target.matches('input,textarea')))e.preventDefault()});
-setTimeout(function(){if(!sessionOn&&document.documentElement.classList.contains('member')){showScreen('homeApp');showLoader();}},1000);
 
 /* ===== Double-tap to like, and profile preview ===== */
 var pvU=null;
