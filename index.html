@@ -1134,8 +1134,10 @@ function openChat(uid,fromInbox){
  chatOff.push(fb.onSnapshot(mine,function(s){iBlock=s.exists();draw()},chatFail));
  chatOff.push(fb.onSnapshot(fb.doc(db,'dating_blocks',uid+'_'+myUid),function(s){theyBlock=s.exists();draw()},chatFail));
  $('cmX').onclick=function(){chatStop();if(fromInbox)openInbox();else closeSheet()};
+ $('cmSend').onpointerdown=$('cmSend').onmousedown=function(e){e.preventDefault()};
+ $('cmIn').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();$('cmSend').click()}};
  $('cmSend').onclick=function(){
-  var i=$('cmIn'),t=i.value.trim().slice(0,200);if(!t)return;i.value='';$('cmErr').textContent='';
+  var i=$('cmIn'),t=i.value.trim().slice(0,200);if(!t)return;i.value='';$('cmErr').textContent='';i.focus();
   (chat?fb.setDoc(fb.doc(col),{from:myUid,text:t,createdAt:Date.now()}):fb.setDoc(ref,{users:[myUid,uid].sort(),from:myUid,status:'pending',first:t,createdAt:Date.now()})).catch(function(e){i.value=t;chatFail(e)});
  };
 }
@@ -1531,5 +1533,6 @@ var _ss=window.showScreen;if(_ss)window.showScreen=function(id){_ss(id);walk(doc
  sync();
 })();
 </script>
+<style>#tFr{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2.1.8 3.5 2.8 3.5 5.6'/%3E%3C/svg%3E")!important}</style>
 </body>
 </html>
