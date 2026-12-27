@@ -1415,6 +1415,31 @@ function markSeen(){var r=rs(),ch=false;incoming.forEach(function(x){if(!r['in_'
 .cam .bt{display:flex;gap:10px}.cam button{border:0;border-radius:12px;padding:14px 22px;font:inherit;font-weight:700;background:#f1ead9;color:#1d2b24}.cam button.go{background:#f4a340}
 .cam [hidden]{display:none}</style>
 <script>
+/* फ़ोटो क्रॉप: खिसकाकर और ज़ूम करके चेहरा बीच में लाएँ */
+function cropPhoto(im,done){
+ var T={en:['Move your face to the center','Cancel','OK'],hi:['चेहरा बीच में लाएँ','रद्द करें','ठीक है'],gu:['ચહેરો વચ્ચે લાવો','રદ કરો','બરાબર'],ur:['چہرہ درمیان میں لائیں','منسوخ کریں','ٹھیک ہے'],bn:['মুখ মাঝখানে আনুন','বাতিল','ঠিক আছে']},l='hi';
+ try{l=localStorage.getItem('milora_lang2')||'hi'}catch(e){}
+ var t=T[l]||T.hi,W=700,H=800,o=document.createElement('div');
+ o.style.cssText='position:fixed;inset:0;z-index:9999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px';
+ o.innerHTML='<div></div><div style="position:relative;width:min(100%,340px,52vh);aspect-ratio:7/8;flex:none;overflow:hidden"><canvas width="700" height="800" style="width:100%;height:100%;touch-action:none;display:block"></canvas><div style="position:absolute;left:0;right:0;top:6.25%;aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 999px rgba(0,0,0,.5);pointer-events:none"></div></div><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom" style="width:min(80%,300px)"><div style="display:flex;gap:12px"><button type="button"></button><button type="button"></button></div>';
+ document.body.appendChild(o);
+ var c=o.querySelector('canvas'),x=c.getContext('2d'),r=o.querySelector('input'),bt=o.querySelectorAll('button');
+ o.firstChild.textContent=t[0];bt[0].textContent=t[1];bt[1].textContent=t[2];
+ bt.forEach(function(b){b.style.cssText='border:0;border-radius:12px;padding:14px 28px;font:inherit;font-weight:700;background:#f1ead9;color:#1d2b24'});
+ bt[1].style.background='#f4a340';
+ var iw=im.naturalWidth,ih=im.naturalHeight,base=Math.max(W/iw,H/ih),z=1,px=(W-iw*base)/2,py=(H-ih*base)/2,P={},d0=0;
+ function draw(){var k=base*z;px=Math.min(0,Math.max(W-iw*k,px));py=Math.min(0,Math.max(H-ih*k,py));x.clearRect(0,0,W,H);x.drawImage(im,px,py,iw*k,ih*k)}
+ function zoom(n){n=Math.min(4,Math.max(1,n));px=W/2-(W/2-px)*n/z;py=H/2-(H/2-py)*n/z;z=n;r.value=n;draw()}
+ function dist(){var k=Object.keys(P);return k.length<2?0:Math.hypot(P[k[0]].x-P[k[1]].x,P[k[0]].y-P[k[1]].y)}
+ c.onpointerdown=function(e){c.setPointerCapture(e.pointerId);P[e.pointerId]={x:e.clientX,y:e.clientY};d0=dist()};
+ c.onpointermove=function(e){var p=P[e.pointerId];if(!p)return;var dx=e.clientX-p.x,dy=e.clientY-p.y,s=W/c.clientWidth;p.x=e.clientX;p.y=e.clientY;
+  var d=dist();if(d){if(d0)zoom(z*d/d0);d0=d}else{px+=dx*s;py+=dy*s;draw()}};
+ c.onpointerup=c.onpointercancel=function(e){delete P[e.pointerId];d0=dist()};
+ r.oninput=function(){zoom(+r.value)};
+ bt[0].onclick=function(){o.remove();done('')};
+ bt[1].onclick=function(){var out=c.toDataURL('image/jpeg',.85);o.remove();done(out)};
+ draw();
+}
 /* गैलरी से फ़ोटो चुनना */
 function pickPhoto(done){
  var i=document.createElement('input');i.type='file';i.accept='image/*';i.style.display='none';
@@ -1425,10 +1450,7 @@ function pickPhoto(done){
   function bad(){URL.revokeObjectURL(u);alert('यह फ़ोटो नहीं खुली। कोई दूसरी फ़ोटो चुनें।')}
   im.onerror=bad;
   im.onload=function(){
-   var w=im.naturalWidth,h=im.naturalHeight,cw=Math.min(w,h*7/8),ch=cw*8/7,c=document.createElement('canvas');
-   c.width=Math.round(Math.min(cw,700));c.height=Math.round(c.width*8/7);
-   c.getContext('2d').drawImage(im,(w-cw)/2,(h-ch)/2,cw,ch,0,0,c.width,c.height);
-   URL.revokeObjectURL(u);done(c.toDataURL('image/jpeg',.85));
+       cropPhoto(im,function(out){URL.revokeObjectURL(u);if(out)done(out)});
   };
   im.src=u;
  };
