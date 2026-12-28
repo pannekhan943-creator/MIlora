@@ -234,6 +234,10 @@ header.tabs{order:2;flex:none;display:flex;gap:2px;margin:4px 14px 10px;padding:
 #sheet{position:fixed;inset:0;z-index:100;display:flex;justify-content:center;align-items:flex-end;background:rgba(0,0,0,.55)}
 #sheet[hidden]{display:none}
 .sh{width:100%;max-width:430px;background:var(--surface);color:var(--ink);border-radius:26px 26px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto;animation:up .25s cubic-bezier(.2,.8,.2,1)}
+#sheet.full{align-items:stretch}
+#sheet.full .sh{height:100%;max-height:100%;border-radius:0;display:flex;flex-direction:column;overflow:hidden;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px));animation:none}
+#sheet.full .sh::before{display:none}
+#sheet.full .cm-list{flex:1;min-height:0;max-height:none;overflow:auto}
 .sh::before{content:"";display:block;width:40px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 16px}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .sh h3{font-size:19px;letter-spacing:-.02em;margin-bottom:8px}.sh p{font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:12px}
@@ -369,6 +373,9 @@ header.tabs{margin:0;padding:6px 8px;border-width:1px 0 0;border-radius:0;box-sh
 <style>.cm-in{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;font:inherit;font-size:11px;border:0;background:none;color:inherit;cursor:pointer;padding:6px}.has-req .cm-in::after{content:"";position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#e8234a}
 .cm-acts{display:flex;justify-content:center;gap:8px}.cm-acts button{border:1px solid var(--line);border-radius:999px;background:none;color:inherit;padding:8px 16px;font:inherit}.cm.me{flex-direction:row-reverse}.cm button.cm-n{font-weight:700;opacity:1}.cm-row[hidden]{display:none}</style>
 <style>
+.cm-acts{position:relative}.cm-acts .cm-menu{border:0;width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--soft)}
+.cm-pop{position:absolute;top:calc(100% + 6px);right:0;z-index:5;min-width:180px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:var(--lift)}
+.cm-acts .cm-pop button{border:0;border-radius:8px;text-align:start;padding:11px 12px;font-size:14px;white-space:nowrap}
 .cm-head{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .sh .cm-head h3{flex:1;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
 .cm-av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#fff;font-style:normal;font-weight:700;font-size:18px}
@@ -386,6 +393,7 @@ header.tabs{margin:0;padding:6px 8px;border-width:1px 0 0;border-radius:0;box-sh
 .cm-item .cm-n{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:start;cursor:pointer}
 .cm-item .cm-n::after{content:"";position:absolute;inset:0}
 .cm-item small{font-size:12px;font-weight:600;background:var(--soft);border-radius:999px;padding:5px 10px}
+.cm-item small.req{background:var(--green);color:#fff}.cm-item small.acc{background:var(--saffron);color:#2a1a02}
 </style>
 <style>.sw-ar{position:fixed;z-index:50;width:34px;height:48px;display:grid;place-items:center;background:rgba(0,0,0,.45);pointer-events:none}</style>
 <style>
@@ -1257,8 +1265,8 @@ var COUNTRIES=[["India","91"],["Pakistan","92"],["Bangladesh","880"],["Nepal","9
 
 /* ===== Profile, settings, invite, privacy ===== */
 var MYP=null,pfTab='fr',edNew='',polBack='signup',SITE='https://frendygram.pages.dev/',CONTACT_EMAIL='',lockSheet=0;
-function openSheet(h){$('sheet').innerHTML='<div class="sh">'+h+'</div>';$('sheet').hidden=false;}
-function closeSheet(){$('sheet').hidden=true;$('sheet').innerHTML='';}
+function openSheet(h){$('sheet').classList.toggle('full',h.indexOf('cm-head')>-1);$('sheet').innerHTML='<div class="sh">'+h+'</div>';$('sheet').hidden=false;}
+function closeSheet(){$('sheet').hidden=true;$('sheet').classList.remove('full');$('sheet').innerHTML='';}
 
 // ---- Private chat: dating_chats/{a_b}(/messages), dating_blocks/{from_to} ----
 var CM_ICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>';
@@ -1283,25 +1291,30 @@ function openChat(uid,fromInbox){
  if(!fb||!uid||uid===myUid)return;chatStop();mPrune();
  openSheet('<div class="cm-head"><button class="icon-btn cm-back" id="cmX" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><i class="cm-av" id="cmAv"></i><h3 id="cmName"></h3><div class="cm-acts" id="cmActs"></div></div><div id="cmList" class="cm-list"></div><small class="err" id="cmErr"></small><div class="cm-row" id="cmRow"><input id="cmIn" maxlength="200" placeholder="Write a message"><button id="cmSend">Send</button></div>');
  var ref=fb.doc(db,'dating_chats',chatId(uid)),col=fb.collection(db,'dating_chats',chatId(uid),'messages'),mine=fb.doc(db,'dating_blocks',myUid+'_'+uid);
- var chat=null,msgs=mLoad(uid),pend={},iBlock=false,theyBlock=false,listening=false;
+ var chat=null,msgs=mLoad(uid),pend={},iBlock=false,theyBlock=false,listening=false,menuOpen=false,clrKey='fg_c_'+myUid+'_'+uid;
+ function clr(){try{return +localStorage.getItem(clrKey)||0}catch(e){return 0}}
+ function clearLocal(){try{localStorage.setItem(clrKey,Date.now())}catch(e){}msgs=[];mSave(uid,msgs);draw()}
  $('cmName').textContent=(PEOPLE[uid]||{}).name||'';setAv($('cmAv'),uid);
  $('cmAv').onclick=$('cmName').onclick=function(){chatProfile(uid,function(){openChat(uid,fromInbox)})};
  $('cmAv').style.cursor=$('cmName').style.cursor='pointer';
  function bubble(from,text,del){var r=document.createElement('div');r.className='cm'+(from===myUid?' me':'');var s=document.createElement('span');s.className='cm-t';s.textContent=text;r.appendChild(s);if(from===myUid)r.appendChild(btn('Delete',function(){del().catch(chatFail)}));$('cmList').appendChild(r)}
  function draw(){
   if(!$('cmList'))return;var L=$('cmList'),A=$('cmActs'),open=chat&&chat.status==='accepted',blocked=iBlock||theyBlock;L.innerHTML='';A.innerHTML='';
-  if(chat&&chat.first)bubble(chat.from,chat.first,function(){return fb.updateDoc(ref,{first:''})});
+  if(chat&&chat.first&&(ms(chat.createdAt)||0)>clr())bubble(chat.from,chat.first,function(){return fb.updateDoc(ref,{first:''})});
   msgs.forEach(function(m){bubble(m.from,m.text,function(){msgs=msgs.filter(function(x){return x.id!==m.id});mSave(uid,msgs);draw();if(m.from!==myUid)return Promise.resolve();return fb.setDoc(fb.doc(col),{from:myUid,text:'x',del:m.id,createdAt:Date.now()}).then(function(){if(pend[m.id])return fb.deleteDoc(pend[m.id])})})});
   function note(t){var d=document.createElement('div');d.className='cm-note';d.textContent=t;L.appendChild(d)}
   if(blocked)note('You can’t message this person.');else if(chat&&!open&&chat.from===myUid)note('Request sent. Wait for approval.');
   else if(chat&&!open){A.appendChild(btn('Accept',function(){fb.updateDoc(ref,{status:'accepted'}).catch(chatFail)}));A.appendChild(btn('Decline',function(){fb.deleteDoc(ref).then(closeSheet).catch(chatFail)}))}
-  A.appendChild(btn(iBlock?'Unblock':'Block',function(){(iBlock?fb.deleteDoc(mine):fb.setDoc(mine,{from:myUid,to:uid})).catch(chatFail)}));
+  var mb=btn('',function(){menuOpen=!menuOpen;draw()});mb.className='cm-menu';mb.setAttribute('aria-label','Menu');mb.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';A.appendChild(mb);
+   if(menuOpen){var pop=document.createElement('div');pop.className='cm-pop';
+    pop.appendChild(btn(iBlock?'Unblock':'Block',function(){menuOpen=false;(iBlock?fb.deleteDoc(mine):fb.setDoc(mine,{from:myUid,to:uid})).catch(chatFail);draw()}));
+    pop.appendChild(btn('Clear chat history',function(){menuOpen=false;clearLocal()}));A.appendChild(pop)}
   $('cmRow').hidden=blocked||!!(chat&&!open);L.scrollTop=L.scrollHeight;
  }
  chatOff.push(fb.onSnapshot(ref,function(s){chat=s.exists()?s.data():null;
   if(chat&&chat.status==='accepted'&&!listening){listening=true;chatOff.push(fb.onSnapshot(fb.query(col,fb.orderBy('createdAt','desc'),fb.limit(50)),function(q){pend={};q.docs.slice().reverse().forEach(function(d){var x=d.data();pend[d.id]=d.ref;
    if(x.del)msgs=msgs.filter(function(m){return !(m.id===x.del&&m.from===x.from)});
-   else if(!msgs.some(function(m){return m.id===d.id}))msgs.push({id:d.id,from:x.from,text:x.text,at:Date.now()});
+   else if((ms(x.createdAt)||Date.now())>clr()&&!msgs.some(function(m){return m.id===d.id}))msgs.push({id:d.id,from:x.from,text:x.text,at:Date.now()});
   });
   if(mSave(uid,msgs))q.docs.forEach(function(d){if(d.data().from!==myUid&&!d.metadata.hasPendingWrites)mGot[d.id]=d.ref});draw()},chatFail))}
   draw()},chatFail));
@@ -1329,7 +1342,7 @@ function openInbox(){
   av.style.cssText+=';position:relative;z-index:1;cursor:pointer';av.onclick=function(){chatProfile(u,openInbox)};
   var n=btn('',function(){openChat(u,true)});n.className='cm-n';r.appendChild(n);
   function setName(t){n.textContent=t;setAv(av,u)}
-  if(c.status!=='accepted'){var s=document.createElement('small');s.textContent=c.from===myUid?'Pending':'Message request';r.appendChild(s)}
+  if(c.status!=='accepted'){var s=document.createElement('small');s.textContent=c.from===myUid?'Chat request':'Chat accept';s.className=c.from===myUid?'req':'acc';r.appendChild(s)}
   L.appendChild(r);
   if(PEOPLE[u])setName(PEOPLE[u].name);else getProf(u).then(function(p){if(p.exists())setName(reg(norm(u,p.data())).name)}).catch(chatFail)});
 }
