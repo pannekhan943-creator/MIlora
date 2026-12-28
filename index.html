@@ -626,7 +626,7 @@ function getVault(){try{var v=JSON.parse(localStorage.getItem(vaultKey())||'[]')
 function setVault(v){try{localStorage.setItem(vaultKey(),JSON.stringify(v.slice(-500)));return true}catch(e){console.error(e);return false}}
 /* 50 से ज़्यादा होने पर देखे जा चुके सबसे पुराने कार्ड तिजोरी में जाते हैं */
 function trimCards(){
- var n=Math.min(idx,PROFILES.length-KEEP);if(n<=0)return;
+ var n=Math.min(idx,PROFILES.length-500);if(n<=0)return;   // 500 तक सब भीड़ में रहते हैं
  var out=PROFILES.slice(0,n),ids={};out.forEach(function(p){ids[p.uid]=1});
  if(!setVault(getVault().filter(function(p){return !ids[p.uid]}).concat(out)))return;
  PROFILES.splice(0,n);idx-=n;
@@ -670,6 +670,23 @@ function saveCache(){
   try{var from=Math.max(0,Math.min(idx,PROFILES.length-KEEP));localStorage.setItem(cacheKey(),JSON.stringify(PROFILES.slice(from,from+KEEP)))}catch(x){console.error(x)}
  }
 }
+/* ऐप खुलते ही: नए (और पहले छूटे) लोग मौजूदा कार्ड के ठीक बाद जुड़ते हैं */
+async function syncNew(){
+ try{
+  var saved=await loadFeed(),have={},add=[];
+  PROFILES.forEach(function(p){have[p.uid]=1});
+  saved.list.forEach(function(c){
+   if(c.u===myUid||have[c.u])return;
+   var p=norm(c.u,c.d);if(p.name){have[c.u]=1;add.push(reg(p));}
+  });
+  var at=Math.min(PROFILES.length,idx+((busy||ghost)?2:1));
+  Array.prototype.splice.apply(PROFILES,[at,0].concat(add));
+  getVault().forEach(function(p){   // तिजोरी वाले भी वापस भीड़ में
+   if(p&&p.uid&&p.uid!==myUid&&!have[p.uid]&&(!saved.all||saved.all[p.uid])){have[p.uid]=1;PROFILES.push(reg(p));}
+  });
+  setVault([]);saveCache();
+ }catch(e){console.error(e)}
+}
 async function restoreOrLoad(){
  var list=[],pos='';
  try{
@@ -681,6 +698,7 @@ async function restoreOrLoad(){
   list.forEach(reg);PROFILES=list;
   idx=Math.max(0,list.findIndex(function(p){return p.uid===pos}));
   trimCards();mixVault();mount();
+  syncNew();
  }
   else loadBatch(LOAD_MS); // फ़ोन में कुछ नहीं, तभी कॉल
 }
@@ -813,7 +831,7 @@ async function fetchProfiles(){
   await stateReady;
   var out=[],saved=await loadFeed(),vs={};getVault().forEach(function(p){vs[p.uid]=1});
   saved.list.forEach(function(c){var u=c.u;
-    if(out.length>=BATCH||u===myUid||vs[u]||swiped[u]||requests[u]||(u in friendMap)||isIncoming(u))return;
+    if(out.length>=BATCH||u===myUid||vs[u])return;
     if(PROFILES.some(function(x){return x.uid===u}))return;
     var p=norm(u,c.d);if(p.name)out.push(reg(p));});
   if(out.length)return out;
@@ -826,7 +844,7 @@ async function fetchProfiles(){
     for(var i=0;i<docs.length;i++){
       if(out.length>=BATCH){broke=true;break;}
       var d=docs[i],u=d.id;lastDoc=d;
-      if(u===myUid||vs[u]||swiped[u]||requests[u]||(u in friendMap)||isIncoming(u))continue;
+      if(u===myUid||vs[u])continue;
       if(PROFILES.some(function(x){return x.uid===u})||out.some(function(x){return x.uid===u}))continue;
       var p=norm(u,d.data());if(p.name)out.push(reg(p));
     }
@@ -1150,8 +1168,10 @@ async function createAccount(user){
     await fb.setDoc(ref,{name:user.name,gender:user.gender,age:user.age,city:user.city,country:user.country,about:user.about,photo:url,createdAt:Date.now()});
   }
   await fb.setDoc(fb.doc(db,'dating_private',myUid),{phone:user.phone});   // the number lives only in this private document
-  await offerGoogle();   // होम स्क्रीन इसके बाद ही खुलती है
-  await startSession(myUid);
+  await startSession(myUid);   // होम पीछे तैयार हो जाता है, तब तक लोडर चलता है
+  var g=offerGoogle();         // Google वाली स्क्रीन होम के ऊपर पूरी स्क्रीन पर
+  $('suLoader').hidden=true;   // अकाउंट बन चुका, लोडर हटाएँ
+  await g;                     // "बाद में" या Google के बाद सीधे होम दिखता है
 }
 function backToWelcome(){if(sessionOn)return;if(document.documentElement.classList.contains('member')||curScreen()==='homeApp')showScreen('welcome');}
 // Returning visitors on the same device skip the welcome and sign-up screens.
