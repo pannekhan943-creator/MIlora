@@ -604,33 +604,58 @@ async function topUp(){
  var saved=await loadFeed(),old=[];
  if(saved.all){ // सर्वर ने पूरी सूची दी है, इसलिए जो उसमें नहीं वह अकाउंट डिलीट हो चुका है
   var live=saved.all,now=curUid(),n=PROFILES.length;saved.all=null;
+   setVault(getVault().filter(function(p){return live[p.uid]}));
   var before=PROFILES.slice(0,idx).filter(function(p){return live[p.uid]}).length;
   PROFILES=PROFILES.filter(function(p){return live[p.uid]});idx=before;
   if(n&&curUid()!==now){if(PROFILES.length)mount();else{stage.appendChild(ACT);stage.querySelectorAll('.card').forEach(function(c){c.remove()});cur=null;}}
  }
- saved.list.forEach(function(c){
-  var p=norm(c.u,c.d);
-  if(handled(c.u))old.push(p);else addCard(p);
- });
- for(var i=0;i<old.length&&PROFILES.length<KEEP;i++)addCard(old[i]);
- for(var g=0;g<5;g++){ // Firebase से और (पुराने) प्रोफ़ाइल
-  var more=await fetchProfiles();
-  if(!more.filter(addCard).length||PROFILES.length>=KEEP)break;
- }
+ (await fetchProfiles()).forEach(addCard);
 }
 /* 50 से ज़्यादा होने पर ही, देखे और निपटाए जा चुके पुराने कार्ड हटते हैं */
+function vaultKey(){return 'fd_vault_'+myUid}
+function getVault(){try{var v=JSON.parse(localStorage.getItem(vaultKey())||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
+function setVault(v){try{localStorage.setItem(vaultKey(),JSON.stringify(v.slice(-500)));return true}catch(e){console.error(e);return false}}
+/* 50 से ज़्यादा होने पर देखे जा चुके सबसे पुराने कार्ड तिजोरी में जाते हैं */
 function trimCards(){
- for(var i=0;i<idx&&PROFILES.length>KEEP;){
-  if(handled(PROFILES[i].uid)){PROFILES.splice(i,1);idx--;}else i++;
- }
- while(PROFILES.length>MAXKEEP&&idx>0){PROFILES.shift();idx--;}
+ var n=Math.min(idx,PROFILES.length-KEEP);if(n<=0)return;
+ var out=PROFILES.slice(0,n),ids={};out.forEach(function(p){ids[p.uid]=1});
+ if(!setVault(getVault().filter(function(p){return !ids[p.uid]}).concat(out)))return;
+ PROFILES.splice(0,n);idx-=n;
+}
+/* दिन में एक बार तिजोरी से 5 कार्ड आगे की लाइन में बीच-बीच में */
+function mixVault(){
+ var k='fd_mix_'+myUid,today=new Date().toDateString();
+ try{
+  if(localStorage.getItem(k)===today)return;
+  var v=getVault();if(!v.length)return;
+  var take=v.splice(0,5);if(!setVault(v))return;
+  take.forEach(function(p){
+   if(PROFILES.some(function(x){return x.uid===p.uid}))return;
+   var at=Math.min(PROFILES.length,idx+1+Math.floor(Math.random()*(PROFILES.length-idx)));
+   PROFILES.splice(at,0,reg(p));
+  });
+  localStorage.setItem(k,today);
+ }catch(e){console.error(e)}
+}
+/* आख़िरी कार्ड के बाद ही सर्वर कॉल: नए मिलें तो वहीं से, वरना शुरू से */
+function nextRound(){
+ if(loading)return;loading=true;showLoader();
+ var had={},t0=Date.now();PROFILES.forEach(function(p){had[p.uid]=1});
+ feedMem=null;feedDone=false;
+ topUp().catch(function(e){console.error(e)}).then(function(){
+  setTimeout(function(){
+   loading=false;
+   idx=Math.max(0,PROFILES.findIndex(function(p){return !had[p.uid]}));
+   trimCards();mixVault();mount();
+  },Math.max(0,LOAD_MS-(Date.now()-t0)));
+ });
 }
 function cacheKey(){return 'fd_profiles_'+myUid}
 function posKey(){return 'fd_pos_'+myUid}
 function saveCache(){
  if(!myUid||!PROFILES.length)return;
  try{
-  localStorage.setItem(posKey(),(PROFILES[idx]||PROFILES[0]).uid);
+  localStorage.setItem(posKey(),PROFILES[Math.min(idx,PROFILES.length-1)].uid);
   localStorage.setItem(cacheKey(),JSON.stringify(PROFILES));
  }catch(e){ // जगह कम हो तो आसपास के 50 ही
   try{var from=Math.max(0,Math.min(idx,PROFILES.length-KEEP));localStorage.setItem(cacheKey(),JSON.stringify(PROFILES.slice(from,from+KEEP)))}catch(x){console.error(x)}
@@ -646,9 +671,9 @@ async function restoreOrLoad(){
  if(list.length){
   list.forEach(reg);PROFILES=list;
   idx=Math.max(0,list.findIndex(function(p){return p.uid===pos}));
-  trimCards();mount();
+  trimCards();mixVault();mount();
  }
- loadBatch(0); // बैकग्राउंड में नए प्रोफ़ाइल
+  else loadBatch(LOAD_MS); // फ़ोन में कुछ नहीं, तभी कॉल
 }
 function seenKey(){return 'milora_seen_'+myUid}
 function addSeen(p){
@@ -676,7 +701,7 @@ function makeGhost(dir){
   clearTimeout(gt);
   if(ghost&&gdir===dir)return;
   dropGhost();
-  var p=PROFILES[idx-dir]||(dir<0?PROFILES[0]:null);if(!p)return;
+  var p=PROFILES[idx-dir];if(!p)return;
   var g=build(p),a=ACT.cloneNode(true),st=stOf(p.uid);
   a.style.display='flex';a.setAttribute('aria-hidden','true');
   a.querySelectorAll('[id]').forEach(function(n){n.setAttribute('data-k',n.id);n.removeAttribute('id')});
@@ -713,13 +738,13 @@ function mount(ready){
  stage.appendChild(ACT);busy=false;clearTimeout(gt);
  stage.querySelectorAll('.card').forEach(function(n){if(n!==ready)n.remove()});
  ghost=null;gdir=0;cur=null;
- if(idx>=PROFILES.length){if(!PROFILES.length){loadBatch(LOAD_MS);return;}idx=0;saveCache();}
+ if(!PROFILES.length){loadBatch(LOAD_MS);return;}
+  if(idx>=PROFILES.length){nextRound();return;}
  empty.style.display='none';document.querySelector('.actions').style.display='flex';
  var nx=PROFILES[idx+1];if(nx&&nx.photo){try{var im=new Image();im.src=nx.photo}catch(e){}}
  if(ready){ready.querySelector('.actions').remove();ready.style.pointerEvents='';ready.style.transform='';ready.classList.remove('drag');cur=ready;}
  else{cur=build(PROFILES[idx]);stage.insertBefore(cur,empty);}
  cur.appendChild(ACT);syncReq();applyBlur();bind(cur);addSeen(PROFILES[idx]);
- if(idx>=PROFILES.length-3)loadBatch(0);
 }
 // ---- State: people, requests, likes, friends (all keyed by profile uid, all stored in Firebase) ----
 var CLOUD=false,fb=null,db=null,authObj=null,AU=null,cloudP=null,myUid=null,ME=null,stateReady=null,sessionOn=false;
@@ -777,9 +802,9 @@ async function fetchProfiles(){
   var ok=await initCloud();
   if(!ok||!myUid)throw new Error('offline');
   await stateReady;
-  var out=[],saved=await loadFeed();
+  var out=[],saved=await loadFeed(),vs={};getVault().forEach(function(p){vs[p.uid]=1});
   saved.list.forEach(function(c){var u=c.u;
-    if(out.length>=BATCH||u===myUid||swiped[u]||requests[u]||(u in friendMap)||isIncoming(u))return;
+    if(out.length>=BATCH||u===myUid||vs[u]||swiped[u]||requests[u]||(u in friendMap)||isIncoming(u))return;
     if(PROFILES.some(function(x){return x.uid===u}))return;
     var p=norm(u,c.d);if(p.name)out.push(reg(p));});
   if(out.length)return out;
@@ -792,7 +817,7 @@ async function fetchProfiles(){
     for(var i=0;i<docs.length;i++){
       if(out.length>=BATCH){broke=true;break;}
       var d=docs[i],u=d.id;lastDoc=d;
-      if(u===myUid||swiped[u]||requests[u]||(u in friendMap)||isIncoming(u))continue;
+      if(u===myUid||vs[u]||swiped[u]||requests[u]||(u in friendMap)||isIncoming(u))continue;
       if(PROFILES.some(function(x){return x.uid===u})||out.some(function(x){return x.uid===u}))continue;
       var p=norm(u,d.data());if(p.name)out.push(reg(p));
     }
@@ -946,7 +971,7 @@ $('tHome').onclick=function(){view='cards';updateTabs();syncReq();};
 $('tReq').onclick=function(){setView('req')};$('tLike').onclick=function(){setView('likes')};$('tFr').onclick=function(){setView('friends')};
 
 
-document.getElementById('reload').onclick=function(){lastDoc=null;feedDone=false;loadBatch(LOAD_MS)};
+document.getElementById('reload').onclick=function(){lastDoc=null;feedDone=false;feedMem=null;loadBatch(LOAD_MS)};
 updateTabs();
 // ---- Welcome and sign-up flow ----
 // Set HERO_PHOTO to the URL of a full-HD photo (a boy and a girl together) to use it instead of the built-in illustration.
@@ -1376,7 +1401,7 @@ $('edSave').onclick=async function(){
 };
 // Sign-in uses the number (email = number@gmail.com, password = last 6 digits), so the old details are rebuilt from the signed-in email.
 async function reauth(pin){await AU.reauthenticateWithCredential(authObj.currentUser,AU.EmailAuthProvider.credential(authObj.currentUser.email,String(pin||'')));}
-function wipeLocal(){try{localStorage.removeItem('milora_member');localStorage.removeItem('fd_profiles_'+myUid);localStorage.removeItem('fd_pos_'+myUid);localStorage.removeItem('milora_seen_'+myUid);}catch(e){}}
+function wipeLocal(){try{localStorage.removeItem('milora_member');localStorage.removeItem('fd_profiles_'+myUid);localStorage.removeItem('fd_pos_'+myUid);localStorage.removeItem('fd_vault_'+myUid);localStorage.removeItem('fd_mix_'+myUid);localStorage.removeItem('milora_seen_'+myUid);}catch(e){}}
 async function doNumber(){
  var code=$('nwCode').value.replace(/\D/g,''),num=$('nwNum').value.replace(/\D/g,'').replace(/^0+/,''),d=code+num,er=$('nwErr'),b=$('nwGo');
  if(!code||!phoneOk(code,num)){er.textContent='Enter a valid country code and mobile number.';return;}
