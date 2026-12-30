@@ -375,6 +375,26 @@ header.tabs{margin:6px 14px 12px;padding:6px;border:0;border-radius:24px;backgro
 .cta{background:#c9184a;color:#fff;border-radius:18px;box-shadow:none}
 .cta.ghost{background:#262033;border:1px solid #454056;color:#fff}
 .row{background:#262033;border:0;border-radius:18px}
+/* तस्वीर जैसा लेआउट */
+#homeApp .topbar{position:absolute;left:0;right:0;top:0;z-index:6;height:64px;background:linear-gradient(#17131fb3,transparent);pointer-events:none}
+#homeApp .topbar button,#homeApp .topbar .logo{pointer-events:auto}
+#homeApp .topbar .logo{text-shadow:0 1px 8px #000a}
+#homeApp .stage .card .photo{border-radius:0}
+#homeApp .panel{padding-top:72px}
+#homeApp .cm-btn{top:74px}
+#homeApp .stage .actions .b-pass[data-k="bPass"],#homeApp .stage .actions #bPass{width:112px;display:flex;flex-direction:row;justify-content:center;align-items:center;padding:0;gap:8px;font-size:15px}
+#homeApp .stage .actions .b-pass[data-k="bPrev"],#homeApp .stage .actions #bPrev{position:absolute;right:18px;bottom:184px;width:54px;height:54px;border-radius:27px;background:#17131fb3}
+#homeApp .stage .actions [data-k="bPrev"]::after,#homeApp .stage .actions #bPrev::after{display:none}
+#homeApp .stage .card .who{right:84px}
+#homeApp .stage .actions .b-pass[data-k="bLike"],#homeApp .stage .actions #bLike{position:absolute;right:18px;bottom:248px;width:54px;height:54px;border-radius:27px;background:#17131fb3;display:grid;place-items:center}
+#homeApp .stage .actions .b-pass.on svg{fill:#ff4d6d;stroke:#ff4d6d}
+#homeApp .topbar{justify-content:flex-start;padding-left:16px}
+.lang-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.lang-row select{background:#17131f;color:#fff;border:1px solid #454056;border-radius:12px;padding:0 12px;height:44px;font:inherit}
+#homeApp .topbar{justify-content:center;padding:0}
+#homeApp #tReq{position:absolute;right:18px;bottom:312px;z-index:6;width:54px;height:54px;border-radius:27px;border:1px solid #454056;background:#17131fb3;color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
+#homeApp #tReq svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#homeApp #tReq .badge{top:-2px;left:auto;right:-2px}
 </style>
 </head>
 <body>
@@ -476,9 +496,10 @@ header.tabs{margin:6px 14px 12px;padding:6px;border:0;border-radius:24px;backgro
     <button id="tFr" aria-pressed="false" hidden>Friends<span class="badge soft" id="cFr" hidden></span></button>
     <button class="pfb" id="pfBtn" aria-label="My profile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg><span class="me" id="navMe" hidden></span></button>
   </header>
-  <div class="topbar"><span class="logo">Frendygram</span><button id="tReq" aria-pressed="false" aria-label="Requests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700c0 6.300-8.500 11.300-8.500 11.300z"/></svg><span class="badge" id="bdReq" hidden></span></button></div>
+  <div class="topbar"><span class="logo">Frendygram</span></div>
   <div class="stage" id="stage">
     <section class="panel" id="panel" hidden></section>
+    <button id="tReq" aria-pressed="false" aria-label="Requests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 21h4"/></svg><span class="badge" id="bdReq" hidden></span></button>
     <div class="empty" id="empty" role="status" aria-live="polite">
       <div class="spinner" id="spinner" aria-hidden="true"></div>
       <h3 id="emTitle"></h3>
@@ -488,6 +509,7 @@ header.tabs{margin:6px 14px 12px;padding:6px;border:0;border-radius:24px;backgro
     <div class="actions">
       <button class="b-pass" id="bPass" aria-label="Chat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg></button>
       <button class="b-chat" id="bChat" aria-label="Send request"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l18-8-7 17-3-7z"/></svg><span id="reqTxt">Request</span></button>
+      <button class="b-pass" id="bLike" aria-label="Like"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-8-4.6-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6.4-8 11-8 11z"/></svg></button>
       <button class="b-pass" id="bPrev" aria-label="Preview profile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
   </div>
@@ -707,6 +729,7 @@ function makeGhost(dir){
   a.style.display='flex';a.setAttribute('aria-hidden','true');
   a.querySelectorAll('[id]').forEach(function(n){n.setAttribute('data-k',n.id);n.removeAttribute('id')});
   a.querySelector('.b-chat').classList.toggle('sent',st==='pending'||st==='accepted');
+  a.querySelector('[data-k=\"bLike\"]').classList.toggle('on',swiped[p.uid]==='like');
   a.querySelector('[data-k="reqTxt"]').textContent=st==='accepted'?'Friends':st==='pending'?'Requested':st==='incoming'?'Accept':'Request';
   g.appendChild(a);g.style.pointerEvents='none';g.classList.add('drag');
   g.style.transform='translateX('+(-dir*stage.clientWidth)+'px)';
@@ -774,7 +797,7 @@ async function unfriend(u,btn){
 function friendList(){return Object.keys(friendMap)}
 function isIncoming(u){return incoming.some(function(x){return x.uid===u})}
 function stOf(u){return (u in friendMap)?'accepted':requests[u]==='pending'?'pending':isIncoming(u)?'incoming':''}
-function syncReq(){
+function syncReq(){var lk=document.getElementById('bLike');if(lk)lk.classList.toggle('on',swiped[curUid()]==='like');
   var b=$('bChat'),st=stOf(curUid());
   b.classList.toggle('sent',st==='pending'||st==='accepted');
   $('reqTxt').textContent=st==='accepted'?'Friends':st==='pending'?'Requested':st==='incoming'?'Accept':'Request';
@@ -959,6 +982,7 @@ function bind(c){
 }
 document.getElementById('bPass').onclick=function(){openChat(curUid())};
 document.getElementById('bPrev').onclick=openPreview;
+document.getElementById('bLike').onclick=function(){if(cur){dblLike(cur);this.classList.add('on')}};
 $('bChat').onclick=function(){sendReq(curUid());syncReq();};
 $('panel').addEventListener('click',function(e){
   var a=e.target.closest('.acc');if(a){acceptReq(a.dataset.u);return;}
@@ -1409,6 +1433,7 @@ function renderProfile(){
  '<button class="cta" data-act="edit">Edit profile</button>'+
  '<div class="pf-card" id="pfFR"><div class="pf-tabs"><button data-act="sFr" aria-pressed="'+(pfTab==='fr')+'">Friends ('+nf+')</button><button data-act="sReq" aria-pressed="'+(pfTab==='rq')+'">Requests ('+reqCount()+')</button></div>'+frList()+'</div>'+
  '<div class="pf-card" style="padding:4px 16px">'+
+ (window.langRow?window.langRow():'')+
  '<button class="set" data-act="num"><div class="t"><b>WhatsApp number</b><span class="s">'+esc(ph2)+'</span></div></button>'+
  '<button class="set" data-act="newPin"><div class="t"><b>'+pt()[0]+'</b><span class="s">'+pt()[7]+'</span></div></button>'+
  '<button class="set" data-act="pause"><div class="t"><b>Pause my profile</b><span class="s">Others see your photo blurred</span></div><span class="sw'+(m.hidden?' on':'')+'"></span></button>'+
@@ -1611,7 +1636,7 @@ document.addEventListener('contextmenu',function(e){if(!(e.target.matches&&e.tar
 /* ===== Double-tap to like, and profile preview ===== */
 var pvU=null;
 function dblLike(c){
- if(c!==cur)return;swipe(curUid(),'like');
+ if(c!==cur)return;swipe(curUid(),'like');var lb=document.getElementById('bLike');if(lb)lb.classList.add('on');
  var h=document.createElement('span');h.className='pop';
  h.innerHTML='<svg viewBox="0 0 24 24" width="120" height="120" fill="#ff4d6d"><path d="M12 21s-7.500-4.600-9.500-9.200C1 8.300 3 5 6.300 5c2 0 3.500 1.100 5.700 3.200C14.200 6.100 15.700 5 17.700 5 21 5 23 8.300 21.500 11.800 19.500 16.400 12 21 12 21z"/></svg>';
  c.querySelector('.photo').appendChild(h);
@@ -1735,7 +1760,9 @@ function set(i){cur=i;try{localStorage.setItem('milora_lang2',L[i])}catch(e){}
  document.querySelectorAll('select.lp').forEach(function(s){s.value=i})}
 var ORDER=[L.indexOf('hi'),L.indexOf('en')];L.forEach(function(x,i){if(ORDER.indexOf(i)<0)ORDER.push(i)});
 document.head.appendChild(document.createElement('style')).textContent='body:has(#tHome[aria-pressed="false"]) .topbar .lang{display:none}';
-var HOSTS=[['.topbar',0]];
+var HOSTS=[];
+window.langRow=function(){return '<div class="set lang-row"><div class="t"><b>Language</b></div><select class="lp" aria-label="Language">'+ORDER.map(function(i){return '<option value="'+i+'"'+(i===cur?' selected':'')+'>'+N[i]+'</option>'}).join('')+'</select></div>'};
+document.addEventListener('change',function(e){if(e.target.matches&&e.target.matches('.lang-row select'))set(+e.target.value)});
 HOSTS.forEach(function(x){var h=document.querySelector(x[0]);if(!h)return;
  if(getComputedStyle(h).position==='static')h.style.position='relative';
  var d=document.createElement('label');d.className='lang'+(x[1]?' rt':'');
