@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://res.cloudinary.com">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#17131f" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#17131f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf6f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#fbf6f1" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Frendygram">
@@ -342,57 +342,57 @@ header.tabs{margin:6px 16px 12px;padding:6px;border-radius:28px;box-shadow:var(-
 </style>
 <style id="night">
 /* ===== Frendygram नाइट डिज़ाइन (पुराने लुक के लिए यह पूरा ब्लॉक हटाएँ) ===== */
-:root:root:root{color-scheme:dark;--bg:#17131f;--surface:#17131f;--soft:#262033;--ink:#fff;--muted:#b9b2c6;--line:#383048;--like:#ff5c7c;--chat:#ff8fa3;--pass:#fff;--grad:linear-gradient(#c9184a,#c9184a);--lift:0 12px 30px -14px rgba(0,0,0,.8)}
-body,.app{background:#17131f;color:#fff}
+:root:root:root{color-scheme:light;--bg:#fbf6f1;--surface:#fff;--soft:#f1e7de;--ink:#2b1b14;--muted:#7a6258;--line:#e6d8cc;--like:#c9184a;--chat:#6b3f2a;--pass:#6b3f2a;--grad:linear-gradient(#6b3f2a,#6b3f2a);--lift:0 12px 30px -14px rgba(0,0,0,.8)}
+body,.app{background:#fbf6f1;color:#2b1b14}
 .topbar{border:0;justify-content:flex-start;padding-left:64px}
-.topbar .logo{background:none;color:#fff;-webkit-text-fill-color:#fff;font-size:24px;padding:0}
+.topbar .logo{background:none;color:#6b3f2a;-webkit-text-fill-color:#6b3f2a;font-size:24px;padding:0}
 /* होम: पूरी फ़ोटो वाला कार्ड */
-.stage .card{inset:0;margin:0;border:0;border-radius:0;box-shadow:none;background:#17131f}
+.stage .card{inset:0;margin:0;border:0;border-radius:0;box-shadow:none;background:#fbf6f1}
 .stage .card .photo{margin:0;border:0;border-radius:24px 24px 0 0;box-shadow:none}
-.stage .card .photo::after{display:block;height:55%;background:linear-gradient(transparent,#17131f)}
+.stage .card .photo::after{display:block;height:55%;background:linear-gradient(transparent,#2b1b14e6)}
 .stage .card .who{left:22px;right:22px;bottom:10px;background:none;border:0;padding:0;color:#fff}
 .stage .card .who h2{font-size:36px;font-weight:800}
 .stage .card .who .chips span{background:none;border:0;padding:0;color:#fff;font-size:15px}
-.stage .card .about{background:#17131f;color:#e8e3ef;height:52px;padding:4px 22px 0}
+.stage .card .about{background:#fbf6f1;color:#2b1b14;height:52px;padding:4px 22px 0}
 .stage .card::after{height:80px}
 .stage .actions{left:0;right:0;bottom:0;height:80px;padding:0 18px;gap:10px}
 .stage .actions button{height:56px;border-radius:18px;box-shadow:none}
-.stage .actions .b-chat{order:-1;flex:1;background:#c9184a;color:#fff}
+.stage .actions .b-chat{order:-1;flex:1;background:#6b3f2a;color:#fff}
 .stage .actions .b-chat.sent{background:#0f7a4a}
-.stage .actions .b-pass{width:60px;display:grid;place-items:center;background:#262033;color:#fff;border:1px solid #454056}
-.cm-btn{background:#17131fb3;color:#fff}
+.stage .actions .b-pass{width:60px;display:grid;place-items:center;background:#fff;color:#6b3f2a;border:1px solid #e6d8cc}
+.cm-btn{background:#2b1b14b3;color:#fff}
 /* नीचे का मेन्यू */
-header.tabs{margin:6px 14px 12px;padding:6px;border:0;border-radius:24px;background:#262033;box-shadow:none}
-.tabs button,.tabs .cm-in{flex-direction:column;gap:3px;height:54px;border-radius:18px;color:#b9b2c6;font-size:0}
-.tabs button[aria-pressed="true"]{background:none;color:#ff8fa3}
+header.tabs{margin:6px 14px 12px;padding:6px;border:0;border-radius:24px;background:#fff;box-shadow:none}
+.tabs button,.tabs .cm-in{flex-direction:column;gap:3px;height:54px;border-radius:18px;color:#7a6258;font-size:0}
+.tabs button[aria-pressed="true"]{background:none;color:#6b3f2a}
 .tabs button::after{font-size:11px;font-weight:700}
 #tHome::after{content:"Home"}#tLike::after{content:"Likes"}#tFr::after{content:"Friends"}#pfBtn::after{content:"Profile"}
 .tabs button[hidden]{display:none}
 /* साइन अप, वेलकम और फ़ॉर्म */
-.fld label{color:#e8e3ef;font-weight:700}
-.fld input,.fld select,.fld textarea{background:#262033;color:#fff;border:1px solid #454056;border-radius:16px;min-height:52px}
-.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:#ff8fa3;box-shadow:0 0 0 4px #c9184a55}
-.cta{background:#c9184a;color:#fff;border-radius:18px;box-shadow:none}
-.cta.ghost{background:#262033;border:1px solid #454056;color:#fff}
-.row{background:#262033;border:0;border-radius:18px}
+.fld label{color:#2b1b14;font-weight:700}
+.fld input,.fld select,.fld textarea{background:#fff;color:#2b1b14;border:1px solid #d9c6b8;border-radius:16px;min-height:52px}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:#6b3f2a;box-shadow:0 0 0 4px #6b3f2a55}
+.cta{background:#6b3f2a;color:#fff;border-radius:18px;box-shadow:none}
+.cta.ghost{background:#fff;border:1px solid #d9c6b8;color:#6b3f2a}
+.row{background:#f1e7de;border:0;border-radius:18px}
 /* तस्वीर जैसा लेआउट */
-#homeApp .topbar{position:absolute;left:0;right:0;top:0;z-index:6;height:64px;background:linear-gradient(#17131fb3,transparent);pointer-events:none}
+#homeApp .topbar{position:absolute;left:0;right:0;top:0;z-index:6;height:64px;background:linear-gradient(#2b1b14b3,transparent);pointer-events:none}
 #homeApp .topbar button,#homeApp .topbar .logo{pointer-events:auto}
-#homeApp .topbar .logo{text-shadow:0 1px 8px #000a}
+#homeApp .topbar .logo{color:#fff;-webkit-text-fill-color:#fff;text-shadow:0 1px 8px #000a}
 #homeApp .stage .card .photo{border-radius:0}
 #homeApp .panel{padding-top:72px}
 #homeApp .cm-btn{top:74px}
 #homeApp .stage .actions .b-pass[data-k="bPass"],#homeApp .stage .actions #bPass{width:112px;display:flex;flex-direction:row;justify-content:center;align-items:center;padding:0;gap:8px;font-size:15px}
-#homeApp .stage .actions .b-pass[data-k="bPrev"],#homeApp .stage .actions #bPrev{position:absolute;right:18px;bottom:184px;width:54px;height:54px;border-radius:27px;background:#17131fb3}
+#homeApp .stage .actions .b-pass[data-k="bPrev"],#homeApp .stage .actions #bPrev{position:absolute;right:18px;bottom:184px;width:54px;height:54px;border-radius:27px;background:#2b1b14b3}
 #homeApp .stage .actions [data-k="bPrev"]::after,#homeApp .stage .actions #bPrev::after{display:none}
 #homeApp .stage .card .who{right:84px}
-#homeApp .stage .actions .b-pass[data-k="bLike"],#homeApp .stage .actions #bLike{position:absolute;right:18px;bottom:248px;width:54px;height:54px;border-radius:27px;background:#17131fb3;display:grid;place-items:center}
+#homeApp .stage .actions .b-pass[data-k="bLike"],#homeApp .stage .actions #bLike{position:absolute;right:18px;bottom:248px;width:54px;height:54px;border-radius:27px;background:#2b1b14b3;display:grid;place-items:center}
 #homeApp .stage .actions .b-pass.on svg{fill:#ff4d6d;stroke:#ff4d6d}
 #homeApp .topbar{justify-content:flex-start;padding-left:16px}
 .lang-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
-.lang-row select{background:#17131f;color:#fff;border:1px solid #454056;border-radius:12px;padding:0 12px;height:44px;font:inherit}
+.lang-row select{background:#fff;color:#2b1b14;border:1px solid #d9c6b8;border-radius:12px;padding:0 12px;height:44px;font:inherit}
 #homeApp .topbar{justify-content:center;padding:0}
-#homeApp #tReq{position:absolute;right:18px;bottom:312px;z-index:6;width:54px;height:54px;border-radius:27px;border:1px solid #454056;background:#17131fb3;color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
+#homeApp #tReq{position:absolute;right:18px;bottom:312px;z-index:6;width:54px;height:54px;border-radius:27px;border:1px solid #8a6552;background:#2b1b14b3;color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
 #homeApp #tReq svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 #homeApp #tReq .badge{top:-2px;left:auto;right:-2px}
 </style>
