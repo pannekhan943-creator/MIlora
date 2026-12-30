@@ -395,6 +395,20 @@ header.tabs{margin:6px 14px 12px;padding:6px;border:0;border-radius:24px;backgro
 #homeApp #tReq{position:absolute;right:18px;bottom:312px;z-index:6;width:54px;height:54px;border-radius:27px;border:1px solid #8a6552;background:#2b1b14b3;color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
 #homeApp #tReq svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 #homeApp #tReq .badge{top:-2px;left:auto;right:-2px}
+/* होम स्क्रीन: काला निचला हिस्सा */
+#homeApp:has(#panel[hidden]),#homeApp:has(#panel[hidden]) .stage .card{background:#000}
+#homeApp:has(#panel[hidden]) .stage .card .about{background:#000;color:#fff}
+#homeApp:has(#panel[hidden]) .stage .card .photo::after{height:65%;background:linear-gradient(transparent,#000a 50%,#000)}
+#homeApp:has(#panel[hidden]) .stage .card::after{background:linear-gradient(transparent,#000)}
+#homeApp:has(#panel[hidden]) .stage .actions .b-chat:not(.sent){background:#1c1c1e;color:#fff}
+#homeApp:has(#panel[hidden]) header.tabs{background:#1c1c1e}
+#homeApp:has(#panel[hidden]) .tabs button,#homeApp:has(#panel[hidden]) .tabs .cm-in{color:#beb8b4}
+#homeApp:has(#panel[hidden]) .tabs button[aria-pressed="true"]{color:#fff}
+/* तीन बटन थोड़ा ऊपर, आइकन सफ़ेद */
+#homeApp .stage .actions [data-k="bPrev"],#homeApp .stage .actions #bPrev{bottom:264px!important;color:#fff}
+#homeApp .stage .actions [data-k="bLike"],#homeApp .stage .actions #bLike{bottom:328px!important;color:#fff}
+#homeApp #tReq{bottom:392px}
+.pback{border:0;background:var(--soft);color:var(--ink);border-radius:14px;height:44px;padding:0 16px;font:inherit;font-weight:700;margin-bottom:12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -950,7 +964,7 @@ function row(u,tag){
 function renderPanel(){
   var h='';
   if(view==='req'){
-    h='<h3>Requests</h3>';
+    h='<button type="button" class="pback" aria-label="Back">&#8592; Back</button><h3>Requests</h3>';
     var any=false;
     var inc=incoming.filter(function(x){return !(x.uid in friendMap)});
     if(inc.length){any=true;h+='<h4>Received</h4>'+inc.map(function(x){return row(x.uid,'<button class="acc" data-u="'+esc(x.uid)+'">Accept</button>');}).join('');}
@@ -963,6 +977,7 @@ function renderPanel(){
     h='<h3>Friends</h3><p class="none" id="waNote" hidden></p>'+friendList().map(function(u){return row(u,'<button class="wa" data-u="'+esc(u)+'">'+WA_SVG+'WhatsApp</button><button class="more" data-u="'+esc(u)+'" aria-label="More options">&#8942;</button>');}).join('');
   }
   $('panel').innerHTML=h;
+  var bk=$('panel').querySelector('.pback');if(bk)bk.onclick=function(){setView('req')};
 }
 function setView(v){view=(view===v)?'cards':v;if(view==='req')unread=0;updateTabs();if(view!=='cards')renderPanel();}
 function bind(c){
