@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://res.cloudinary.com">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#fbf7ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101b15" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#17131f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17131f" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Frendygram">
@@ -304,68 +304,6 @@ header.tabs{margin:6px 16px 12px;padding:6px;border-radius:28px;box-shadow:var(-
 #signup::before{border-bottom:0}
 
 
-/* ========== Frendygram "चिट्ठी" लुक (पुराना लुक वापस पाने के लिए यह ब्लॉक मिटा दें) ========== */
-:root{--bg:#efe8d8;--surface:#fbf7ec;--soft:#f1ead9;--ink:#1d2b24;--muted:#5f6b62;--line:#d9ceb4;--like:#b85a00;--chat:#1f5c43;--pass:#3f4a43;
-  --grad:linear-gradient(#1f5c43,#1f5c43);--saffron:#f4a340;--lift:0 3px 0 rgba(60,45,15,.14)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08100c;--surface:#101b15;--soft:#19271f;--ink:#f3eedf;--muted:#a3b0a5;--line:#2c3d32;--like:#f4a340;--chat:#7cc4a0;--pass:#d5dccf;--lift:0 3px 0 rgba(0,0,0,.5)}}
-:root[data-theme="dark"]{--bg:#08100c;--surface:#101b15;--soft:#19271f;--ink:#f3eedf;--muted:#a3b0a5;--line:#2c3d32;--like:#f4a340;--chat:#7cc4a0;--pass:#d5dccf;--lift:0 3px 0 rgba(0,0,0,.5)}
-@media (min-width:600px){body{background:var(--bg)}.app{border-radius:18px}}
-.topbar{border-bottom:2px dashed var(--line)}
-.topbar .logo,.splash .sp-brand span{background:none;color:var(--ink);-webkit-text-fill-color:currentColor}
-/* पोस्टकार्ड */
-.card .photo,.pf-ph{border-radius:10px;border:7px solid #fff;box-shadow:var(--lift),0 0 0 1px var(--line)}
-.card .photo{margin:10px 12px 0}
-.photo::after{display:none}
-.who{left:0;right:0;bottom:0;padding:10px 14px 12px;background:#fffdf6;color:#1d2b24;border-top:2px dashed #d9ceb4}
-.who h2{font-size:25px;text-shadow:none}
-.who .chips span{background:#f1ead9;border-color:#d9ceb4;color:#1d2b24;border-radius:6px;backdrop-filter:none;-webkit-backdrop-filter:none}
-.stamp{border-radius:6px}
-/* बटन */
-.actions button,.cta,.empty button{border-radius:12px;box-shadow:var(--lift)}
-.actions .b-pass{width:64px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700}
-.actions .b-pass svg{width:19px;height:19px}
-#bPass::after{content:"Chat"}
-#bPrev::after{content:"View"}
-.actions .b-chat{background:var(--saffron);color:#2a1a02;box-shadow:var(--lift)}
-.actions .b-chat.sent{background:var(--green);color:#fff}
-/* सपाट मेन्यू, नाम के साथ */
-header.tabs{margin:0;padding:6px 8px;border-width:1px 0 0;border-radius:0;box-shadow:none}
-.tabs button{flex-direction:column;gap:3px;height:52px;border-radius:10px}
-.tabs button[aria-pressed="true"]{background:var(--soft);color:var(--chat)}
-.tabs svg,#tLike::before,#tFr::before{width:23px;height:23px}
-.pfb .me{width:25px;height:25px}
-.tabs button::after{font-size:11px;font-weight:700}
-#tHome::after{content:"Home"}#tLike::after{content:"Likes"}#tFr::after{content:"Friends"}#pfBtn::after{content:"Profile"}
-.tabs button[hidden]{display:none}
-.row{border-radius:12px;border:1px solid var(--line)}
-.fld input:focus,.fld select:focus,.fld textarea:focus{box-shadow:0 0 0 4px rgba(31,92,67,.2)}
-
-/* बटन प्रोफ़ाइल कार्ड के अंदर */
-.stage .card{inset:10px 12px;background:#fffdf6;border:1px solid var(--line);border-radius:16px;box-shadow:var(--lift)}
-.stage .card .photo{margin:7px 7px 0;border:0;border-radius:10px;box-shadow:none}
-/* प्रोफ़ाइल स्क्रीन: फ़ोटो पूरे कार्ड में, नाम उसके ऊपर */
-#pfBody .pf-ph{display:block;background:#1f5c43!important;aspect-ratio:1/1;overflow:hidden;padding:0;border:0;border-radius:24px;box-shadow:0 0 0 1px var(--line),0 3px 0 var(--line)}
-#pfBody .pf-ph .pimg{position:absolute;inset:0;width:100%;height:100%;border-radius:0;padding:0;background:none;object-fit:cover}
-#pfBody .pf-ph svg.avatar{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:86%;height:auto;border-radius:0;padding:0;background:none}
-#pfBody .pf-ph::after{display:block;height:45%;background:linear-gradient(to top,rgba(0,0,0,.75),transparent)}
-#pfBody .pf-ph .who{position:absolute;left:0;right:0;bottom:0;padding:18px 20px;background:none;border:0;color:#fff;text-align:start}
-#pfBody .pf-ph .who h2{font-size:27px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.4)}
-#pfBody .pf-ph .chips{justify-content:flex-start;margin-top:2px}
-#pfBody .pf-ph .chips span{background:none;border:0;padding:0;color:#fff;font-size:15px}
-.stage .card .about{background:#fffdf6;color:#1d2b24;height:48px;padding:4px 21px 0}
-.stage .card::after{height:70px}
-.stage .actions{left:13px;right:13px;bottom:11px;height:70px;padding:0 12px;gap:10px}
-.stage .actions button{height:52px;box-shadow:none}
-.stage .actions .b-pass{background:#f1ead9;color:#3f4a43;border-color:#d9ceb4}
-/* स्वाइप: बटन कार्ड के साथ चलते हैं */
-.stage{overflow:hidden}
-.stage .card .actions{left:0;right:0;bottom:0}
-.stage .card{transition:transform .3s cubic-bezier(.22,.8,.24,1)}
-.stage .card.drag{transition:none}
-[data-k="bPass"]::after{content:"Chat"}
-[data-k="bPrev"]::after{content:"View"}
-@media (prefers-reduced-motion:reduce){.stage .card{transition:none}}
-@media (prefers-reduced-motion:reduce){.card,button{transition:none}.pop{animation-duration:.01s}}
 </style>
 <style>.cm-btn{position:absolute;top:22px;right:24px;z-index:4;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#222;box-shadow:0 4px 12px rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer}
 .cm-own{display:block;margin:14px auto;width:48px;height:48px;border:0;border-radius:50%;background:var(--soft);color:inherit;cursor:pointer}
@@ -401,6 +339,42 @@ header.tabs{margin:0;padding:6px 8px;border-width:1px 0 0;border-radius:0;box-sh
 .su-loader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.55);color:#fff;font-weight:700;touch-action:none}
 .su-loader[hidden]{display:none}
 .su-loader .spinner{width:56px;height:56px;border-width:5px;border-color:rgba(255,255,255,.3);border-top-color:#fff}
+</style>
+<style id="night">
+/* ===== Frendygram नाइट डिज़ाइन (पुराने लुक के लिए यह पूरा ब्लॉक हटाएँ) ===== */
+:root:root:root{color-scheme:dark;--bg:#17131f;--surface:#17131f;--soft:#262033;--ink:#fff;--muted:#b9b2c6;--line:#383048;--like:#ff5c7c;--chat:#ff8fa3;--pass:#fff;--grad:linear-gradient(#c9184a,#c9184a);--lift:0 12px 30px -14px rgba(0,0,0,.8)}
+body,.app{background:#17131f;color:#fff}
+.topbar{border:0;justify-content:flex-start;padding-left:64px}
+.topbar .logo{background:none;color:#fff;-webkit-text-fill-color:#fff;font-size:24px;padding:0}
+/* होम: पूरी फ़ोटो वाला कार्ड */
+.stage .card{inset:0;margin:0;border:0;border-radius:0;box-shadow:none;background:#17131f}
+.stage .card .photo{margin:0;border:0;border-radius:24px 24px 0 0;box-shadow:none}
+.stage .card .photo::after{display:block;height:55%;background:linear-gradient(transparent,#17131f)}
+.stage .card .who{left:22px;right:22px;bottom:10px;background:none;border:0;padding:0;color:#fff}
+.stage .card .who h2{font-size:36px;font-weight:800}
+.stage .card .who .chips span{background:none;border:0;padding:0;color:#fff;font-size:15px}
+.stage .card .about{background:#17131f;color:#e8e3ef;height:52px;padding:4px 22px 0}
+.stage .card::after{height:80px}
+.stage .actions{left:0;right:0;bottom:0;height:80px;padding:0 18px;gap:10px}
+.stage .actions button{height:56px;border-radius:18px;box-shadow:none}
+.stage .actions .b-chat{order:-1;flex:1;background:#c9184a;color:#fff}
+.stage .actions .b-chat.sent{background:#0f7a4a}
+.stage .actions .b-pass{width:60px;display:grid;place-items:center;background:#262033;color:#fff;border:1px solid #454056}
+.cm-btn{background:#17131fb3;color:#fff}
+/* नीचे का मेन्यू */
+header.tabs{margin:6px 14px 12px;padding:6px;border:0;border-radius:24px;background:#262033;box-shadow:none}
+.tabs button,.tabs .cm-in{flex-direction:column;gap:3px;height:54px;border-radius:18px;color:#b9b2c6;font-size:0}
+.tabs button[aria-pressed="true"]{background:none;color:#ff8fa3}
+.tabs button::after{font-size:11px;font-weight:700}
+#tHome::after{content:"Home"}#tLike::after{content:"Likes"}#tFr::after{content:"Friends"}#pfBtn::after{content:"Profile"}
+.tabs button[hidden]{display:none}
+/* साइन अप, वेलकम और फ़ॉर्म */
+.fld label{color:#e8e3ef;font-weight:700}
+.fld input,.fld select,.fld textarea{background:#262033;color:#fff;border:1px solid #454056;border-radius:16px;min-height:52px}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:#ff8fa3;box-shadow:0 0 0 4px #c9184a55}
+.cta{background:#c9184a;color:#fff;border-radius:18px;box-shadow:none}
+.cta.ghost{background:#262033;border:1px solid #454056;color:#fff}
+.row{background:#262033;border:0;border-radius:18px}
 </style>
 </head>
 <body>
